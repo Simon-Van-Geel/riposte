@@ -436,6 +436,7 @@ func _perform_attack() -> void:
 	var damage := weapon_manager.get_current_damage()
 	weapon_manager.start_cooldown()
 	_log("Coup sur %s (%d dégâts)" % [_target.name, damage])
+	AudioManager.play_sfx("swing")
 	attacked.emit(_target)  # point d'accroche pour animation / sons / VFX
 	# Peut émettre `died` -> _on_target_died() nettoie la cible.
 	_target_health.take_damage(damage, self)
@@ -653,6 +654,7 @@ func shake_camera(intensity: float = 0.15, duration: float = 0.18) -> void:
 
 
 func _on_player_damage_taken(amount: int, _attacker: Node3D) -> void:
+	AudioManager.play_sfx("player_hurt")
 	_trigger_hit_flash()
 	_spawn_floating_damage(amount)
 	shake_camera(0.18, 0.18)
@@ -770,6 +772,7 @@ func _execute_aoe_skill(skill: SkillData) -> void:
 		if is_instance_valid(health) and health.current_health > 0:
 			health.take_damage(damage, self)
 
+	AudioManager.play_sfx("skill_aoe")
 	_spawn_aoe_vfx(skill.radius)
 	shake_camera(0.2, 0.2)
 	print("[Skill] %s ! (%d dégâts sur %d ennemi(s), rayon %.1fm)" % [
@@ -859,6 +862,7 @@ func _execute_dash_skill(skill: SkillData) -> void:
 	if visual_root != null:
 		visual_root.rotation.y = atan2(-dir.x, -dir.z)
 
+	AudioManager.play_sfx("skill_dash")
 	shake_camera(0.1, 0.14)
 	print("[Skill] %s ! (Dash %.1fm)" % [skill.skill_name, skill.dash_distance])
 
@@ -893,6 +897,7 @@ func _execute_projectile_skill(skill: SkillData) -> void:
 	if visual_root != null:
 		visual_root.rotation.y = atan2(-dir.x, -dir.z)
 
+	AudioManager.play_sfx("skill_projectile")
 	shake_camera(0.1, 0.12)
 	print("[Skill] %s ! (Projectile %d dégâts)" % [skill.skill_name, damage])
 
@@ -916,6 +921,7 @@ func _execute_teleport_skill(skill: SkillData) -> void:
 	_spawn_teleport_vfx(start_pos)
 	global_position = safe_pos
 	_spawn_teleport_vfx(safe_pos)
+	AudioManager.play_sfx("skill_teleport")
 
 	if move_dir.length_squared() > 0.001 and visual_root != null:
 		move_dir = move_dir.normalized()

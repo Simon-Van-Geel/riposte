@@ -409,6 +409,7 @@ func _on_damage_taken(amount: int, attacker: Node3D) -> void:
 	if _state == State.DEAD:
 		return
 
+	AudioManager.play_sfx("hit")
 	_trigger_hit_flash()
 	_spawn_floating_damage(amount)
 	_apply_knockback(attacker)

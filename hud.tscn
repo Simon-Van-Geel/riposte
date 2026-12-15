@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bgx663vcyftix"]
 
 [ext_resource type="Script" uid="uid://4jatt46in2su" path="res://hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://pause_menu.tscn" id="2_pause_menu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
 bg_color = Color(0.08, 0.08, 0.1, 0.78)
@@ -314,3 +315,5 @@ mouse_filter = 2
 text = "Partie sauvegardée"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="PauseMenu" parent="." instance=ExtResource("2_pause_menu")]

@@ -60,12 +60,14 @@ func _interact() -> void:
 		return
 
 	if _weapon_manager.upgrade_weapon():
+		AudioManager.play_sfx("forge_upgrade")
 		SaveManager.save_game()
 	_refresh_label()
 
 
 func _upgrade_armor() -> void:
 	if PlayerState.upgrade_armor():
+		AudioManager.play_sfx("forge_upgrade")
 		SaveManager.save_game()
 	_refresh_label()
 

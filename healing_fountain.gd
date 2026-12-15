@@ -8,7 +8,7 @@ extends StaticBody3D
 # ── Node references ──────────────────────────────────────
 @onready var _label_3d: Label3D = $Label3D
 @onready var _interaction_zone: Area3D = $InteractionZone
-@onready var _orb_mesh: MeshInstance3D = $OrbMesh
+@onready var _orb_mesh: MeshInstance3D = get_node_or_null("VisualRoot/OrbMesh") as MeshInstance3D
 
 # ── Internal state ───────────────────────────────────────
 var _player_in_zone: bool = false
@@ -55,6 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			and not key_event.echo \
 			and (key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E):
 		PlayerState.rest_at_fountain()
+		AudioManager.play_sfx("fountain_heal")
 		SaveManager.save_game()
 		get_viewport().set_input_as_handled()
 

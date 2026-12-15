@@ -40,6 +40,7 @@ func _on_body_entered(body: Node3D) -> void:
 func _collect() -> void:
 	_collected = true
 	InventoryManager.add_resource(resource_id, amount)
+	AudioManager.play_sfx("loot_pickup")
 	print("[LootDrop] Ramassé : +%d %s (Total : %d)" % [
 		amount,
 		resource_id,

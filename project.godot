@@ -21,6 +21,7 @@ QuestManager="*res://autoloads/quest_manager.gd"
 SPManager="*res://autoloads/sp_manager.gd"
 InventoryManager="*res://autoloads/inventory_manager.gd"
 PlayerState="*res://autoloads/player_state.gd"
+AudioManager="*res://autoloads/audio_manager.gd"
 SaveManager="*res://autoloads/save_manager.gd"
 
 [display]

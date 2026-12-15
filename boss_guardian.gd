@@ -325,6 +325,7 @@ func _finish_telegraphed_slam() -> void:
 	if _state == State.DEAD:
 		return
 
+	AudioManager.play_sfx("boss_slam")
 	_spawn_slam_shockwave(_slam_origin)
 
 	var player_node := get_tree().get_first_node_in_group(&"player") as Node3D
@@ -421,6 +422,7 @@ func _finish_telegraphed_line_strike() -> void:
 	if _state == State.DEAD:
 		return
 
+	AudioManager.play_sfx("boss_slam")
 	_spawn_line_impact(_line_origin, _line_dir)
 
 	var player_node := get_tree().get_first_node_in_group(&"player") as Node3D
@@ -502,6 +504,7 @@ func _on_damage_taken(amount: int, attacker: Node3D) -> void:
 	if _state == State.DEAD:
 		return
 
+	AudioManager.play_sfx("hit")
 	_trigger_hit_flash()
 	_spawn_floating_damage(amount)
 	_apply_knockback(attacker)

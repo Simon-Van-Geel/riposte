@@ -124,6 +124,7 @@ func use_potion() -> bool:
 		max_potions,
 	])
 
+	AudioManager.play_sfx("potion_drink")
 	potions_changed.emit(current_potions, max_potions)
 	hp_changed.emit(current_hp, max_hp)
 	return true
