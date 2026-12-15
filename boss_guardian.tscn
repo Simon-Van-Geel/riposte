@@ -1,0 +1,180 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://boss_guardian.gd" id="1_boss"]
+[ext_resource type="Script" uid="uid://b2dyqovnqdsqy" path="res://health_component.gd" id="2_health"]
+[ext_resource type="Script" uid="uid://dtxo46c5n8bb7" path="res://floating_health_bar.gd" id="3_fhb"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_boss"]
+radius = 0.9
+height = 3.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_torso"]
+albedo_color = Color(0.14, 0.05, 0.16, 1)
+metallic = 0.35
+roughness = 0.45
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_boss"]
+material = SubResource("StandardMaterial3D_torso")
+radius = 0.9
+height = 3.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_armor"]
+albedo_color = Color(0.22, 0.09, 0.25, 1)
+metallic = 0.65
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_shoulder"]
+material = SubResource("StandardMaterial3D_armor")
+size = Vector3(0.75, 0.65, 0.95)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chest"]
+material = SubResource("StandardMaterial3D_armor")
+size = Vector3(1.15, 0.85, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_visor"]
+albedo_color = Color(1, 0.78, 0.15, 1)
+emission_enabled = true
+emission = Color(1, 0.68, 0.1, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+material = SubResource("StandardMaterial3D_visor")
+size = Vector3(0.75, 0.18, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crown"]
+albedo_color = Color(0.95, 0.75, 0.18, 1)
+metallic = 0.85
+roughness = 0.25
+emission_enabled = true
+emission = Color(0.65, 0.45, 0.05, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_crown_base"]
+material = SubResource("StandardMaterial3D_crown")
+top_radius = 0.72
+bottom_radius = 0.65
+height = 0.28
+
+[sub_resource type="BoxMesh" id="BoxMesh_crown_spire_tall"]
+material = SubResource("StandardMaterial3D_crown")
+size = Vector3(0.2, 0.44, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crown_spire"]
+material = SubResource("StandardMaterial3D_crown")
+size = Vector3(0.2, 0.36, 0.2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.05, 0.05, 0.06, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.75, 0.08, 0.12, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_aggro"]
+radius = 10.0
+
+[node name="BossGuardian" type="CharacterBody3D" groups=["boss", "enemy"] node_paths=PackedStringArray("visual_root")]
+collision_layer = 4
+script = ExtResource("1_boss")
+visual_root = NodePath("VisualRoot")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("CapsuleShape3D_boss")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("CapsuleMesh_boss")
+
+[node name="ShoulderLeft" type="MeshInstance3D" parent="VisualRoot/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 0.65, 0)
+mesh = SubResource("BoxMesh_shoulder")
+
+[node name="ShoulderRight" type="MeshInstance3D" parent="VisualRoot/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0.65, 0)
+mesh = SubResource("BoxMesh_shoulder")
+
+[node name="ChestPlate" type="MeshInstance3D" parent="VisualRoot/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.72)
+mesh = SubResource("BoxMesh_chest")
+
+[node name="Visor" type="MeshInstance3D" parent="VisualRoot/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.82)
+mesh = SubResource("BoxMesh_visor")
+
+[node name="CrownBase" type="MeshInstance3D" parent="VisualRoot/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+mesh = SubResource("CylinderMesh_crown_base")
+
+[node name="CrownSpireFront" type="MeshInstance3D" parent="VisualRoot/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.82, -0.58)
+mesh = SubResource("BoxMesh_crown_spire_tall")
+
+[node name="CrownSpireLeft" type="MeshInstance3D" parent="VisualRoot/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.56, 1.79, 0.15)
+mesh = SubResource("BoxMesh_crown_spire")
+
+[node name="CrownSpireRight" type="MeshInstance3D" parent="VisualRoot/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 1.79, 0.15)
+mesh = SubResource("BoxMesh_crown_spire")
+
+[node name="CrownSpireBack" type="MeshInstance3D" parent="VisualRoot/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.79, 0.58)
+mesh = SubResource("BoxMesh_crown_spire")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_health")
+max_health = 450
+
+[node name="FloatingHealth" type="Node3D" parent="." node_paths=PackedStringArray("health_component", "viewport", "health_bar", "health_sprite", "health_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+script = ExtResource("3_fhb")
+health_component = NodePath("../HealthComponent")
+viewport = NodePath("HealthViewport")
+health_bar = NodePath("HealthViewport/HealthBar")
+health_sprite = NodePath("HealthSprite")
+health_label = NodePath("HealthViewport/HealthBar/HealthLabel")
+
+[node name="HealthViewport" type="SubViewport" parent="FloatingHealth"]
+transparent_bg = true
+size = Vector2i(240, 28)
+
+[node name="HealthBar" type="ProgressBar" parent="FloatingHealth/HealthViewport"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+max_value = 450.0
+value = 450.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="FloatingHealth/HealthViewport/HealthBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "450 / 450"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HealthSprite" type="Sprite3D" parent="FloatingHealth"]
+billboard = 1
+no_depth_test = true
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+radius = 1.0
+height = 3.2
+
+[node name="AggroZone" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AggroZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("SphereShape3D_aggro")

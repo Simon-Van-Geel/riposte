@@ -1,0 +1,63 @@
+class_name HealthComponent
+extends Node
+
+signal health_changed(current_hp: int, max_hp: int)
+signal damage_taken(amount: int, attacker: Node3D)
+signal died
+
+@export var max_health: int = 100
+var current_health: int = 100
+
+var _is_player: bool = false
+
+
+func _ready() -> void:
+	_is_player = _detect_player_owner()
+	if _is_player:
+		max_health = PlayerState.max_hp
+		current_health = PlayerState.current_hp
+		PlayerState.hp_changed.connect(_on_player_state_hp_changed)
+	else:
+		current_health = max_health
+
+
+func take_damage(amount: int, attacker: Node3D = null) -> void:
+	if current_health <= 0 or (_is_player and PlayerState.is_dead):
+		return # Déjà mort
+
+	current_health -= amount
+	current_health = maxi(0, current_health) # Empêche les HP négatifs
+
+	damage_taken.emit(amount, attacker)
+	if _is_player:
+		PlayerState.set_hp(current_health)
+	health_changed.emit(current_health, max_health)
+
+	if current_health == 0:
+		died.emit()
+		if _is_player:
+			PlayerState.trigger_death()
+
+
+func heal(amount: int) -> void:
+	if current_health <= 0 or (_is_player and PlayerState.is_dead):
+		return
+
+	current_health += amount
+	current_health = mini(current_health, max_health) # Ne dépasse pas le maximum
+
+	if _is_player:
+		PlayerState.set_hp(current_health)
+	health_changed.emit(current_health, max_health)
+
+
+func _detect_player_owner() -> bool:
+	if is_in_group(&"player"):
+		return true
+	var parent_node: Node = get_parent()
+	return parent_node != null and (parent_node is PlayerController or parent_node.is_in_group(&"player"))
+
+
+func _on_player_state_hp_changed(current_hp: int, max_hp: int) -> void:
+	max_health = max_hp
+	current_health = current_hp

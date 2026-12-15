@@ -1,0 +1,209 @@
+[gd_scene load_steps=27 format=3 uid="uid://dnjpumqcakskm"]
+
+[ext_resource type="PackedScene" uid="uid://bgx663vcyftix" path="res://hud.tscn" id="1_pane6"]
+[ext_resource type="PackedScene" path="res://portal.tscn" id="1_saq83"]
+[ext_resource type="PackedScene" uid="uid://beg5l5n0ssuhm" path="res://player.tscn" id="2_vkd3l"]
+[ext_resource type="PackedScene" path="res://blacksmith.tscn" id="3_pp7jt"]
+[ext_resource type="PackedScene" path="res://npc.tscn" id="4_pp7jt"]
+[ext_resource type="Resource" path="res://data/quests/quest_brutes.tres" id="5_xnrxe"]
+[ext_resource type="PackedScene" path="res://healing_fountain.tscn" id="6_vbxqm"]
+[ext_resource type="PackedScene" path="res://enemy_spawner.tscn" id="7_xv0bk"]
+[ext_resource type="PackedScene" uid="uid://b1vhxm0rau3h6" path="res://ennemy.tscn" id="8_goiq3"]
+[ext_resource type="PackedScene" path="res://ennemy_brute.tscn" id="9_bdaq8"]
+[ext_resource type="PackedScene" path="res://boss_guardian.tscn" id="10_boss1"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_pane6"]
+sky_top_color = Color(0.38710934, 0.34654766, 0.89955425, 1)
+sky_horizon_color = Color(0.6149811, 0.6271226, 0.88693225, 1)
+ground_bottom_color = Color(0.14972147, 0.17033789, 0.24722525, 1)
+
+[sub_resource type="Sky" id="Sky_avm4t"]
+sky_material = SubResource("ProceduralSkyMaterial_pane6")
+
+[sub_resource type="Environment" id="Environment_yr7qn"]
+background_mode = 2
+sky = SubResource("Sky_avm4t")
+glow_enabled = true
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_jbkum"]
+vertices = PackedVector3Array(-14.5, 0.5, -14.5, -2.7, 0.5, -14.5, 2.7, 0.5, -14.5, 14.5, 0.5, -14.5, -14.5, 0.5, 13.9, -2.7, 0.5, 13.9, 2.7, 0.5, 13.9, 14.5, 0.5, 13.9, -14.5, 0.5, 16.1, -2.7, 0.5, 16.1, 2.7, 0.5, 16.1, 14.5, 0.5, 16.1, -14.5, 0.5, 36.5, -2.7, 0.5, 36.5, 2.7, 0.5, 36.5, 14.5, 0.5, 36.5)
+polygons = [PackedInt32Array(1, 5, 4, 0), PackedInt32Array(2, 6, 5, 1), PackedInt32Array(3, 7, 6, 2), PackedInt32Array(6, 10, 9, 5), PackedInt32Array(9, 13, 12, 8), PackedInt32Array(10, 14, 13, 9), PackedInt32Array(11, 15, 14, 10)]
+
+[sub_resource type="BoxMesh" id="BoxMesh_yr7qn"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pane6"]
+albedo_color = Color(0.19215687, 0.6117647, 0.011764706, 1)
+roughness = 0.9
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vkd3l"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="BoxMesh" id="BoxMesh_boss_ground"]
+size = Vector3(30, 1, 22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_boss_ground"]
+albedo_color = Color(0.18, 0.14, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_boss_ground"]
+size = Vector3(30, 1, 22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_boss_wall"]
+albedo_color = Color(0.24, 0.22, 0.28, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_boss_accent"]
+albedo_color = Color(0.75, 0.56, 0.18, 1)
+metallic = 0.6
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_boss_threshold"]
+albedo_color = Color(0.55, 0.1, 0.14, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_arch_lintel"]
+size = Vector3(9.4, 0.9, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_boss_threshold"]
+size = Vector3(7, 0.04, 1.8)
+
+[node name="Floor1" type="Node3D" unique_id=1104892102]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=643149749]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+light_energy = 0.8
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=314942279]
+environment = SubResource("Environment_yr7qn")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1476831416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0015813112, 0.022191405, -0.037258625)
+navigation_mesh = SubResource("NavigationMesh_jbkum")
+
+[node name="Ground" type="StaticBody3D" parent="NavigationRegion3D" unique_id=1776493840]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Ground" unique_id=198965650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("BoxMesh_yr7qn")
+surface_material_override/0 = SubResource("StandardMaterial3D_pane6")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Ground" unique_id=920601973]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_vkd3l")
+
+[node name="Mur" type="CSGBox3D" parent="NavigationRegion3D" unique_id=1919863093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2905974, 1.5848863, -7.380143)
+use_collision = true
+size = Vector3(25, 3, 1)
+
+[node name="NPC" parent="NavigationRegion3D" unique_id=328145660 instance=ExtResource("4_pp7jt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2532587, 2.503395e-06, -13.055819)
+quest_to_give = ExtResource("5_xnrxe")
+
+[node name="Blacksmith" parent="NavigationRegion3D" unique_id=1918125047 instance=ExtResource("3_pp7jt")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.1712447, -0.1435237, -13.039234)
+
+[node name="BossGround" type="StaticBody3D" parent="NavigationRegion3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/BossGround"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 26)
+mesh = SubResource("BoxMesh_boss_ground")
+surface_material_override/0 = SubResource("StandardMaterial3D_boss_ground")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/BossGround"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 26)
+shape = SubResource("BoxShape3D_boss_ground")
+
+[node name="MurBossGauche" type="CSGBox3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.25, 1.75, 15)
+use_collision = true
+size = Vector3(11.5, 3.5, 1.2)
+material = SubResource("StandardMaterial3D_boss_wall")
+
+[node name="MurBossDroit" type="CSGBox3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 1.75, 15)
+use_collision = true
+size = Vector3(11.5, 3.5, 1.2)
+material = SubResource("StandardMaterial3D_boss_wall")
+
+[node name="BossGate" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="PilierGauche" type="CSGBox3D" parent="NavigationRegion3D/BossGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 2.25, 15)
+use_collision = true
+size = Vector3(1.2, 4.5, 1.6)
+material = SubResource("StandardMaterial3D_boss_accent")
+
+[node name="PilierDroit" type="CSGBox3D" parent="NavigationRegion3D/BossGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 2.25, 15)
+use_collision = true
+size = Vector3(1.2, 4.5, 1.6)
+material = SubResource("StandardMaterial3D_boss_accent")
+
+[node name="Linteau" type="MeshInstance3D" parent="NavigationRegion3D/BossGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 15)
+mesh = SubResource("BoxMesh_arch_lintel")
+surface_material_override/0 = SubResource("StandardMaterial3D_boss_accent")
+
+[node name="SeuilBoss" type="MeshInstance3D" parent="NavigationRegion3D/BossGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 15)
+mesh = SubResource("BoxMesh_boss_threshold")
+surface_material_override/0 = SubResource("StandardMaterial3D_boss_threshold")
+
+[node name="LabelBossGate" type="Label3D" parent="NavigationRegion3D/BossGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 15)
+billboard = 1
+modulate = Color(1, 0.85, 0.35, 1)
+text = "Arène du Gardien"
+font_size = 52
+outline_size = 10
+
+[node name="BossArenaWalls" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="MuretArriere" type="CSGBox3D" parent="NavigationRegion3D/BossArenaWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 37)
+use_collision = true
+size = Vector3(30, 1.2, 1)
+material = SubResource("StandardMaterial3D_boss_wall")
+
+[node name="MuretGauche" type="CSGBox3D" parent="NavigationRegion3D/BossArenaWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.6, 26)
+use_collision = true
+size = Vector3(1, 1.2, 22)
+material = SubResource("StandardMaterial3D_boss_wall")
+
+[node name="MuretDroit" type="CSGBox3D" parent="NavigationRegion3D/BossArenaWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.6, 26)
+use_collision = true
+size = Vector3(1, 1.2, 22)
+material = SubResource("StandardMaterial3D_boss_wall")
+
+[node name="HUD" parent="." unique_id=1989420469 instance=ExtResource("1_pane6")]
+
+[node name="Player" parent="." unique_id=82205051 instance=ExtResource("2_vkd3l")]
+transform = Transform3D(0.998837, -0.014845008, 0.04587503, 0.014604602, 0.9998778, 0.005571443, -0.04595212, -0.0048949807, 0.9989317, -4.5082693, 0.9336919, -11.934844)
+
+[node name="HealingFountain" parent="." unique_id=1204544512 instance=ExtResource("6_vbxqm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.375041, 0.09360552, -13.3264885)
+
+[node name="EnemySpawner" parent="." unique_id=1773677893 instance=ExtResource("7_xv0bk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.09, 3.5)
+enemy_scene = ExtResource("8_goiq3")
+
+[node name="EnemySpawner2" parent="." unique_id=668122880 instance=ExtResource("7_xv0bk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 6.5)
+enemy_scene = ExtResource("9_bdaq8")
+
+[node name="EnemySpawner3" parent="." unique_id=494880353 instance=ExtResource("7_xv0bk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.02, 3.5)
+enemy_scene = ExtResource("9_bdaq8")
+
+[node name="Portal" parent="." unique_id=1274104304 instance=ExtResource("1_saq83")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.077231, 0.0603441, -11.969902)
+target_scene_path = "uid://b1ysyjb0xabi6"
+
+[node name="BossGuardian" parent="." unique_id=1842673901 instance=ExtResource("10_boss1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 29)
+boss_name = "Gardien de l'Étage 1"

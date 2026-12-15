@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SPData" format=3]
+
+[ext_resource type="Script" path="res://resources/sp_data.gd" id="1_spdata"]
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="2_skilldata"]
+[ext_resource type="Resource" path="res://data/skills/skill_tourbillon.tres" id="3_tourbillon"]
+[ext_resource type="Resource" path="res://data/skills/skill_charge.tres" id="4_charge"]
+
+[resource]
+script = ExtResource("1_spdata")
+sp_id = "sp_guerrier"
+sp_name = "SP1 Guerrier"
+damage_multiplier = 1.5
+speed_multiplier = 1.2
+sp_color = Color(1, 0.35, 0.2, 1)
+tint_color = Color(1, 0.84313726, 0, 1)
+skills = Array[ExtResource("2_skilldata")]([ExtResource("3_tourbillon"), ExtResource("4_charge")])

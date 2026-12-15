@@ -1,0 +1,594 @@
+## Enemy controller with FSM AI (IDLE, CHASE, ATTACK, DEAD),
+## Hit Flash, and physical Knockback.
+##
+## Expected children on the Enemy scene:
+##   Enemy (CharacterBody3D, this script)
+##   ├── CollisionShape3D
+##   ├── VisualRoot (Node3D)
+##   ├── HealthComponent
+##   ├── NavigationAgent3D
+##   └── AggroZone (Area3D)
+class_name Enemy
+extends CharacterBody3D
+
+enum State { IDLE, CHASE, ATTACK, DEAD }
+
+# ── Inspector references ─────────────────────────────────
+@export_group("Identity")
+## Identifiant utilisé par le QuestManager pour suivre les éliminations.
+@export var enemy_id: String = "mannequin"
+
+@export_group("References")
+@export var health_component: HealthComponent
+@export var visual_root: Node3D
+@export var nav_agent: NavigationAgent3D
+@export var aggro_zone: Area3D
+
+@export_group("AI & Combat")
+## PV maximum appliqués au HealthComponent de l'ennemi au démarrage.
+@export_range(1, 10000, 5) var max_hp: int = 100
+## Rayon de détection de l'AggroZone (m).
+@export_range(1.0, 30.0, 0.5, "suffix:m") var aggro_range: float = 6.0
+## Vitesse de déplacement en poursuite (m/s).
+@export_range(0.5, 20.0, 0.25, "suffix:m/s") var move_speed: float = 3.5
+## Vitesse de rotation vers la cible.
+@export_range(1.0, 30.0, 0.5) var turn_speed: float = 10.0
+## Distance horizontale à laquelle l'ennemi s'arrête pour frapper.
+@export_range(0.5, 10.0, 0.1, "suffix:m") var attack_range: float = 1.8
+## Dégâts infligés par coup au HealthComponent du joueur.
+@export_range(1, 500, 1) var attack_damage: int = 10
+## Délai entre deux attaques (secondes).
+@export_range(0.1, 5.0, 0.05, "suffix:s") var attack_cooldown: float = 1.2
+## Distance maximale entre l'ennemi et le joueur avant d'abandonner la poursuite.
+@export_range(2.0, 50.0, 0.5, "suffix:m") var leash_distance: float = 15.0
+
+@export_group("Loot")
+## Scène instanciée au sol lors de la mort de l'ennemi.
+@export var loot_scene: PackedScene = preload("res://loot_drop.tscn")
+## Quantité de ressource contenue dans le loot lâché.
+@export_range(1, 999, 1) var drop_amount: int = 1
+
+@export_group("Juice / Game Feel")
+## Durée en secondes du flash blanc à l'impact.
+@export_range(0.01, 0.5, 0.01, "suffix:s") var flash_duration: float = 0.12
+## Vitesse initiale d'impulsion de recul (m/s).
+@export_range(0.0, 30.0, 0.5, "suffix:m/s") var knockback_force: float = 7.0
+## Vitesse à laquelle la vélocité de recul s'estompe (friction).
+@export_range(1.0, 50.0, 0.5) var knockback_friction: float = 14.0
+
+@export_group("Telegraphed Slam")
+## Si activé, l'ennemi télégraphie une onde de choc au sol au lieu de frapper instantanément.
+@export var has_telegraphed_slam: bool = false
+## Temps d'immobilisation et de chargement de la zone rouge avant l'impact.
+@export_range(0.2, 3.0, 0.05, "suffix:s") var slam_windup: float = 0.65
+## Rayon de l'onde de choc au sol.
+@export_range(0.5, 10.0, 0.1, "suffix:m") var slam_radius: float = 2.5
+
+# ── Constantes ───────────────────────────────────────────
+const ATTACK_RANGE_LEEWAY: float = 0.25
+const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://floating_damage.tscn")
+
+# ── Variables internes ───────────────────────────────────
+var _state: State = State.IDLE
+var _nav_ready: bool = false
+
+var _target: Node3D
+var _target_health: HealthComponent
+var _attack_cooldown_left: float = 0.0
+var _knockback_velocity: Vector3 = Vector3.ZERO
+
+var anim_player: AnimationPlayer = null
+var _mesh_instances: Array[MeshInstance3D] = []
+var _original_materials: Array[Material] = []
+var _flash_material: StandardMaterial3D
+var _flash_tween: Tween
+
+var _is_winding_up_slam: bool = false
+var _slam_origin: Vector3 = Vector3.ZERO
+var _slam_vfx_root: Node3D = null
+var _slam_tween: Tween = null
+
+
+func _ready() -> void:
+	add_to_group(&"enemy")
+	# ── Auto-détection des nœuds si non assignés ─────────────
+	if health_component == null:
+		health_component = find_child("HealthComponent", true, false) as HealthComponent
+	if visual_root == null:
+		visual_root = get_node_or_null("VisualRoot") as Node3D
+	if nav_agent == null:
+		nav_agent = find_child("NavigationAgent3D", true, false) as NavigationAgent3D
+	if aggro_zone == null:
+		aggro_zone = find_child("AggroZone", true, false) as Area3D
+
+	# ── Préparation du matériau Hit Flash (Unshaded Blanc) ────
+	_flash_material = StandardMaterial3D.new()
+	_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_flash_material.albedo_color = Color.WHITE
+
+	_cache_visual_nodes()
+
+	# ── Connexion au HealthComponent ──────────────────────────
+	if health_component != null:
+		health_component.max_health = max_hp
+		health_component.current_health = max_hp
+		health_component.health_changed.emit(health_component.current_health, health_component.max_health)
+		health_component.damage_taken.connect(_on_damage_taken)
+		if not health_component.died.is_connected(_on_health_component_died):
+			health_component.died.connect(_on_health_component_died)
+
+	# ── Connexion à l'AggroZone ───────────────────────────────
+	if aggro_zone != null:
+		var aggro_shape := aggro_zone.find_child("CollisionShape3D", true, false) as CollisionShape3D
+		if aggro_shape != null and aggro_shape.shape is SphereShape3D:
+			var sphere: SphereShape3D = (aggro_shape.shape as SphereShape3D).duplicate() as SphereShape3D
+			sphere.radius = aggro_range
+			aggro_shape.shape = sphere
+		aggro_zone.body_entered.connect(_on_aggro_zone_body_entered)
+	else:
+		push_warning("[Enemy] Aucun nœud AggroZone (Area3D) trouvé sur %s" % name)
+
+	if nav_agent != null:
+		nav_agent.target_desired_distance = minf(nav_agent.target_desired_distance, attack_range * 0.8)
+	else:
+		push_warning("[Enemy] Aucun nœud NavigationAgent3D trouvé sur %s" % name)
+
+	# La NavigationServer3D n'est prête qu'après la première frame physique.
+	await get_tree().physics_frame
+	_nav_ready = true
+
+	# Si le joueur est déjà dans l'AggroZone au spawn
+	if _state == State.IDLE and aggro_zone != null:
+		for body: Node3D in aggro_zone.get_overlapping_bodies():
+			if _is_player_body(body):
+				_lock_target(body)
+				break
+
+
+func _physics_process(delta: float) -> void:
+	if _state == State.DEAD:
+		return
+
+	_attack_cooldown_left = maxf(0.0, _attack_cooldown_left - delta)
+
+	# Gravité
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+	else:
+		velocity.y = 0.0
+
+	# Amortissement / friction rapide du recul horizontal
+	var damping: float = clampf(knockback_friction * delta, 0.0, 1.0)
+	_knockback_velocity.x = lerpf(_knockback_velocity.x, 0.0, damping)
+	_knockback_velocity.z = lerpf(_knockback_velocity.z, 0.0, damping)
+
+	var move_velocity: Vector3 = Vector3.ZERO
+
+	match _state:
+		State.IDLE:
+			pass
+		State.CHASE:
+			move_velocity = _update_chase(delta)
+		State.ATTACK:
+			_update_attack(delta)
+
+	# Combinaison propre entre le déplacement IA et le recul du Knockback
+	velocity.x = move_velocity.x + _knockback_velocity.x
+	velocity.z = move_velocity.z + _knockback_velocity.z
+
+	move_and_slide()
+
+
+# ── Détection ────────────────────────────────────────────
+
+func _on_aggro_zone_body_entered(body: Node3D) -> void:
+	if _state == State.DEAD:
+		return
+
+	if not _is_player_body(body):
+		return
+
+	if _target == body and (_state == State.CHASE or _state == State.ATTACK):
+		return
+
+	_lock_target(body)
+
+
+func _is_player_body(body: Node3D) -> bool:
+	return body != null and (body.is_in_group(&"player") or body is PlayerController)
+
+
+func _lock_target(player_body: Node3D) -> void:
+	_target = player_body
+	_target_health = _find_health_component(player_body)
+	_state = State.CHASE
+
+
+func _clear_target() -> void:
+	_target = null
+	_target_health = null
+	_state = State.IDLE
+
+
+func _is_target_valid() -> bool:
+	if not is_instance_valid(_target):
+		return false
+	if _target_health != null and _target_health.current_health <= 0:
+		return false
+	return true
+
+
+# ── États de la machine à états ──────────────────────────
+
+func _update_chase(delta: float) -> Vector3:
+	if not _is_target_valid():
+		_clear_target()
+		return Vector3.ZERO
+
+	var dist: float = _flat_distance_to(_target.global_position)
+
+	# Le joueur s'est trop éloigné : abandon de la poursuite
+	if dist > leash_distance:
+		_clear_target()
+		return Vector3.ZERO
+
+	# À portée d'attaque : on passe en état ATTACK
+	if dist <= attack_range:
+		_state = State.ATTACK
+		return Vector3.ZERO
+
+	if not _nav_ready or nav_agent == null:
+		return Vector3.ZERO
+
+	nav_agent.target_position = _target.global_position
+	if nav_agent.is_navigation_finished():
+		return Vector3.ZERO
+
+	var next_point: Vector3 = nav_agent.get_next_path_position()
+	var direction: Vector3 = next_point - global_position
+	direction.y = 0.0
+
+	if direction.length_squared() < 0.0001:
+		return Vector3.ZERO
+
+	direction = direction.normalized()
+	_face_direction(direction, delta)
+	return direction * move_speed
+
+
+func _update_attack(delta: float) -> void:
+	if _is_winding_up_slam:
+		return
+
+	if not _is_target_valid():
+		_clear_target()
+		return
+
+	var to_target: Vector3 = _target.global_position - global_position
+	to_target.y = 0.0
+	var dist: float = to_target.length()
+
+	# Si le joueur sort de la portée (+ petite marge), reprise de la poursuite
+	if dist > attack_range + ATTACK_RANGE_LEEWAY:
+		_state = State.CHASE
+		return
+
+	if dist > 0.001:
+		_face_direction(to_target / dist, delta)
+
+	if _attack_cooldown_left <= 0.0:
+		if has_telegraphed_slam:
+			_start_telegraphed_slam()
+		else:
+			_perform_attack()
+
+
+func _perform_attack() -> void:
+	_attack_cooldown_left = attack_cooldown
+
+	if _target_health == null:
+		_target_health = _find_health_component(_target)
+
+	if _target_health != null:
+		_target_health.take_damage(attack_damage, self)
+		print("[Enemy] %s inflige %d dégâts à %s (PV : %d/%d)" % [
+			name,
+			attack_damage,
+			_target.name,
+			_target_health.current_health,
+			_target_health.max_health,
+		])
+	else:
+		print("[Enemy] %s frappe %s pour %d dégâts (aucun HealthComponent sur le joueur)" % [
+			name,
+			_target.name,
+			attack_damage,
+		])
+
+
+func _start_telegraphed_slam() -> void:
+	_is_winding_up_slam = true
+	_attack_cooldown_left = slam_windup + attack_cooldown
+	_slam_origin = global_position
+
+	if _slam_tween != null and _slam_tween.is_valid():
+		_slam_tween.kill()
+	if is_instance_valid(_slam_vfx_root):
+		_slam_vfx_root.queue_free()
+
+	var vfx_root := Node3D.new()
+	var parent_node: Node = get_tree().current_scene
+	if parent_node == null:
+		parent_node = get_parent()
+	parent_node.add_child(vfx_root)
+	vfx_root.global_position = Vector3(_slam_origin.x, _slam_origin.y + 0.06, _slam_origin.z)
+	_slam_vfx_root = vfx_root
+
+	var outer_disc := _create_slam_disc(slam_radius, 0.03, Color(0.95, 0.12, 0.1, 0.28))
+	var fill_disc := _create_slam_disc(slam_radius, 0.04, Color(1.0, 0.18, 0.1, 0.58))
+	fill_disc.scale = Vector3(0.05, 1.0, 0.05)
+	vfx_root.add_child(outer_disc)
+	vfx_root.add_child(fill_disc)
+
+	_slam_tween = create_tween()
+	_slam_tween.tween_property(fill_disc, "scale", Vector3.ONE, slam_windup) \
+		.set_trans(Tween.TRANS_LINEAR)
+	_slam_tween.tween_callback(_finish_telegraphed_slam)
+
+
+func _finish_telegraphed_slam() -> void:
+	_is_winding_up_slam = false
+	if is_instance_valid(_slam_vfx_root):
+		_slam_vfx_root.queue_free()
+	_slam_vfx_root = null
+
+	if _state == State.DEAD:
+		return
+
+	_spawn_slam_shockwave(_slam_origin)
+
+	var player_node := get_tree().get_first_node_in_group(&"player") as Node3D
+	if player_node == null or not is_instance_valid(player_node):
+		return
+
+	var delta_pos: Vector3 = player_node.global_position - _slam_origin
+	delta_pos.y = 0.0
+	if delta_pos.length() <= slam_radius:
+		var player_health := _find_health_component(player_node)
+		if player_health != null and player_health.current_health > 0:
+			player_health.take_damage(attack_damage, self)
+			print("[Enemy] %s écrase %s pour %d dégâts (onde de choc) !" % [
+				name,
+				player_node.name,
+				attack_damage,
+			])
+	else:
+		print("[Enemy] Onde de choc de %s esquivée !" % name)
+
+
+func _create_slam_disc(disc_radius: float, height: float, color: Color) -> MeshInstance3D:
+	var disc := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = disc_radius
+	cyl.bottom_radius = disc_radius
+	cyl.height = height
+	cyl.radial_segments = 32
+
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
+
+	disc.mesh = cyl
+	disc.material_override = mat
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return disc
+
+
+func _spawn_slam_shockwave(origin: Vector3) -> void:
+	var shockwave := _create_slam_disc(slam_radius, 0.1, Color(1.0, 0.35, 0.15, 0.75))
+	var parent_node: Node = get_tree().current_scene
+	if parent_node == null:
+		parent_node = get_parent()
+	parent_node.add_child(shockwave)
+	shockwave.global_position = Vector3(origin.x, origin.y + 0.08, origin.z)
+	shockwave.scale = Vector3(0.6, 1.0, 0.6)
+
+	var mat := shockwave.material_override as StandardMaterial3D
+	var tween: Tween = shockwave.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(shockwave, "scale", Vector3(1.15, 1.0, 1.15), 0.22) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(mat, "albedo_color:a", 0.0, 0.22)
+	tween.chain().tween_callback(shockwave.queue_free)
+
+
+# ── Gestion des dégâts et du Juice ────────────────────────
+
+func _on_damage_taken(amount: int, attacker: Node3D) -> void:
+	if _state == State.DEAD:
+		return
+
+	_trigger_hit_flash()
+	_spawn_floating_damage(amount)
+	_apply_knockback(attacker)
+
+	# Si l'ennemi était en IDLE et se fait frapper à distance, il verrouille l'attaquant
+	if _state == State.IDLE and _is_player_body(attacker):
+		_lock_target(attacker)
+
+
+func _spawn_floating_damage(amount: int) -> void:
+	var dmg_node: Node = FLOATING_DAMAGE_SCENE.instantiate()
+	var dmg := dmg_node as FloatingDamage
+	if dmg == null:
+		dmg_node.queue_free()
+		return
+
+	var parent_node: Node = get_tree().current_scene
+	if parent_node == null:
+		parent_node = get_parent()
+	parent_node.add_child(dmg)
+	dmg.global_position = global_position + Vector3(0.0, 2.2, 0.0)
+	dmg.setup(amount, amount >= 30)
+
+
+func _cache_visual_nodes() -> void:
+	_mesh_instances.clear()
+	_original_materials.clear()
+	anim_player = null
+	if visual_root == null:
+		return
+
+	var found_meshes: Array[Node] = visual_root.find_children("*", "MeshInstance3D", true, false)
+	for node: Node in found_meshes:
+		var mesh_node := node as MeshInstance3D
+		if mesh_node != null:
+			_mesh_instances.append(mesh_node)
+			_original_materials.append(mesh_node.material_override)
+
+	anim_player = visual_root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+
+
+func play_anim(anim_name: String) -> void:
+	if anim_player == null or not is_instance_valid(anim_player):
+		return
+	if not anim_player.has_animation(anim_name):
+		return
+	anim_player.play(anim_name)
+
+
+## Hit Flash : applique temporairement le matériau blanc unshaded pendant flash_duration.
+func _trigger_hit_flash() -> void:
+	if _mesh_instances.is_empty():
+		return
+
+	# Si un flash est déjà en cours, on l'interrompt pour relancer un flash net
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
+
+	for mesh_node: MeshInstance3D in _mesh_instances:
+		if is_instance_valid(mesh_node):
+			mesh_node.material_override = _flash_material
+
+	_flash_tween = create_tween()
+	_flash_tween.tween_interval(flash_duration)
+	_flash_tween.tween_callback(_restore_mesh_materials)
+
+
+func _restore_mesh_materials() -> void:
+	for i: int in range(_mesh_instances.size()):
+		var mesh_node: MeshInstance3D = _mesh_instances[i]
+		if is_instance_valid(mesh_node):
+			mesh_node.material_override = _original_materials[i]
+
+
+## Knockback : impulsion horizontale opposée à l'attaquant.
+func _apply_knockback(attacker: Node3D) -> void:
+	var attacker_pos: Vector3
+
+	if is_instance_valid(attacker):
+		attacker_pos = attacker.global_position
+	else:
+		var player := get_tree().get_first_node_in_group(&"player") as Node3D
+		if player != null:
+			attacker_pos = player.global_position
+		else:
+			return
+
+	# Vecteur d'éloignement horizontal (XZ uniquement)
+	var knockback_dir := global_position - attacker_pos
+	knockback_dir.y = 0.0
+
+	if knockback_dir.length_squared() > 0.0001:
+		knockback_dir = knockback_dir.normalized()
+	else:
+		knockback_dir = -global_transform.basis.z
+
+	_knockback_velocity.x = knockback_dir.x * knockback_force
+	_knockback_velocity.z = knockback_dir.z * knockback_force
+
+
+# ── Mort ─────────────────────────────────────────────────
+
+func _on_health_component_died() -> void:
+	if _state == State.DEAD:
+		return
+
+	_state = State.DEAD
+	QuestManager.notify_enemy_killed(enemy_id)
+	_spawn_loot()
+	_target = null
+	_target_health = null
+	_knockback_velocity = Vector3.ZERO
+	velocity = Vector3.ZERO
+	set_physics_process(false)
+
+	# Désactivation de la détection
+	if aggro_zone != null:
+		aggro_zone.set_deferred(&"monitoring", false)
+		aggro_zone.set_deferred(&"monitorable", false)
+		if aggro_zone.body_entered.is_connected(_on_aggro_zone_body_entered):
+			aggro_zone.body_entered.disconnect(_on_aggro_zone_body_entered)
+
+	# Désactivation des collisions physiques
+	var collision := find_child("CollisionShape3D", true, false) as CollisionShape3D
+	if collision != null:
+		collision.set_deferred(&"disabled", true)
+
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
+	if _slam_tween != null and _slam_tween.is_valid():
+		_slam_tween.kill()
+	if is_instance_valid(_slam_vfx_root):
+		_slam_vfx_root.queue_free()
+	_slam_vfx_root = null
+	_is_winding_up_slam = false
+	_restore_mesh_materials()
+
+	queue_free()
+
+
+func _spawn_loot() -> void:
+	if loot_scene == null or drop_amount <= 0:
+		return
+
+	var parent_node: Node = get_parent()
+	if parent_node == null:
+		return
+
+	var loot_instance: Node = loot_scene.instantiate()
+	if loot_instance is LootDrop:
+		(loot_instance as LootDrop).amount = drop_amount
+
+	if loot_instance is Node3D:
+		var loot_3d := loot_instance as Node3D
+		if parent_node is Node3D:
+			loot_3d.position = (parent_node as Node3D).to_local(global_position)
+		else:
+			loot_3d.position = global_position
+
+	parent_node.call_deferred(&"add_child", loot_instance)
+
+
+# ── Utilitaires ──────────────────────────────────────────
+
+func _face_direction(direction: Vector3, delta: float) -> void:
+	var target_yaw: float = atan2(-direction.x, -direction.z)  # avant = -Z
+	var weight: float = 1.0 - exp(-turn_speed * delta)
+	rotation.y = lerp_angle(rotation.y, target_yaw, weight)
+
+
+func _flat_distance_to(point: Vector3) -> float:
+	var d: Vector3 = point - global_position
+	d.y = 0.0
+	return d.length()
+
+
+func _find_health_component(node: Node) -> HealthComponent:
+	if node == null:
+		return null
+	for child in node.get_children():
+		if child is HealthComponent:
+			return child as HealthComponent
+	return null

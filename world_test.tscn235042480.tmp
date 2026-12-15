@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://b1ysyjb0xabi6"]
+
+[ext_resource type="Script" uid="uid://tn620rhypge8" path="res://player.gd" id="1_avm4t"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7j08u"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_avm4t"]
+sky_material = SubResource("ProceduralSkyMaterial_7j08u")
+
+[sub_resource type="Environment" id="Environment_o0eve"]
+background_mode = 2
+sky = SubResource("Sky_avm4t")
+glow_enabled = true
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_hngbl"]
+vertices = PackedVector3Array(-2.5, 0.45, -1.25, -2.25, 0.45, -3, -2.75, 0.45, -3.25, -5.25, 0.45, -1.25, -9.5, 0.45, 0.5, -5.5, 0.45, 0.5, -2.75, 0.45, -4.75, -3, 0.45, -9.5, -9.5, 0.45, -9.5, 6.25, 0.45, -5.25, 6.5, 0.45, -4, 9.5, 0.45, -4, 9.5, 0.45, -9.5, -2.5, 0.45, -5.25, 6.25, 0.45, -3, -2.25, 0.45, 1.75, -2.75, 0.45, 2, -2.75, 0.45, 9.5, 9.5, 0.45, 9.5, -4.5, 3.45, -0.25, -4.5, 3.45, 1, -3.25, 3.45, 1, -3.25, 3.45, -0.25, -4.25, 0.45, 0, -4.25, 0.45, 0.75, -3.5, 0.45, 0.75, -3.5, 0.45, 0, -5.25, 0.45, 2, -9.5, 0.45, 9.5)
+polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 3), PackedInt32Array(3, 5, 4), PackedInt32Array(2, 3, 6), PackedInt32Array(6, 3, 4), PackedInt32Array(6, 4, 7), PackedInt32Array(7, 4, 8), PackedInt32Array(10, 9, 11), PackedInt32Array(11, 9, 12), PackedInt32Array(13, 6, 7), PackedInt32Array(13, 7, 9), PackedInt32Array(9, 7, 12), PackedInt32Array(14, 10, 11), PackedInt32Array(0, 1, 15), PackedInt32Array(15, 1, 14), PackedInt32Array(17, 16, 15), PackedInt32Array(14, 11, 15), PackedInt32Array(15, 11, 17), PackedInt32Array(17, 11, 18), PackedInt32Array(22, 21, 19), PackedInt32Array(19, 21, 20), PackedInt32Array(26, 25, 23), PackedInt32Array(23, 25, 24), PackedInt32Array(4, 5, 27), PackedInt32Array(27, 16, 17), PackedInt32Array(4, 27, 28), PackedInt32Array(28, 27, 17)]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_hngbl"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hngbl"]
+
+[node name="WorldTest" type="Node3D" unique_id=1727888703]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=949120898]
+environment = SubResource("Environment_o0eve")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1948801259]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1348937646]
+navigation_mesh = SubResource("NavigationMesh_hngbl")
+
+[node name="Sol" type="CSGBox3D" parent="NavigationRegion3D" unique_id=1148258768]
+use_collision = true
+size = Vector3(20, 0.1, 20)
+
+[node name="Pilier" type="CSGBox3D" parent="NavigationRegion3D" unique_id=1153668091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.807166, 1.5955269, 0.35765076)
+use_collision = true
+size = Vector3(2, 3, 2)
+
+[node name="Mur" type="CSGBox3D" parent="NavigationRegion3D" unique_id=1841114347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8254838, 1.4687738, -4.0897045)
+use_collision = true
+size = Vector3(8, 3, 1)
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1019780025]
+transform = Transform3D(0.998837, -0.014845008, 0.04587503, 0.014604602, 0.9998778, 0.005571443, -0.04595212, -0.0048949807, 0.9989317, 0, 1.0850999, 0)
+script = ExtResource("1_avm4t")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Player" unique_id=376170735]
+transform = Transform3D(1, -1.1641532e-10, 0, 1.4988473e-09, 1, 0, 7.450581e-09, 9.313226e-10, 1, 0, 0, 0)
+mesh = SubResource("CapsuleMesh_hngbl")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=392676996]
+transform = Transform3D(0.9998385, 0.00010253431, -0.017977552, -9.78122e-05, 1, 0.00026348792, 0.017977579, -0.0002616858, 0.99983835, 0, 0, 0)
+shape = SubResource("CapsuleShape3D_hngbl")
+
+[node name="Camera3D" type="Camera3D" parent="Player" unique_id=210984219]
+transform = Transform3D(0.9980443, 0.06002435, -0.017449735, -0.014916068, 0.4997772, 0.8660256, 0.06070359, -0.86407155, 0.49969512, 0.001008099, 9.99998, 9.999865)
+current = true
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="Player" unique_id=1121820399]

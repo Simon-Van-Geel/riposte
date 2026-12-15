@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+skill_id = "tourbillon"
+skill_name = "Tourbillon"
+skill_type = 0
+cooldown = 5.0
+damage_multiplier = 2.0
+radius = 4.0
+dash_distance = 0.0

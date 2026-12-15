@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" uid="uid://csn3a4lowl46c" path="res://resources/quest_data.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+quest_id = "chasse_mannequin"
+title = "Chasse aux mannequins"
+description = "Élimine 1 mannequin dans la zone de test."
+target_id = "mannequin"
+required_amount = 1
+reward_sp_id = "sp_guerrier"
+reward_mineral_amount = 2
+metadata/_custom_type_script = "uid://csn3a4lowl46c"
