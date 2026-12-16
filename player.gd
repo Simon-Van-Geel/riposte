@@ -68,6 +68,12 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://floating_damage.tscn")
 @export_group("Références")
 @export var visual_root: Node3D
 
+@export_group("Animations")
+@export var anim_idle: String = "Idle_A"
+@export var anim_move: String = "Running_A"
+@export var anim_attack: String = ""
+@export var anim_blend_time: float = 0.15
+
 @export_group("Debug")
 @export var debug_log: bool = false
 ## SP basculée par la touche T pour les tests.
@@ -103,6 +109,7 @@ var _repath_timer: float = 0.0
 var _has_pending_click: bool = false
 var _pending_click_pos: Vector2 = Vector2.ZERO
 var anim_player: AnimationPlayer = null
+var _is_playing_action_anim: bool = false
 var _mesh_instances: Array[MeshInstance3D] = []
 var _original_materials: Array[Material] = []
 var _flash_material: StandardMaterial3D
@@ -230,6 +237,13 @@ func _physics_process(delta: float) -> void:
 
 	if _state == State.MOVING or _state == State.CHASING:
 		_check_stuck(delta)
+
+	if not _is_playing_action_anim:
+		var horizontal_speed: float = Vector2(velocity.x, velocity.z).length()
+		if horizontal_speed > 0.2:
+			play_anim(anim_move)
+		else:
+			play_anim(anim_idle)
 
 
 # --------------------------------------------------------------------------
@@ -437,6 +451,10 @@ func _perform_attack() -> void:
 	weapon_manager.start_cooldown()
 	_log("Coup sur %s (%d dégâts)" % [_target.name, damage])
 	AudioManager.play_sfx("swing")
+	if anim_player != null and is_instance_valid(anim_player) \
+			and not anim_attack.is_empty() and anim_player.has_animation(anim_attack):
+		_is_playing_action_anim = true
+		play_anim(anim_attack, true)
 	attacked.emit(_target)  # point d'accroche pour animation / sons / VFX
 	# Peut émettre `died` -> _on_target_died() nettoie la cible.
 	_target_health.take_damage(damage, self)
@@ -595,15 +613,29 @@ func _cache_visual_nodes() -> void:
 			_mesh_instances.append(mesh_node)
 			_original_materials.append(mesh_node.material_override)
 
-	anim_player = visual_root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var found_anim_players: Array[Node] = visual_root.find_children("*", "AnimationPlayer", true, false)
+	if not found_anim_players.is_empty():
+		anim_player = found_anim_players[0] as AnimationPlayer
+		if anim_player != null and not anim_player.animation_finished.is_connected(_on_animation_finished):
+			anim_player.animation_finished.connect(_on_animation_finished)
 
 
-func play_anim(anim_name: String) -> void:
+func play_anim(anim_name: String, force_restart: bool = false) -> void:
 	if anim_player == null or not is_instance_valid(anim_player):
 		return
-	if not anim_player.has_animation(anim_name):
+	if anim_name.is_empty() or not anim_player.has_animation(anim_name):
 		return
-	anim_player.play(anim_name)
+	if anim_player.current_animation == anim_name and anim_player.is_playing():
+		if not force_restart:
+			return
+		anim_player.seek(0.0, true)
+		return
+	anim_player.play(anim_name, anim_blend_time)
+
+
+func _on_animation_finished(anim_name: StringName) -> void:
+	if String(anim_name) == anim_attack:
+		_is_playing_action_anim = false
 
 
 func _apply_sp_visual(sp: SPData) -> void:
@@ -634,6 +666,7 @@ func _clear_sp_visual() -> void:
 func _on_player_died() -> void:
 	stop()
 	_has_pending_click = false
+	_is_playing_action_anim = false
 	_dash_time_left = 0.0
 	_dash_velocity = Vector3.ZERO
 	_shake_time_left = 0.0

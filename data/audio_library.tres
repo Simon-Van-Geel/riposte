@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="AudioLibrary" format=3]
+[gd_resource type="Resource" script_class="AudioLibrary" format=3 uid="uid://uv2pmiqsprfh"]
 
-[ext_resource type="Script" path="res://audio_library.gd" id="1_audio_library"]
+[ext_resource type="AudioStream" uid="uid://b48ool1clnda1" path="res://assets/audio/impactPunch_heavy_000.ogg" id="1_81dfw"]
+[ext_resource type="Script" uid="uid://c835udfin436d" path="res://audio_library.gd" id="1_audio_library"]
 
 [resource]
 script = ExtResource("1_audio_library")
+hit = ExtResource("1_81dfw")

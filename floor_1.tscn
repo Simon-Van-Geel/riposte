@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3 uid="uid://dnjpumqcakskm"]
+[gd_scene format=3 uid="uid://dnjpumqcakskm"]
 
 [ext_resource type="PackedScene" uid="uid://bgx663vcyftix" path="res://hud.tscn" id="1_pane6"]
 [ext_resource type="PackedScene" path="res://portal.tscn" id="1_saq83"]
@@ -58,15 +58,15 @@ albedo_color = Color(0.75, 0.56, 0.18, 1)
 metallic = 0.6
 roughness = 0.35
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_boss_threshold"]
-albedo_color = Color(0.55, 0.1, 0.14, 1)
-roughness = 0.7
-
 [sub_resource type="BoxMesh" id="BoxMesh_arch_lintel"]
 size = Vector3(9.4, 0.9, 1.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_boss_threshold"]
 size = Vector3(7, 0.04, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_boss_threshold"]
+albedo_color = Color(0.55, 0.1, 0.14, 1)
+roughness = 0.7
 
 [node name="Floor1" type="Node3D" unique_id=1104892102]
 
@@ -105,54 +105,54 @@ quest_to_give = ExtResource("5_xnrxe")
 [node name="Blacksmith" parent="NavigationRegion3D" unique_id=1918125047 instance=ExtResource("3_pp7jt")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.1712447, -0.1435237, -13.039234)
 
-[node name="BossGround" type="StaticBody3D" parent="NavigationRegion3D"]
+[node name="BossGround" type="StaticBody3D" parent="NavigationRegion3D" unique_id=1938225521]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/BossGround"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/BossGround" unique_id=941998516]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 26)
 mesh = SubResource("BoxMesh_boss_ground")
 surface_material_override/0 = SubResource("StandardMaterial3D_boss_ground")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/BossGround"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/BossGround" unique_id=775322645]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 26)
 shape = SubResource("BoxShape3D_boss_ground")
 
-[node name="MurBossGauche" type="CSGBox3D" parent="NavigationRegion3D"]
+[node name="MurBossGauche" type="CSGBox3D" parent="NavigationRegion3D" unique_id=2127940588]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.25, 1.75, 15)
 use_collision = true
 size = Vector3(11.5, 3.5, 1.2)
 material = SubResource("StandardMaterial3D_boss_wall")
 
-[node name="MurBossDroit" type="CSGBox3D" parent="NavigationRegion3D"]
+[node name="MurBossDroit" type="CSGBox3D" parent="NavigationRegion3D" unique_id=1412838693]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 1.75, 15)
 use_collision = true
 size = Vector3(11.5, 3.5, 1.2)
 material = SubResource("StandardMaterial3D_boss_wall")
 
-[node name="BossGate" type="Node3D" parent="NavigationRegion3D"]
+[node name="BossGate" type="Node3D" parent="NavigationRegion3D" unique_id=1749838675]
 
-[node name="PilierGauche" type="CSGBox3D" parent="NavigationRegion3D/BossGate"]
+[node name="PilierGauche" type="CSGBox3D" parent="NavigationRegion3D/BossGate" unique_id=1041261883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 2.25, 15)
 use_collision = true
 size = Vector3(1.2, 4.5, 1.6)
 material = SubResource("StandardMaterial3D_boss_accent")
 
-[node name="PilierDroit" type="CSGBox3D" parent="NavigationRegion3D/BossGate"]
+[node name="PilierDroit" type="CSGBox3D" parent="NavigationRegion3D/BossGate" unique_id=2140748922]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 2.25, 15)
 use_collision = true
 size = Vector3(1.2, 4.5, 1.6)
 material = SubResource("StandardMaterial3D_boss_accent")
 
-[node name="Linteau" type="MeshInstance3D" parent="NavigationRegion3D/BossGate"]
+[node name="Linteau" type="MeshInstance3D" parent="NavigationRegion3D/BossGate" unique_id=714796252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 15)
 mesh = SubResource("BoxMesh_arch_lintel")
 surface_material_override/0 = SubResource("StandardMaterial3D_boss_accent")
 
-[node name="SeuilBoss" type="MeshInstance3D" parent="NavigationRegion3D/BossGate"]
+[node name="SeuilBoss" type="MeshInstance3D" parent="NavigationRegion3D/BossGate" unique_id=1146877119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 15)
 mesh = SubResource("BoxMesh_boss_threshold")
 surface_material_override/0 = SubResource("StandardMaterial3D_boss_threshold")
 
-[node name="LabelBossGate" type="Label3D" parent="NavigationRegion3D/BossGate"]
+[node name="LabelBossGate" type="Label3D" parent="NavigationRegion3D/BossGate" unique_id=1953332174]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 15)
 billboard = 1
 modulate = Color(1, 0.85, 0.35, 1)
@@ -160,21 +160,21 @@ text = "Arène du Gardien"
 font_size = 52
 outline_size = 10
 
-[node name="BossArenaWalls" type="Node3D" parent="NavigationRegion3D"]
+[node name="BossArenaWalls" type="Node3D" parent="NavigationRegion3D" unique_id=680420012]
 
-[node name="MuretArriere" type="CSGBox3D" parent="NavigationRegion3D/BossArenaWalls"]
+[node name="MuretArriere" type="CSGBox3D" parent="NavigationRegion3D/BossArenaWalls" unique_id=1424927095]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 37)
 use_collision = true
 size = Vector3(30, 1.2, 1)
 material = SubResource("StandardMaterial3D_boss_wall")
 
-[node name="MuretGauche" type="CSGBox3D" parent="NavigationRegion3D/BossArenaWalls"]
+[node name="MuretGauche" type="CSGBox3D" parent="NavigationRegion3D/BossArenaWalls" unique_id=822628476]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.6, 26)
 use_collision = true
 size = Vector3(1, 1.2, 22)
 material = SubResource("StandardMaterial3D_boss_wall")
 
-[node name="MuretDroit" type="CSGBox3D" parent="NavigationRegion3D/BossArenaWalls"]
+[node name="MuretDroit" type="CSGBox3D" parent="NavigationRegion3D/BossArenaWalls" unique_id=1965820615]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.6, 26)
 use_collision = true
 size = Vector3(1, 1.2, 22)
@@ -206,4 +206,3 @@ target_scene_path = "uid://b1ysyjb0xabi6"
 
 [node name="BossGuardian" parent="." unique_id=1842673901 instance=ExtResource("10_boss1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 29)
-boss_name = "Gardien de l'Étage 1"
