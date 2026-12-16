@@ -73,6 +73,8 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://floating_damage.tscn")
 @export var anim_move: String = "Running_A"
 @export var anim_attack: String = ""
 @export var anim_blend_time: float = 0.15
+@export var anim_attack_speed: float = 2.0
+@export var attack_hit_delay: float = 0.2
 
 @export_group("Debug")
 @export var debug_log: bool = false
@@ -447,14 +449,31 @@ func _enter_attack() -> void:
 
 
 func _perform_attack() -> void:
-	var damage := weapon_manager.get_current_damage()
 	weapon_manager.start_cooldown()
-	_log("Coup sur %s (%d dégâts)" % [_target.name, damage])
 	AudioManager.play_sfx("swing")
+
+	var played_attack_anim: bool = false
 	if anim_player != null and is_instance_valid(anim_player) \
 			and not anim_attack.is_empty() and anim_player.has_animation(anim_attack):
 		_is_playing_action_anim = true
-		play_anim(anim_attack, true)
+		play_anim(anim_attack, true, anim_attack_speed)
+		played_attack_anim = true
+
+	if played_attack_anim and attack_hit_delay > 0.0:
+		await get_tree().create_timer(attack_hit_delay).timeout
+		if not is_inside_tree() or PlayerState.is_dead:
+			return
+		if health_component != null and health_component.current_health <= 0:
+			return
+
+	_execute_attack_hit()
+
+
+func _execute_attack_hit() -> void:
+	if not _is_target_valid():
+		return
+	var damage := weapon_manager.get_current_damage()
+	_log("Coup sur %s (%d dégâts)" % [_target.name, damage])
 	attacked.emit(_target)  # point d'accroche pour animation / sons / VFX
 	# Peut émettre `died` -> _on_target_died() nettoie la cible.
 	_target_health.take_damage(damage, self)
@@ -620,7 +639,7 @@ func _cache_visual_nodes() -> void:
 			anim_player.animation_finished.connect(_on_animation_finished)
 
 
-func play_anim(anim_name: String, force_restart: bool = false) -> void:
+func play_anim(anim_name: String, force_restart: bool = false, speed: float = 1.0) -> void:
 	if anim_player == null or not is_instance_valid(anim_player):
 		return
 	if anim_name.is_empty() or not anim_player.has_animation(anim_name):
@@ -628,9 +647,10 @@ func play_anim(anim_name: String, force_restart: bool = false) -> void:
 	if anim_player.current_animation == anim_name and anim_player.is_playing():
 		if not force_restart:
 			return
+		anim_player.play(anim_name, anim_blend_time, speed)
 		anim_player.seek(0.0, true)
 		return
-	anim_player.play(anim_name, anim_blend_time)
+	anim_player.play(anim_name, anim_blend_time, speed)
 
 
 func _on_animation_finished(anim_name: StringName) -> void:
