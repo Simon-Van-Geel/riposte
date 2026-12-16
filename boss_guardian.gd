@@ -22,6 +22,17 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 @export var nav_agent: NavigationAgent3D
 @export var aggro_zone: Area3D
 
+@export_group("Animations")
+@export var anim_idle: StringName = &"Idle"
+@export var anim_move: StringName = &"Run"
+@export var anim_attack: StringName = &"Punch"
+@export var anim_special_attack: StringName = &"Weapon"
+@export var anim_hit: StringName = &"HitReact"
+@export var anim_death: StringName = &"Death"
+@export var anim_blend_time: float = 0.15
+@export var anim_attack_speed: float = 1.0
+@export var attack_hit_delay: float = 0.35
+
 @export_group("AI & Combat")
 ## PV maximum appliqués au HealthComponent du boss au démarrage.
 @export_range(1, 20000, 10) var max_hp: int = 450
@@ -82,6 +93,7 @@ var _knockback_velocity: Vector3 = Vector3.ZERO
 var _next_attack_is_line: bool = false
 
 var anim_player: AnimationPlayer = null
+var _is_playing_action_anim: bool = false
 var _flash_material: StandardMaterial3D
 var _flash_tween: Tween
 var _mesh_targets: Array[MeshInstance3D] = []
@@ -182,6 +194,13 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_velocity.z + _knockback_velocity.z
 
 	move_and_slide()
+
+	if not _is_playing_action_anim and not _is_winding_up_attack:
+		var horizontal_speed: float = Vector2(velocity.x, velocity.z).length()
+		if horizontal_speed > 0.2:
+			play_anim(anim_move)
+		else:
+			play_anim(anim_idle)
 
 
 # ── Détection ────────────────────────────────────────────
@@ -299,6 +318,9 @@ func _start_telegraphed_slam() -> void:
 	_attack_cooldown_left = slam_windup + attack_cooldown
 	_slam_origin = global_position
 
+	if not _play_action_anim(anim_special_attack, anim_attack_speed):
+		_play_action_anim(anim_attack, anim_attack_speed)
+
 	_cleanup_attack_vfx()
 
 	var vfx_root := Node3D.new()
@@ -388,6 +410,8 @@ func _start_telegraphed_line_strike() -> void:
 		_line_dir = Vector3.FORWARD
 
 	rotation.y = atan2(-_line_dir.x, -_line_dir.z)
+
+	_play_action_anim(anim_attack, anim_attack_speed)
 
 	_cleanup_attack_vfx()
 
@@ -509,6 +533,12 @@ func _on_damage_taken(amount: int, attacker: Node3D) -> void:
 	_spawn_floating_damage(amount)
 	_apply_knockback(attacker)
 
+	var is_playing_attack_anim: bool = _is_playing_action_anim and anim_player != null and is_instance_valid(anim_player) \
+		and (anim_player.current_animation == String(anim_attack) or anim_player.current_animation == String(anim_special_attack))
+	if (health_component == null or health_component.current_health > 0) \
+			and not _is_winding_up_attack and not is_playing_attack_anim:
+		_play_action_anim(anim_hit, 1.0)
+
 	var locked_now: bool = false
 	if _state == State.IDLE and _is_player_body(attacker):
 		_lock_target(attacker)
@@ -545,14 +575,41 @@ func _cache_visual_nodes() -> void:
 			_original_materials.append(mesh_node.material_override)
 
 	anim_player = visual_root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if anim_player != null and not anim_player.animation_finished.is_connected(_on_animation_finished):
+		anim_player.animation_finished.connect(_on_animation_finished)
 
 
-func play_anim(anim_name: String) -> void:
+func play_anim(anim_name: StringName, force_restart: bool = false, speed: float = 1.0) -> void:
 	if anim_player == null or not is_instance_valid(anim_player):
 		return
-	if not anim_player.has_animation(anim_name):
+	if anim_name.is_empty() or not anim_player.has_animation(anim_name):
 		return
-	anim_player.play(anim_name)
+	if anim_player.current_animation == String(anim_name) and anim_player.is_playing():
+		if not force_restart:
+			return
+		anim_player.play(anim_name, anim_blend_time, speed)
+		anim_player.seek(0.0, true)
+		return
+	anim_player.play(anim_name, anim_blend_time, speed)
+
+
+func _play_action_anim(anim_name: StringName, speed: float = 1.0) -> bool:
+	if anim_player == null or not is_instance_valid(anim_player):
+		return false
+	if anim_name.is_empty() or not anim_player.has_animation(anim_name):
+		return false
+	_is_playing_action_anim = true
+	play_anim(anim_name, true, speed)
+	return true
+
+
+func _on_animation_finished(anim_name: StringName) -> void:
+	if _state == State.DEAD:
+		if anim_name == anim_death:
+			queue_free()
+		return
+	if anim_name == anim_attack or anim_name == anim_special_attack or anim_name == anim_hit:
+		_is_playing_action_anim = false
 
 
 func _trigger_hit_flash() -> void:
@@ -611,6 +668,7 @@ func _on_health_component_died() -> void:
 		return
 
 	_state = State.DEAD
+	_is_playing_action_anim = true
 
 	var quest_manager: Node = get_node_or_null("/root/QuestManager")
 	if quest_manager != null and quest_manager.has_method(&"notify_enemy_killed"):
@@ -625,15 +683,21 @@ func _on_health_component_died() -> void:
 	velocity = Vector3.ZERO
 	set_physics_process(false)
 
+	collision_layer = 0
+	collision_mask = 0
+	if health_component != null and health_component.damage_taken.is_connected(_on_damage_taken):
+		health_component.damage_taken.disconnect(_on_damage_taken)
+
 	if aggro_zone != null:
 		aggro_zone.set_deferred(&"monitoring", false)
 		aggro_zone.set_deferred(&"monitorable", false)
 		if aggro_zone.body_entered.is_connected(_on_aggro_zone_body_entered):
 			aggro_zone.body_entered.disconnect(_on_aggro_zone_body_entered)
 
-	var collision := find_child("CollisionShape3D", true, false) as CollisionShape3D
-	if collision != null:
-		collision.set_deferred(&"disabled", true)
+	for col_node: Node in find_children("*", "CollisionShape3D", true, false):
+		var collision := col_node as CollisionShape3D
+		if collision != null:
+			collision.set_deferred(&"disabled", true)
 
 	if _flash_tween != null and _flash_tween.is_valid():
 		_flash_tween.kill()
@@ -641,7 +705,13 @@ func _on_health_component_died() -> void:
 	_cleanup_attack_vfx()
 	_restore_mesh_materials()
 
-	queue_free()
+	if anim_player != null and is_instance_valid(anim_player) \
+			and not anim_death.is_empty() and anim_player.has_animation(anim_death):
+		if not anim_player.animation_finished.is_connected(_on_animation_finished):
+			anim_player.animation_finished.connect(_on_animation_finished)
+		play_anim(anim_death, true, 1.0)
+	else:
+		queue_free()
 
 
 func _spawn_loot() -> void:

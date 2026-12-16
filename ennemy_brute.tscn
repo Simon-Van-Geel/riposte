@@ -3,16 +3,9 @@
 [ext_resource type="Script" uid="uid://dnnhaw5q8cw4x" path="res://ennemy.gd" id="1_enemy"]
 [ext_resource type="Script" uid="uid://b2dyqovnqdsqy" path="res://health_component.gd" id="2_health"]
 [ext_resource type="Script" uid="uid://dtxo46c5n8bb7" path="res://floating_health_bar.gd" id="3_fhb"]
+[ext_resource type="PackedScene" uid="uid://byplv44evyuvb" path="res://assets/models/enemies/Big/Orc.gltf" id="4_orc"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_brute"]
-radius = 0.65
-height = 2.6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brute"]
-albedo_color = Color(0.45, 0.06, 0.1, 1)
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_brute"]
-material = SubResource("StandardMaterial3D_brute")
 radius = 0.65
 height = 2.6
 
@@ -30,6 +23,12 @@ collision_layer = 4
 script = ExtResource("1_enemy")
 visual_root = NodePath("VisualRoot")
 enemy_id = "brute"
+anim_idle = &"Idle"
+anim_move = &"Walk"
+anim_attack = &"Punch"
+anim_hit = &"HitReact"
+anim_death = &"Death"
+attack_hit_delay = 0.35
 max_hp = 120
 aggro_range = 7.0
 move_speed = 2.6
@@ -45,9 +44,8 @@ shape = SubResource("CapsuleShape3D_brute")
 
 [node name="VisualRoot" type="Node3D" parent="."]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-mesh = SubResource("CapsuleMesh_brute")
+[node name="Model" parent="VisualRoot" instance=ExtResource("4_orc")]
+transform = Transform3D(-0.8, 0, 0, 0, 0.8, 0, 0, 0, -0.8, 0, 0, 0)
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("2_health")

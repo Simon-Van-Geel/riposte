@@ -4,13 +4,11 @@
 [ext_resource type="PackedScene" uid="uid://c7srqc2ngoiyu" path="res://assets/models/players/Knight.glb" id="2_2hs0m"]
 [ext_resource type="Script" uid="uid://gyxhsp1xfo0t" path="res://weapon_manager.gd" id="2_sweqy"]
 [ext_resource type="Resource" uid="uid://c6i78diokchqk" path="res://data/weapons/epee_basique.tres" id="3_2hs0m"]
-[ext_resource type="Animation" uid="uid://dya3dfopjntsw" path="res://assets/models/players/anims/Idle_A.res" id="3_dw050"]
+[ext_resource type="Animation" uid="uid://cj2sb5qqoe0nr" path="res://assets/models/players/anims/Idle_A.res" id="3_dw050"]
 [ext_resource type="Script" uid="uid://b2dyqovnqdsqy" path="res://health_component.gd" id="4_1jxqw"]
-[ext_resource type="Animation" uid="uid://dia7co85kkboh" path="res://assets/models/players/anims/Running_A.res" id="4_b26j0"]
-[ext_resource type="Animation" uid="uid://cocephhm1opmy" path="res://assets/models/players/anims/Throw.res" id="5_b26j0"]
-[ext_resource type="Animation" uid="uid://cgqaj65so6an4" path="res://assets/models/players/anims/Walking_A.res" id="5_n7ghd"]
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_hngbl"]
+[ext_resource type="Animation" uid="uid://g5m1ophyexdx" path="res://assets/models/players/anims/Running_A.res" id="4_b26j0"]
+[ext_resource type="Animation" uid="uid://pov5i8uwksc2" path="res://assets/models/players/anims/Throw.res" id="5_b26j0"]
+[ext_resource type="Animation" uid="uid://c8wlo5spav1ew" path="res://assets/models/players/anims/Walking_A.res" id="5_n7ghd"]
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_nvl01"]
 _data = {
@@ -32,11 +30,6 @@ anim_attack = "Throw"
 debug_log = true
 
 [node name="VisualRoot" type="Node3D" parent="." unique_id=1182476816]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="VisualRoot" unique_id=345271478]
-transform = Transform3D(1, -1.1641532e-10, 0, 1.4988473e-09, 1, 0, 7.450581e-09, 9.313226e-10, 1, 0, 0, 0)
-visible = false
-mesh = SubResource("CapsuleMesh_hngbl")
 
 [node name="Knight" parent="VisualRoot" unique_id=1065331061 instance=ExtResource("2_2hs0m")]
 transform = Transform3D(-0.6, 0, -5.2453668e-08, 0, 0.6, 0, 5.2453668e-08, 0, -0.6, 0, -0.975, 0)
