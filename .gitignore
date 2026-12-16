@@ -1,4 +1,34 @@
-# Godot 4+ specific ignores
+# --- Godot 4+ (cache et métadonnées locales) ---
 .godot/
+
+# --- Exports et overrides locaux ---
 export_presets.cfg
+override.cfg
+builds/
+exports/
+*.pck
+*.exe
+*.console.exe
+
+# --- Fichiers temporaires, logs et sauvegardes de test ---
 *.tmp
+*.bak
+*.log
+*.swp
+*~
+
+# --- Archives d'assets (évite d'embarquer un pack CC0 brut par erreur) ---
+*.zip
+*.7z
+*.rar
+
+# --- Python / scripts d'inspection temporaires ---
+__pycache__/
+*.py[cod]
+
+# --- Windows & éditeurs ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
