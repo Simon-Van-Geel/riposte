@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="WeaponData" format=3]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://gu40wetrhjn3"]
 
 [ext_resource type="Script" uid="uid://c2emjw3a11uy" path="res://resources/weapon_data.gd" id="1_weapon_data"]
 
 [resource]
 script = ExtResource("1_weapon_data")
-name = &"[TODO: Nom Arme Palier 3]"
-description = "[TODO: Description Arme Palier 3]"
+name = &"Epée décente"
+description = "Enfin une épée correcte"
 base_damage = 32.0
 attack_speed = 1.1
 sp_cost = 400

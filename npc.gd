@@ -22,6 +22,7 @@ const FLOOR1_QUEST_CHAIN_PATHS: PackedStringArray = [
 @onready var _label_3d: Label3D = $Label3D
 @onready var _interaction_zone: Area3D = $InteractionZone
 @onready var _visual_root: Node3D = get_node_or_null("VisualRoot") as Node3D
+@onready var _quest_indicator: Node3D = get_node_or_null("QuestIndicator") as Node3D
 
 # ── Internal state ───────────────────────────────────────
 var _player_in_zone: bool = false
@@ -30,6 +31,7 @@ var _player_in_zone: bool = false
 func _ready() -> void:
 	_setup_idle_animation()
 	_refresh_label()
+	_refresh_quest_indicator()
 
 	if _interaction_zone != null:
 		_interaction_zone.body_entered.connect(_on_interaction_zone_body_entered)
@@ -37,6 +39,8 @@ func _ready() -> void:
 
 	if not QuestManager.quest_started.is_connected(_on_quest_state_changed):
 		QuestManager.quest_started.connect(_on_quest_state_changed)
+	if not QuestManager.quest_updated.is_connected(_on_quest_progress_changed):
+		QuestManager.quest_updated.connect(_on_quest_progress_changed)
 	if not QuestManager.quest_completed.is_connected(_on_quest_state_changed):
 		QuestManager.quest_completed.connect(_on_quest_state_changed)
 	if not QuestManager.quests_restored.is_connected(_on_quests_restored):
@@ -74,6 +78,17 @@ func _interact() -> void:
 		QuestManager.register_quest(quest)
 
 	for quest: QuestData in pool:
+		if QuestManager.is_quest_ready_to_turn_in(quest.quest_id):
+			if QuestManager.turn_in_quest(quest.quest_id):
+				print("[%s] Quête '%s' validée ! Voici ta récompense." % [npc_name, quest.title])
+				var save_manager: Node = get_node_or_null("/root/SaveManager")
+				if save_manager != null and save_manager.has_method(&"save_game"):
+					save_manager.call(&"save_game")
+				_refresh_label()
+				_refresh_quest_indicator()
+			return
+
+	for quest: QuestData in pool:
 		if QuestManager.is_quest_active(quest.quest_id):
 			var progress: int = QuestManager.get_quest_progress(quest.quest_id)
 			print("[%s] Quête '%s' déjà active (%d/%d). Va dans le donjon !" % [
@@ -89,6 +104,7 @@ func _interact() -> void:
 		print("[%s] Je te confie la quête '%s' !" % [npc_name, next_quest.title])
 		QuestManager.start_quest(next_quest)
 		_refresh_label()
+		_refresh_quest_indicator()
 		return
 
 	var all_completed: bool = true
@@ -101,6 +117,7 @@ func _interact() -> void:
 		print("[%s] Bravo ! Tu as terminé toutes mes quêtes." % npc_name)
 	else:
 		print("[%s] Termine d'abord les prérequis pour débloquer la suite." % npc_name)
+	_refresh_quest_indicator()
 
 
 func _get_quest_pool() -> Array[QuestData]:
@@ -156,10 +173,45 @@ func _get_default_floor1_chain() -> Array[QuestData]:
 
 func _on_quest_state_changed(_quest: QuestData) -> void:
 	_refresh_label()
+	_refresh_quest_indicator()
+
+
+func _on_quest_progress_changed(_quest: QuestData, _current: int, _required: int) -> void:
+	_refresh_label()
+	_refresh_quest_indicator()
 
 
 func _on_quests_restored() -> void:
 	_refresh_label()
+	_refresh_quest_indicator()
+
+
+func _refresh_quest_indicator() -> void:
+	if _quest_indicator == null:
+		return
+	if _quest_indicator.has_method(&"refresh"):
+		_quest_indicator.call(&"refresh", _compute_quest_indicator_state())
+
+
+func _compute_quest_indicator_state() -> StringName:
+	var pool: Array[QuestData] = _get_quest_pool()
+	if pool.is_empty():
+		return &"none"
+
+	for quest: QuestData in pool:
+		QuestManager.register_quest(quest)
+
+	for quest: QuestData in pool:
+		if QuestManager.is_quest_active(quest.quest_id):
+			var progress: int = QuestManager.get_quest_progress(quest.quest_id)
+			if progress >= quest.required_amount:
+				return &"ready"
+			return &"in_progress"
+
+	if QuestManager.get_next_available_quest(pool) != null:
+		return &"available"
+
+	return &"none"
 
 
 func _on_interaction_zone_body_entered(body: Node3D) -> void:
@@ -179,7 +231,20 @@ func _on_interaction_zone_body_exited(body: Node3D) -> void:
 func _refresh_label() -> void:
 	if _label_3d == null:
 		return
-	_label_3d.text = "%s\n[E] Parler" % npc_name if _player_in_zone else npc_name
+	if not _player_in_zone:
+		_label_3d.text = npc_name
+		return
+	if _has_ready_quest():
+		_label_3d.text = "%s\n[E] Rendre la quête" % npc_name
+	else:
+		_label_3d.text = "%s\n[E] Parler" % npc_name
+
+
+func _has_ready_quest() -> bool:
+	for quest: QuestData in _get_quest_pool():
+		if QuestManager.is_quest_ready_to_turn_in(quest.quest_id):
+			return true
+	return false
 
 
 func _setup_idle_animation() -> void:

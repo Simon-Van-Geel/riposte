@@ -16,6 +16,7 @@ const VILLAGE_SCENE_PATH: String = "res://village.tscn"
 const RESPAWN_DELAY: float = 1.5
 const BASE_MAX_HP: int = 100
 const ARMOR_HP_PER_LEVEL: int = 25
+const SceneFaderScript := preload("res://scene_fader.gd")
 
 # ── State ────────────────────────────────────────────────
 var armor_level: int = 0
@@ -172,4 +173,4 @@ func trigger_death() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	player_respawned.emit()
-	get_tree().call_deferred(&"change_scene_to_file", VILLAGE_SCENE_PATH)
+	SceneFaderScript.change_scene(get_tree(), VILLAGE_SCENE_PATH)

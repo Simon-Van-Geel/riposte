@@ -10,6 +10,7 @@ signal game_loaded()
 
 # ── Constants ────────────────────────────────────────────
 const SAVE_PATH: String = "user://savegame.save"
+const SceneFaderScript := preload("res://scene_fader.gd")
 const SAVE_VERSION: int = 2
 const DEFAULT_SCENE_PATH: String = "res://village.tscn"
 const DEFAULT_WEAPON_ID: String = "epee_basique"
@@ -36,7 +37,7 @@ func sanitize_scene_path(scene_path: String) -> String:
 	if cleaned.is_empty():
 		return DEFAULT_SCENE_PATH
 
-	if cleaned.to_lower().contains("world_test"):
+	if cleaned.to_lower().contains("world_test") or cleaned.to_lower().contains("main_menu"):
 		push_warning("[SaveManager] Scène obsolète '%s' rejetée — repli sur '%s'." % [
 			cleaned,
 			DEFAULT_SCENE_PATH,
@@ -76,7 +77,12 @@ func load_last_scene() -> void:
 	var tree: SceneTree = get_tree()
 	if tree == null:
 		return
-	tree.call_deferred(&"change_scene_to_file", target)
+	SceneFaderScript.change_scene(tree, target)
+
+
+## Returns [code]true[/code] if a local save file currently exists on disk.
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
 
 
 ## Returns a snapshot list of owned weapon IDs (normalized .tres stems).
@@ -222,6 +228,51 @@ func delete_save() -> void:
 		print("[SaveManager] Sauvegarde supprimée (%s)." % SAVE_PATH)
 	else:
 		push_warning("[SaveManager] Échec de suppression de '%s' (erreur %d)." % [SAVE_PATH, err])
+
+
+## Resets all in-memory progression for a New Game and removes any existing save file.
+func reset_save() -> void:
+	delete_save()
+
+	InventoryManager.resources.clear()
+	InventoryManager.resources["minerai"] = 0
+	InventoryManager.resources["gold"] = 0
+	InventoryManager.weapon_upgrade_level = 0
+
+	var starter_weapon: WeaponData = _resolve_weapon_entry(DEFAULT_WEAPON_ID, DEFAULT_WEAPON_PATH)
+	if starter_weapon != null:
+		_apply_restored_weapon(starter_weapon)
+		owned_weapon_ids = [DEFAULT_WEAPON_ID]
+	else:
+		InventoryManager.equip_weapon(null)
+		owned_weapon_ids.clear()
+	_sync_inventory_owned_weapons()
+
+	InventoryManager.resource_changed.emit("minerai", 0)
+	InventoryManager.resource_changed.emit("gold", 0)
+
+	if PlayerState.has_method(&"set_armor_level"):
+		PlayerState.call(&"set_armor_level", 0)
+	elif _has_property(PlayerState, &"armor_level"):
+		PlayerState.set(&"armor_level", 0)
+	if _has_property(PlayerState, &"level"):
+		PlayerState.set(&"level", 1)
+	if _has_property(PlayerState, &"xp"):
+		PlayerState.set(&"xp", 0)
+	PlayerState.is_dead = false
+	PlayerState.rest_at_fountain()
+
+	if SPManager.is_sp_active():
+		SPManager.deactivate_sp()
+	SPManager.unlocked_sps.clear()
+	SPManager.selected_sp_index = 0
+	SPManager.selected_sp_changed.emit(null)
+
+	QuestManager.clear_all_quests()
+	QuestManager.quests_restored.emit()
+
+	print("[SaveManager] État réinitialisé pour une nouvelle partie.")
+	game_loaded.emit()
 
 
 # ── Serialization helpers ────────────────────────────────

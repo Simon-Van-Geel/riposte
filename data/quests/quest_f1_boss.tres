@@ -6,7 +6,7 @@
 script = ExtResource("1_quest")
 quest_id = "quest_f1_boss"
 title = "Tuez le boss : Quete 3 - Boss]"
-description = "[TODO: Quete 3 - Boss]"
+description = "TERASSER LE BOSS"
 prerequisite_quest_id = "quest_f1_orc"
 target_id = "boss_guardian"
 reward_sp_id = "sp_mage"

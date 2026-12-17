@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" path="res://env/floor_1/prop_rock_cluster.tscn" id="12_rock"]
 [ext_resource type="PackedScene" path="res://env/floor_1/prop_stone_arch.tscn" id="13_arch"]
 [ext_resource type="PackedScene" path="res://env/floor_1/prop_lantern_post.tscn" id="14_lantern"]
-[ext_resource type="Script" path="res://zone_trigger.gd" id="15_zone_trigger"]
+[ext_resource type="Script" uid="uid://bun60ik2copex" path="res://zone_trigger.gd" id="15_zone_trigger"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_pane6"]
 sky_top_color = Color(0.38710934, 0.34654766, 0.89955425, 1)
@@ -200,7 +200,6 @@ mesh = SubResource("BoxMesh_ground_arena")
 shape = SubResource("BoxShape3D_ground_arena")
 
 [node name="PerimeterWalls" type="StaticBody3D" parent="NavigationRegion3D/Zones" unique_id=1501000050]
-collision_layer = 1
 collision_mask = 0
 
 [node name="SouthWallMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1501000051]
@@ -351,35 +350,27 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.2, 0, -4.5)
 
 [node name="Mushnub_P1_A" parent="Enemies" unique_id=1502000001 instance=ExtResource("8_goiq3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -19)
-max_chase_distance = 18.0
 
 [node name="Mushnub_P1_B" parent="Enemies" unique_id=1502000002 instance=ExtResource("8_goiq3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -21)
-max_chase_distance = 18.0
 
 [node name="Mushnub_P2_A" parent="Enemies" unique_id=1502000003 instance=ExtResource("8_goiq3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -30)
-max_chase_distance = 18.0
 
 [node name="Mushnub_P2_B" parent="Enemies" unique_id=1502000004 instance=ExtResource("8_goiq3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -32)
-max_chase_distance = 18.0
 
 [node name="Mushnub_P3_A" parent="Enemies" unique_id=1502000005 instance=ExtResource("8_goiq3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -40.5)
-max_chase_distance = 18.0
 
 [node name="Mushnub_P3_B" parent="Enemies" unique_id=1502000006 instance=ExtResource("8_goiq3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -42.5)
-max_chase_distance = 18.0
 
 [node name="Mushnub_P3_C" parent="Enemies" unique_id=1502000007 instance=ExtResource("8_goiq3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -42.5)
-max_chase_distance = 18.0
 
 [node name="Orc_1" parent="Enemies" unique_id=1502000008 instance=ExtResource("9_bdaq8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -56.5)
-max_chase_distance = 18.0
 
 [node name="Orc_2" parent="Enemies" unique_id=1502000009 instance=ExtResource("9_bdaq8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -68)
@@ -387,7 +378,6 @@ max_chase_distance = 20.0
 
 [node name="Mushnub_S2_A" parent="Enemies" unique_id=1502000010 instance=ExtResource("8_goiq3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -70.5)
-max_chase_distance = 18.0
 
 [node name="Orc_3" parent="Enemies" unique_id=1502000011 instance=ExtResource("9_bdaq8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -70)
@@ -395,7 +385,6 @@ max_chase_distance = 20.0
 
 [node name="Mushnub_S2_B" parent="Enemies" unique_id=1502000012 instance=ExtResource("8_goiq3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, -72.5)
-max_chase_distance = 18.0
 
 [node name="Orc_4" parent="Enemies" unique_id=1502000013 instance=ExtResource("9_bdaq8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -81.5)
@@ -403,7 +392,6 @@ max_chase_distance = 20.0
 
 [node name="BossGuardian" parent="Enemies" unique_id=1842673901 instance=ExtResource("10_boss1")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -112)
-max_chase_distance = 22.0
 
 [node name="Props" type="Node3D" parent="." unique_id=1501000005]
 
@@ -522,7 +510,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("15_zone_trigger")
-zone_name = "[TODO: Avant-poste]"
+zone_name = "Avant-poste"
 accent_color = Color(0.55, 0.88, 0.58, 1)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/ZoneTrigger_Outpost" unique_id=1504000002]
@@ -533,7 +521,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -12)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("15_zone_trigger")
-zone_name = "[TODO: Zone 1 - Clairiere]"
+zone_name = "Clairiere"
 accent_color = Color(0.9, 0.92, 0.88, 1)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/ZoneTrigger_Sector1" unique_id=1504000004]
@@ -544,7 +532,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -50)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("15_zone_trigger")
-zone_name = "[TODO: Zone 2 - Camp]"
+zone_name = "Camp"
 accent_color = Color(0.95, 0.62, 0.22, 1)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/ZoneTrigger_Sector2" unique_id=1504000006]
@@ -555,7 +543,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -92)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("15_zone_trigger")
-zone_name = "[TODO: Arene - Boss]"
+zone_name = "Arene - Boss"
 accent_color = Color(0.92, 0.2, 0.22, 1)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/ZoneTrigger_BossArena" unique_id=1504000008]

@@ -6,7 +6,7 @@
 script = ExtResource("1_quest")
 quest_id = "quest_f1_orc"
 title = "Tuez un orc : Quete 2 - Orc]"
-description = "[TODO: Quete 2 - Orc]"
+description = "Eliminez 3 orcs dans le donjon."
 prerequisite_quest_id = "quest_f1_mushnub"
 target_id = "brute"
 required_amount = 3

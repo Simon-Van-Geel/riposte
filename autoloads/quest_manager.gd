@@ -97,7 +97,7 @@ func notify_enemy_killed(enemy_id: String) -> void:
 	if enemy_id.is_empty():
 		return
 
-	# Snapshot des clés car une complétion modifie _active_quests pendant l'itération.
+	# Snapshot des clés car une mise à jour peut itérer sur plusieurs quêtes actives.
 	var active_ids: Array = _active_quests.keys()
 	for id_variant: Variant in active_ids:
 		var quest_id: String = id_variant as String
@@ -105,7 +105,11 @@ func notify_enemy_killed(enemy_id: String) -> void:
 		if quest.target_id != enemy_id:
 			continue
 
-		var current: int = mini((_quest_progress[quest_id] as int) + 1, quest.required_amount)
+		var previous: int = _quest_progress[quest_id] as int
+		if previous >= quest.required_amount:
+			continue
+
+		var current: int = mini(previous + 1, quest.required_amount)
 		_quest_progress[quest_id] = current
 
 		print("[QuestManager] Progression '%s' : %d/%d (%s)" % [
@@ -117,7 +121,7 @@ func notify_enemy_killed(enemy_id: String) -> void:
 		quest_updated.emit(quest, current, quest.required_amount)
 
 		if current >= quest.required_amount:
-			_complete_quest(quest)
+			print("[QuestManager] Objectifs atteints pour '%s' — retourne voir le PNJ pour valider !" % quest.title)
 
 
 ## Returns [code]true[/code] if the quest matching [param quest_id] has been completed.
@@ -128,6 +132,25 @@ func is_quest_completed(quest_id: String) -> bool:
 ## Returns [code]true[/code] if the quest matching [param quest_id] is currently active.
 func is_quest_active(quest_id: String) -> bool:
 	return _active_quests.has(quest_id)
+
+
+## Returns [code]true[/code] if [param quest_id] is active and has reached its required kill count.
+func is_quest_ready_to_turn_in(quest_id: String) -> bool:
+	if not _active_quests.has(quest_id):
+		return false
+	var quest: QuestData = _active_quests[quest_id] as QuestData
+	if quest == null:
+		return false
+	return get_quest_progress(quest_id) >= quest.required_amount
+
+
+## Completes [param quest_id] and grants its rewards if it is ready to turn in.
+func turn_in_quest(quest_id: String) -> bool:
+	if not is_quest_ready_to_turn_in(quest_id):
+		return false
+	var quest: QuestData = _active_quests[quest_id] as QuestData
+	_complete_quest(quest)
+	return true
 
 
 ## Returns [code]true[/code] if [param quest_id] has no prerequisite or its prerequisite is completed.

@@ -2,6 +2,8 @@
 class_name Portal
 extends Area3D
 
+const SceneFaderScript := preload("res://scene_fader.gd")
+
 # ── Inspector configuration ──────────────────────────────
 @export_file("*.tscn") var target_scene_path: String = ""
 @export var portal_label: String = "Portail"
@@ -42,7 +44,7 @@ func _process(delta: float) -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if _is_transitioning or not body.is_in_group(&"player"):
+	if _is_transitioning or SceneFaderScript.is_transitioning() or not body.is_in_group(&"player"):
 		return
 
 	var player_state: Node = get_node_or_null("/root/PlayerState")
@@ -72,4 +74,4 @@ func _on_body_entered(body: Node3D) -> void:
 	print("[Portal] Transition '%s' -> %s" % [portal_label, resolved_path])
 	if save_manager != null and save_manager.has_method(&"save_game"):
 		save_manager.call(&"save_game")
-	get_tree().call_deferred(&"change_scene_to_file", resolved_path)
+	SceneFaderScript.change_scene(get_tree(), resolved_path)

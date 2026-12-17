@@ -7,6 +7,8 @@ extends CanvasLayer
 # ── Constants ────────────────────────────────────────────
 const PAUSE_LAYER: int = 20
 const SAVE_FEEDBACK_DURATION: float = 2.0
+const MAIN_MENU_SCENE_PATH: String = "res://main_menu.tscn"
+const SceneFaderScript := preload("res://scene_fader.gd")
 const AUDIO_MANAGER_PATH: NodePath = ^"/root/AudioManager"
 const SAVE_MANAGER_PATH: NodePath = ^"/root/SaveManager"
 
@@ -19,6 +21,7 @@ const SAVE_MANAGER_PATH: NodePath = ^"/root/SaveManager"
 @onready var _master_slider: HSlider = $Backdrop/MenuPanel/MainVBox/AudioPanel/AudioVBox/MasterSlider
 @onready var _sfx_volume_label: Label = $Backdrop/MenuPanel/MainVBox/AudioPanel/AudioVBox/SfxVolumeLabel
 @onready var _sfx_slider: HSlider = $Backdrop/MenuPanel/MainVBox/AudioPanel/AudioVBox/SfxSlider
+@onready var _main_menu_button: Button = $Backdrop/MenuPanel/MainVBox/MainMenuButton
 @onready var _quit_button: Button = $Backdrop/MenuPanel/MainVBox/QuitButton
 
 # ── State ────────────────────────────────────────────────
@@ -37,6 +40,7 @@ func _ready() -> void:
 
 	_resume_button.pressed.connect(_on_resume_button_pressed)
 	_save_button.pressed.connect(_on_save_button_pressed)
+	_main_menu_button.pressed.connect(_on_main_menu_button_pressed)
 	_quit_button.pressed.connect(_on_quit_button_pressed)
 
 	_master_slider.value_changed.connect(_on_master_slider_value_changed)
@@ -110,6 +114,13 @@ func _on_save_button_pressed() -> void:
 	_play_ui_click()
 	_call_save_game()
 	_show_save_feedback("Sauvegardé !")
+
+
+func _on_main_menu_button_pressed() -> void:
+	_play_ui_click()
+	_call_save_game()
+	close_menu()
+	SceneFaderScript.change_scene(get_tree(), MAIN_MENU_SCENE_PATH)
 
 
 func _on_quit_button_pressed() -> void:
