@@ -1,4 +1,4 @@
-## Enemy controller with FSM AI (IDLE, CHASE, ATTACK, DEAD),
+## Enemy controller with FSM AI (IDLE, CHASE, ATTACK, RETURNING, DEAD),
 ## Hit Flash, and physical Knockback.
 ##
 ## Expected children on the Enemy scene:
@@ -11,7 +11,7 @@
 class_name Enemy
 extends CharacterBody3D
 
-enum State { IDLE, CHASE, ATTACK, DEAD }
+enum State { IDLE, CHASE, ATTACK, RETURNING, DEAD }
 
 # ── Inspector references ─────────────────────────────────
 @export_group("Identity")
@@ -51,6 +51,12 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 @export_range(0.1, 5.0, 0.05, "suffix:s") var attack_cooldown: float = 1.2
 ## Distance maximale entre l'ennemi et le joueur avant d'abandonner la poursuite.
 @export_range(2.0, 50.0, 0.5, "suffix:m") var leash_distance: float = 15.0
+
+@export_group("Leash")
+## Distance maximale autorisée depuis la position de spawn (plan XZ) avant retour forcé.
+@export_range(2.0, 80.0, 0.5, "suffix:m") var max_chase_distance: float = 18.0
+## Restaure les PV à 100% une fois revenu au point de spawn.
+@export var reset_heal_on_return: bool = true
 
 @export_group("Loot")
 ## Scène instanciée au sol lors de la mort de l'ennemi.
@@ -92,11 +98,13 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 
 # ── Constantes ───────────────────────────────────────────
 const ATTACK_RANGE_LEEWAY: float = 0.25
+const RETURN_ARRIVAL_DISTANCE: float = 1.5
 const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://floating_damage.tscn")
 
 # ── Variables internes ───────────────────────────────────
 var _state: State = State.IDLE
 var _nav_ready: bool = false
+var _spawn_position: Vector3 = Vector3.ZERO
 
 var _target: Node3D
 var _target_health: HealthComponent
@@ -120,6 +128,7 @@ var _next_hit_is_heavy: bool = false
 
 func _ready() -> void:
 	add_to_group(&"enemy")
+	_spawn_position = global_position
 	# ── Auto-détection des nœuds si non assignés ─────────────
 	if health_component == null:
 		health_component = find_child("HealthComponent", true, false) as HealthComponent
@@ -199,6 +208,8 @@ func _physics_process(delta: float) -> void:
 			move_velocity = _update_chase(delta)
 		State.ATTACK:
 			_update_attack(delta)
+		State.RETURNING:
+			move_velocity = _update_returning(delta)
 
 	# Combinaison propre entre le déplacement IA et le recul du Knockback
 	velocity.x = move_velocity.x + _knockback_velocity.x
@@ -219,7 +230,7 @@ func _physics_process(delta: float) -> void:
 # ── Détection ────────────────────────────────────────────
 
 func _on_aggro_zone_body_entered(body: Node3D) -> void:
-	if _state == State.DEAD:
+	if _state == State.DEAD or _state == State.RETURNING:
 		return
 
 	if not _is_player_body(body):
@@ -259,14 +270,24 @@ func _is_target_valid() -> bool:
 
 func _update_chase(delta: float) -> Vector3:
 	if not _is_target_valid():
-		_clear_target()
+		if _flat_distance_to(_spawn_position) > RETURN_ARRIVAL_DISTANCE:
+			_start_return_to_spawn()
+		else:
+			_clear_target()
+		return Vector3.ZERO
+
+	if _flat_distance_to(_spawn_position) > max_chase_distance:
+		_start_return_to_spawn()
 		return Vector3.ZERO
 
 	var dist: float = _flat_distance_to(_target.global_position)
 
 	# Le joueur s'est trop éloigné : abandon de la poursuite
 	if dist > leash_distance:
-		_clear_target()
+		if _flat_distance_to(_spawn_position) > RETURN_ARRIVAL_DISTANCE:
+			_start_return_to_spawn()
+		else:
+			_clear_target()
 		return Vector3.ZERO
 
 	# À portée d'attaque : on passe en état ATTACK
@@ -294,11 +315,18 @@ func _update_chase(delta: float) -> Vector3:
 
 
 func _update_attack(delta: float) -> void:
+	if _flat_distance_to(_spawn_position) > max_chase_distance:
+		_start_return_to_spawn()
+		return
+
 	if _is_winding_up_slam:
 		return
 
 	if not _is_target_valid():
-		_clear_target()
+		if _flat_distance_to(_spawn_position) > RETURN_ARRIVAL_DISTANCE:
+			_start_return_to_spawn()
+		else:
+			_clear_target()
 		return
 
 	var to_target: Vector3 = _target.global_position - global_position
@@ -318,6 +346,58 @@ func _update_attack(delta: float) -> void:
 			_start_telegraphed_slam()
 		else:
 			_perform_attack()
+
+
+func _start_return_to_spawn() -> void:
+	_target = null
+	_target_health = null
+	_state = State.RETURNING
+	_is_playing_action_anim = false
+	_cancel_active_telegraph()
+	_is_winding_up_slam = false
+	if _slam_tween != null and _slam_tween.is_valid():
+		_slam_tween.kill()
+	_slam_tween = null
+	if is_instance_valid(_slam_vfx_root):
+		_slam_vfx_root.queue_free()
+	_slam_vfx_root = null
+
+
+func _update_returning(delta: float) -> Vector3:
+	if _flat_distance_to(_spawn_position) <= RETURN_ARRIVAL_DISTANCE:
+		_finish_return_to_spawn()
+		return Vector3.ZERO
+
+	var direction: Vector3 = Vector3.ZERO
+	if _nav_ready and nav_agent != null:
+		nav_agent.target_position = _spawn_position
+		if not nav_agent.is_navigation_finished():
+			var next_point: Vector3 = nav_agent.get_next_path_position()
+			direction = next_point - global_position
+			direction.y = 0.0
+
+	if direction.length_squared() < 0.0001:
+		direction = _spawn_position - global_position
+		direction.y = 0.0
+
+	if direction.length_squared() < 0.0001:
+		_finish_return_to_spawn()
+		return Vector3.ZERO
+
+	direction = direction.normalized()
+	_face_direction(direction, delta)
+	return direction * move_speed
+
+
+func _finish_return_to_spawn() -> void:
+	_target = null
+	_target_health = null
+	_state = State.IDLE
+	if reset_heal_on_return and health_component != null \
+			and health_component.current_health > 0 \
+			and health_component.current_health < health_component.max_health:
+		health_component.current_health = health_component.max_health
+		health_component.health_changed.emit(health_component.current_health, health_component.max_health)
 
 
 func _perform_attack() -> void:
@@ -348,7 +428,7 @@ func _perform_attack() -> void:
 
 	if effective_delay > 0.0:
 		await get_tree().create_timer(effective_delay).timeout
-		if not is_inside_tree() or _state == State.DEAD:
+		if not is_inside_tree() or _state == State.DEAD or _state == State.RETURNING:
 			return
 		if health_component != null and health_component.current_health <= 0:
 			return
@@ -418,7 +498,7 @@ func _finish_telegraphed_slam() -> void:
 		_slam_vfx_root.queue_free()
 	_slam_vfx_root = null
 
-	if _state == State.DEAD:
+	if _state == State.DEAD or _state == State.RETURNING:
 		return
 
 	_spawn_slam_shockwave(_slam_origin)

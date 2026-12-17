@@ -1,4 +1,4 @@
-## Boss Guardian AI controller with FSM (IDLE, CHASE, ATTACK, DEAD),
+## Boss Guardian AI controller with FSM (IDLE, CHASE, ATTACK, RETURNING, DEAD),
 ## alternating telegraphed attack patterns (Slam & Line Strike),
 ## Hit Flash, reduced Knockback, Loot drop, and HUD boss signals.
 class_name BossGuardian
@@ -7,7 +7,7 @@ extends CharacterBody3D
 signal boss_hp_changed(current: int, max_val: int, boss_name: String)
 signal boss_defeated()
 
-enum State { IDLE, CHASE, ATTACK, DEAD }
+enum State { IDLE, CHASE, ATTACK, RETURNING, DEAD }
 
 # ── Inspector configuration ──────────────────────────────
 @export_group("Identity")
@@ -50,6 +50,12 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 @export_range(0.1, 10.0, 0.05, "suffix:s") var attack_cooldown: float = 2.0
 ## Distance maximale avant d'abandonner la poursuite.
 @export_range(2.0, 60.0, 0.5, "suffix:m") var leash_distance: float = 22.0
+
+@export_group("Leash")
+## Distance maximale autorisée depuis la position de spawn (plan XZ) avant retour forcé.
+@export_range(2.0, 100.0, 0.5, "suffix:m") var max_chase_distance: float = 22.0
+## Restaure les PV à 100% une fois revenu au point de spawn.
+@export var reset_heal_on_return: bool = true
 
 @export_group("Telegraph")
 @export var show_telegraph: bool = true
@@ -96,12 +102,14 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 
 # ── Constantes ───────────────────────────────────────────
 const ATTACK_RANGE_LEEWAY: float = 0.35
+const RETURN_ARRIVAL_DISTANCE: float = 1.5
 const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://floating_damage.tscn")
 const FLOATING_DAMAGE_HEIGHT: float = 3.5
 
 # ── Variables internes ───────────────────────────────────
 var _state: State = State.IDLE
 var _nav_ready: bool = false
+var _spawn_position: Vector3 = Vector3.ZERO
 
 var _target: Node3D
 var _target_health: HealthComponent
@@ -129,6 +137,7 @@ var _next_hit_is_heavy: bool = false
 func _ready() -> void:
 	add_to_group(&"enemy")
 	add_to_group(&"boss")
+	_spawn_position = global_position
 
 	if health_component == null:
 		health_component = find_child("HealthComponent", true, false) as HealthComponent
@@ -204,6 +213,8 @@ func _physics_process(delta: float) -> void:
 			move_velocity = _update_chase(delta)
 		State.ATTACK:
 			_update_attack(delta)
+		State.RETURNING:
+			move_velocity = _update_returning(delta)
 
 	velocity.x = move_velocity.x + _knockback_velocity.x
 	velocity.z = move_velocity.z + _knockback_velocity.z
@@ -223,7 +234,7 @@ func _physics_process(delta: float) -> void:
 # ── Détection ────────────────────────────────────────────
 
 func _on_aggro_zone_body_entered(body: Node3D) -> void:
-	if _state == State.DEAD:
+	if _state == State.DEAD or _state == State.RETURNING:
 		return
 	if not _is_player_body(body):
 		return
@@ -264,13 +275,23 @@ func _is_target_valid() -> bool:
 
 func _update_chase(delta: float) -> Vector3:
 	if not _is_target_valid():
-		_clear_target()
+		if _flat_distance_to(_spawn_position) > RETURN_ARRIVAL_DISTANCE:
+			_start_return_to_spawn()
+		else:
+			_clear_target()
+		return Vector3.ZERO
+
+	if _flat_distance_to(_spawn_position) > max_chase_distance:
+		_start_return_to_spawn()
 		return Vector3.ZERO
 
 	var dist: float = _flat_distance_to(_target.global_position)
 
 	if dist > leash_distance:
-		_clear_target()
+		if _flat_distance_to(_spawn_position) > RETURN_ARRIVAL_DISTANCE:
+			_start_return_to_spawn()
+		else:
+			_clear_target()
 		return Vector3.ZERO
 
 	if dist <= attack_range:
@@ -297,11 +318,18 @@ func _update_chase(delta: float) -> Vector3:
 
 
 func _update_attack(delta: float) -> void:
+	if _flat_distance_to(_spawn_position) > max_chase_distance:
+		_start_return_to_spawn()
+		return
+
 	if _is_winding_up_attack:
 		return
 
 	if not _is_target_valid():
-		_clear_target()
+		if _flat_distance_to(_spawn_position) > RETURN_ARRIVAL_DISTANCE:
+			_start_return_to_spawn()
+		else:
+			_clear_target()
 		return
 
 	var to_target: Vector3 = _target.global_position - global_position
@@ -317,6 +345,53 @@ func _update_attack(delta: float) -> void:
 
 	if _attack_cooldown_left <= 0.0:
 		_trigger_next_pattern()
+
+
+func _start_return_to_spawn() -> void:
+	_target = null
+	_target_health = null
+	_state = State.RETURNING
+	_is_winding_up_attack = false
+	_is_playing_action_anim = false
+	_cleanup_attack_vfx()
+
+
+func _update_returning(delta: float) -> Vector3:
+	if _flat_distance_to(_spawn_position) <= RETURN_ARRIVAL_DISTANCE:
+		_finish_return_to_spawn()
+		return Vector3.ZERO
+
+	var direction: Vector3 = Vector3.ZERO
+	if _nav_ready and nav_agent != null:
+		nav_agent.target_position = _spawn_position
+		if not nav_agent.is_navigation_finished():
+			var next_point: Vector3 = nav_agent.get_next_path_position()
+			direction = next_point - global_position
+			direction.y = 0.0
+
+	if direction.length_squared() < 0.0001:
+		direction = _spawn_position - global_position
+		direction.y = 0.0
+
+	if direction.length_squared() < 0.0001:
+		_finish_return_to_spawn()
+		return Vector3.ZERO
+
+	direction = direction.normalized()
+	_face_direction(direction, delta)
+	return direction * move_speed
+
+
+func _finish_return_to_spawn() -> void:
+	_target = null
+	_target_health = null
+	_state = State.IDLE
+	if reset_heal_on_return and health_component != null \
+			and health_component.current_health > 0 \
+			and health_component.current_health < health_component.max_health:
+		health_component.current_health = health_component.max_health
+		health_component.health_changed.emit(health_component.current_health, health_component.max_health)
+		boss_hp_changed.emit(health_component.current_health, health_component.max_health, boss_name)
 
 
 func _trigger_next_pattern() -> void:
@@ -361,7 +436,7 @@ func _finish_telegraphed_slam() -> void:
 	_is_winding_up_attack = false
 	_cleanup_attack_vfx()
 
-	if _state == State.DEAD:
+	if _state == State.DEAD or _state == State.RETURNING:
 		return
 
 	AudioManager.play_sfx("boss_slam")
@@ -460,7 +535,7 @@ func _finish_telegraphed_line_strike() -> void:
 	_is_winding_up_attack = false
 	_cleanup_attack_vfx()
 
-	if _state == State.DEAD:
+	if _state == State.DEAD or _state == State.RETURNING:
 		return
 
 	AudioManager.play_sfx("boss_slam")

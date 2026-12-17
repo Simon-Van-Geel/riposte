@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stem"]
+albedo_color = Color(0.88, 0.82, 0.7, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gills"]
+albedo_color = Color(0.76, 0.67, 0.54, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cap"]
+albedo_color = Color(0.68, 0.22, 0.2, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spot"]
+albedo_color = Color(0.95, 0.91, 0.8, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_stem"]
+material = SubResource("StandardMaterial3D_stem")
+top_radius = 0.34
+bottom_radius = 0.52
+height = 2.3
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_gills"]
+material = SubResource("StandardMaterial3D_gills")
+top_radius = 1.28
+bottom_radius = 0.36
+height = 0.32
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="SphereMesh_cap"]
+material = SubResource("StandardMaterial3D_cap")
+radius = 1.45
+height = 1.35
+radial_segments = 8
+rings = 3
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_spot"]
+material = SubResource("StandardMaterial3D_spot")
+top_radius = 0.2
+bottom_radius = 0.22
+height = 0.06
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_stem"]
+height = 2.4
+radius = 0.5
+
+[node name="PropGiantMushroom" type="Node3D"]
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="StemMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+mesh = SubResource("CylinderMesh_stem")
+
+[node name="GillsMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+mesh = SubResource("CylinderMesh_gills")
+
+[node name="CapMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 0)
+mesh = SubResource("SphereMesh_cap")
+
+[node name="Spot1" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.939373, 0.342898, 0, -0.342898, 0.939373, 0, 0, 0, 1, 0.62, 3.22, 0.42)
+mesh = SubResource("CylinderMesh_spot")
+
+[node name="Spot2" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.921061, -0.389418, 0, 0.389418, 0.921061, 0, 0, 0, 1, -0.72, 3.16, 0.5)
+mesh = SubResource("CylinderMesh_spot")
+
+[node name="Spot3" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 0.928665, 0.37092, 0, -0.37092, 0.928665, -0.35, 3.22, -0.68)
+mesh = SubResource("CylinderMesh_spot")
+
+[node name="Spot4" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 0.939373, 0.342898, 0, -0.342898, 0.939373, 0.52, 3.18, -0.62)
+mesh = SubResource("CylinderMesh_spot")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("CylinderShape3D_stem")

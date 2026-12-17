@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rock_main"]
+albedo_color = Color(0.42, 0.45, 0.41, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rock_dark"]
+albedo_color = Color(0.32, 0.36, 0.33, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_moss"]
+albedo_color = Color(0.28, 0.44, 0.22, 1)
+roughness = 0.95
+
+[sub_resource type="SphereMesh" id="SphereMesh_rock_main"]
+material = SubResource("StandardMaterial3D_rock_main")
+radius = 1.05
+height = 1.6
+radial_segments = 5
+rings = 2
+
+[sub_resource type="SphereMesh" id="SphereMesh_rock_side"]
+material = SubResource("StandardMaterial3D_rock_dark")
+radius = 0.78
+height = 1.2
+radial_segments = 5
+rings = 2
+
+[sub_resource type="BoxMesh" id="BoxMesh_rock_slab"]
+material = SubResource("StandardMaterial3D_rock_main")
+size = Vector3(1.15, 0.85, 0.95)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_moss_cap"]
+material = SubResource("StandardMaterial3D_moss")
+top_radius = 0.42
+bottom_radius = 0.62
+height = 0.12
+radial_segments = 5
+rings = 1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cluster"]
+size = Vector3(2.8, 1.4, 2.0)
+
+[node name="PropRockCluster" type="Node3D"]
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="RockMainMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.988771, -0.149438, 0, 0.149438, 0.988771, 0, 0, 0, 1, -0.15, 0.62, 0.05)
+mesh = SubResource("SphereMesh_rock_main")
+
+[node name="RockSideMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 0.975897, 0.21823, 0, -0.21823, 0.975897, 0.85, 0.46, 0.3)
+mesh = SubResource("SphereMesh_rock_side")
+
+[node name="RockSlabMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.838752, -0.152627, 0.522687, 0.17903, 0.983844, 0, -0.514242, 0.093577, 0.852525, -0.75, 0.38, -0.45)
+mesh = SubResource("BoxMesh_rock_slab")
+
+[node name="MossCapMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0.988771, -0.149438, 0, 0.149438, 0.988771, 0, 0, 0, 1, -0.255, 1.312, 0.05)
+mesh = SubResource("CylinderMesh_moss_cap")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.7, 0)
+shape = SubResource("BoxShape3D_cluster")
