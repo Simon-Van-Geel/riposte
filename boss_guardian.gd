@@ -72,10 +72,14 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 @export_group("Juice / Game Feel")
 ## Durée en secondes du flash blanc à l'impact.
 @export_range(0.01, 0.5, 0.01, "suffix:s") var flash_duration: float = 0.12
-## Impulsion de recul réduite (boss lourd).
-@export_range(0.0, 30.0, 0.5, "suffix:m/s") var knockback_force: float = 2.0
-## Vitesse d'amortissement du recul horizontal.
-@export_range(1.0, 50.0, 0.5) var knockback_friction: float = 18.0
+
+@export_group("Knockback")
+## Résistance au recul (0.0 = recul complet, 1.0 = immunisé).
+@export_range(0.0, 1.0, 0.05) var knockback_resistance: float = 0.85
+## Vitesse d'amortissement du recul horizontal (m/s²).
+@export_range(1.0, 100.0, 0.5) var knockback_decay: float = 20.0
+## Vitesse horizontale maximale de recul (m/s).
+@export_range(1.0, 50.0, 0.5, "suffix:m/s") var max_knockback_speed: float = 12.0
 
 # ── Constantes ───────────────────────────────────────────
 const ATTACK_RANGE_LEEWAY: float = 0.35
@@ -176,10 +180,6 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 
-	var damping: float = clampf(knockback_friction * delta, 0.0, 1.0)
-	_knockback_velocity.x = lerpf(_knockback_velocity.x, 0.0, damping)
-	_knockback_velocity.z = lerpf(_knockback_velocity.z, 0.0, damping)
-
 	var move_velocity: Vector3 = Vector3.ZERO
 
 	match _state:
@@ -194,6 +194,8 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_velocity.z + _knockback_velocity.z
 
 	move_and_slide()
+
+	_knockback_velocity = _knockback_velocity.move_toward(Vector3.ZERO, knockback_decay * delta)
 
 	if not _is_playing_action_anim and not _is_winding_up_attack:
 		var horizontal_speed: float = Vector2(velocity.x, velocity.z).length()
@@ -531,7 +533,6 @@ func _on_damage_taken(amount: int, attacker: Node3D) -> void:
 	AudioManager.play_sfx("hit")
 	_trigger_hit_flash()
 	_spawn_floating_damage(amount)
-	_apply_knockback(attacker)
 
 	var is_playing_attack_anim: bool = _is_playing_action_anim and anim_player != null and is_instance_valid(anim_player) \
 		and (anim_player.current_animation == String(anim_attack) or anim_player.current_animation == String(anim_special_attack))
@@ -635,30 +636,24 @@ func _restore_mesh_materials() -> void:
 			mesh_node.material_override = _original_materials[i]
 
 
-func _apply_knockback(attacker: Node3D) -> void:
-	if knockback_force <= 0.0:
+## Applique une impulsion de recul horizontale (plan XZ), modulée par knockback_resistance.
+func apply_knockback(direction: Vector3, force: float) -> void:
+	if _state == State.DEAD or force <= 0.0 or knockback_resistance >= 1.0:
+		return
+	if health_component != null and health_component.current_health <= 0:
 		return
 
-	var attacker_pos: Vector3
-	if is_instance_valid(attacker):
-		attacker_pos = attacker.global_position
-	else:
-		var player := get_tree().get_first_node_in_group(&"player") as Node3D
-		if player != null:
-			attacker_pos = player.global_position
-		else:
-			return
+	var horizontal_dir := Vector3(direction.x, 0.0, direction.z)
+	if horizontal_dir.length_squared() <= 0.0001:
+		return
 
-	var knockback_dir := global_position - attacker_pos
-	knockback_dir.y = 0.0
+	var effective_force: float = force * (1.0 - clampf(knockback_resistance, 0.0, 1.0))
+	if effective_force <= 0.0:
+		return
 
-	if knockback_dir.length_squared() > 0.0001:
-		knockback_dir = knockback_dir.normalized()
-	else:
-		knockback_dir = -global_transform.basis.z
-
-	_knockback_velocity.x = knockback_dir.x * knockback_force
-	_knockback_velocity.z = knockback_dir.z * knockback_force
+	_knockback_velocity += horizontal_dir.normalized() * effective_force
+	_knockback_velocity.y = 0.0
+	_knockback_velocity = _knockback_velocity.limit_length(maxf(0.0, max_knockback_speed))
 
 
 # ── Mort ─────────────────────────────────────────────────

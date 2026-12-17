@@ -61,6 +61,15 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://floating_damage.tscn")
 ## Fréquence de recalcul du chemin pendant la poursuite (cible mobile).
 @export var repath_interval: float = 0.25
 
+@export_group("Combat Feel")
+@export var melee_knockback_force: float = 6.0
+@export var skill_knockback_force: float = 8.5
+@export var melee_hit_shake: float = 0.25
+@export var melee_hitstop_duration: float = 0.04
+@export var skill_hit_shake: float = 0.40
+@export var skill_hitstop_duration: float = 0.055
+@export var player_hurt_shake: float = 0.35
+
 @export_group("Anti-blocage")
 @export var stuck_timeout: float = 0.35
 @export_range(0.01, 0.5) var stuck_speed_ratio: float = 0.1
@@ -116,9 +125,6 @@ var _mesh_instances: Array[MeshInstance3D] = []
 var _original_materials: Array[Material] = []
 var _flash_material: StandardMaterial3D
 var _flash_tween: Tween = null
-var _shake_time_left: float = 0.0
-var _shake_duration: float = 0.0
-var _shake_intensity: float = 0.0
 ## skill_id (String) -> cooldown remaining (float)
 var _skill_cooldowns: Dictionary = {}
 var _dash_time_left: float = 0.0
@@ -151,22 +157,6 @@ func _ready() -> void:
 	# La NavigationServer n'est synchronisée qu'après la 1re frame physique.
 	await get_tree().physics_frame
 	_nav_ready = true
-
-
-func _process(delta: float) -> void:
-	if camera == null or _shake_time_left <= 0.0:
-		return
-
-	_shake_time_left = maxf(0.0, _shake_time_left - delta)
-	if _shake_time_left <= 0.0:
-		camera.h_offset = 0.0
-		camera.v_offset = 0.0
-		return
-
-	var ratio: float = _shake_time_left / _shake_duration if _shake_duration > 0.0 else 0.0
-	var strength: float = _shake_intensity * ratio
-	camera.h_offset = randf_range(-strength, strength)
-	camera.v_offset = randf_range(-strength, strength)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -472,11 +462,19 @@ func _perform_attack() -> void:
 func _execute_attack_hit() -> void:
 	if not _is_target_valid():
 		return
+	var target: Node3D = _target
+	var target_health: HealthComponent = _target_health
 	var damage := weapon_manager.get_current_damage()
-	_log("Coup sur %s (%d dégâts)" % [_target.name, damage])
-	attacked.emit(_target)  # point d'accroche pour animation / sons / VFX
+	_log("Coup sur %s (%d dégâts)" % [target.name, damage])
+	attacked.emit(target)  # point d'accroche pour animation / sons / VFX
 	# Peut émettre `died` -> _on_target_died() nettoie la cible.
-	_target_health.take_damage(damage, self)
+	target_health.take_damage(damage, self)
+	if is_instance_valid(target) and target.has_method("apply_knockback"):
+		var dir: Vector3 = target.global_position - global_position
+		dir.y = 0.0
+		target.apply_knockback(dir, melee_knockback_force)
+	CombatJuice.shake(melee_hit_shake)
+	CombatJuice.hitstop(melee_hitstop_duration)
 
 
 func _go_idle() -> void:
@@ -689,7 +687,6 @@ func _on_player_died() -> void:
 	_is_playing_action_anim = false
 	_dash_time_left = 0.0
 	_dash_velocity = Vector3.ZERO
-	_shake_time_left = 0.0
 	if camera != null:
 		camera.h_offset = 0.0
 		camera.v_offset = 0.0
@@ -698,19 +695,16 @@ func _on_player_died() -> void:
 	_clear_sp_visual()
 
 
-func shake_camera(intensity: float = 0.15, duration: float = 0.18) -> void:
-	if camera == null or intensity <= 0.0 or duration <= 0.0:
-		return
-	_shake_intensity = maxf(_shake_intensity, intensity) if _shake_time_left > 0.0 else intensity
-	_shake_duration = duration
-	_shake_time_left = duration
+func shake_camera(intensity: float = 0.15, _duration: float = 0.18) -> void:
+	if intensity > 0.0:
+		CombatJuice.shake(intensity)
 
 
 func _on_player_damage_taken(amount: int, _attacker: Node3D) -> void:
 	AudioManager.play_sfx("player_hurt")
 	_trigger_hit_flash()
 	_spawn_floating_damage(amount)
-	shake_camera(0.18, 0.18)
+	CombatJuice.shake(player_hurt_shake)
 
 
 func _trigger_hit_flash() -> void:
@@ -820,14 +814,23 @@ func _try_use_skill(slot_index: int) -> void:
 func _execute_aoe_skill(skill: SkillData) -> void:
 	var damage: int = roundi(float(weapon_manager.get_current_damage()) * skill.damage_multiplier)
 	var hit_healths: Array[HealthComponent] = _collect_enemies_in_radius(skill.radius)
+	var hit_count: int = 0
 
 	for health: HealthComponent in hit_healths:
 		if is_instance_valid(health) and health.current_health > 0:
+			var enemy_node: Node3D = health.get_parent() as Node3D
 			health.take_damage(damage, self)
+			hit_count += 1
+			if is_instance_valid(enemy_node) and enemy_node.has_method("apply_knockback"):
+				var dir: Vector3 = enemy_node.global_position - global_position
+				dir.y = 0.0
+				enemy_node.apply_knockback(dir, skill_knockback_force)
 
 	AudioManager.play_sfx("skill_aoe")
 	_spawn_aoe_vfx(skill.radius)
-	shake_camera(0.2, 0.2)
+	if hit_count > 0:
+		CombatJuice.shake(skill_hit_shake)
+		CombatJuice.hitstop(skill_hitstop_duration)
 	print("[Skill] %s ! (%d dégâts sur %d ennemi(s), rayon %.1fm)" % [
 		skill.skill_name,
 		damage,

@@ -3,6 +3,8 @@ class_name SkillProjectile
 extends Area3D
 
 @export var lifetime: float = 2.5
+@export var knockback_force: float = 4.5
+@export var hit_shake: float = 0.18
 
 var direction: Vector3 = Vector3.FORWARD
 var speed: float = 18.0
@@ -44,7 +46,18 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 
 	_has_hit = true
+	var target: Node3D = health.get_parent() as Node3D
+	if target == null:
+		target = body
 	health.take_damage(damage, attacker)
+	if is_instance_valid(target) and target.has_method("apply_knockback"):
+		var knockback_dir: Vector3 = Vector3(direction.x, 0.0, direction.z)
+		if knockback_dir.length_squared() <= 0.0001:
+			knockback_dir = target.global_position - global_position
+			knockback_dir.y = 0.0
+		if knockback_dir.length_squared() > 0.0001:
+			target.apply_knockback(knockback_dir.normalized(), knockback_force)
+	CombatJuice.shake(hit_shake)
 	queue_free()
 
 
