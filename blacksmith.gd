@@ -2,12 +2,19 @@
 class_name BlacksmithNPC
 extends StaticBody3D
 
+const DEFAULT_IDLE_ANIM_PATH: String = "res://assets/models/players/anims/Idle_A.res"
+
 # ── Inspector configuration ──────────────────────────────
 @export var npc_name: String = "Forgeron"
+
+@export_group("Animations")
+@export var anim_idle: StringName = &"Idle_A"
+@export var idle_anim_resource: Animation
 
 # ── Node references ──────────────────────────────────────
 @onready var _label_3d: Label3D = $Label3D
 @onready var _interaction_zone: Area3D = $InteractionZone
+@onready var _visual_root: Node3D = get_node_or_null("VisualRoot") as Node3D
 
 # ── Internal state ───────────────────────────────────────
 var _player_in_zone: bool = false
@@ -15,6 +22,7 @@ var _weapon_manager: WeaponManager = null
 
 
 func _ready() -> void:
+	_setup_idle_animation()
 	InventoryManager.resource_changed.connect(_on_resource_changed)
 	PlayerState.hp_changed.connect(_on_player_hp_changed)
 
@@ -136,3 +144,53 @@ func _refresh_label() -> void:
 		]
 	else:
 		_label_3d.text = "%s\nArme +%d | Armure +%d" % [npc_name, weapon_level, armor_level]
+
+
+func _setup_idle_animation() -> void:
+	if _visual_root == null or anim_idle.is_empty():
+		return
+
+	var anim_player: AnimationPlayer = _visual_root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if anim_player == null:
+		var model_node: Node = _visual_root.get_node_or_null("Model")
+		if model_node == null:
+			return
+		anim_player = AnimationPlayer.new()
+		anim_player.name = "AnimationPlayer"
+		model_node.add_child(anim_player)
+
+	if not anim_player.has_animation(anim_idle):
+		var source_anim: Animation = idle_anim_resource
+		if source_anim == null and ResourceLoader.exists(DEFAULT_IDLE_ANIM_PATH):
+			source_anim = load(DEFAULT_IDLE_ANIM_PATH) as Animation
+		if source_anim == null:
+			return
+
+		var anim_copy: Animation = source_anim.duplicate() as Animation
+		anim_copy.loop_mode = Animation.LOOP_LINEAR
+		var lib: AnimationLibrary = _get_or_create_global_library(anim_player)
+		if lib.has_animation(anim_idle):
+			lib.remove_animation(anim_idle)
+		lib.add_animation(anim_idle, anim_copy)
+	else:
+		var existing: Animation = anim_player.get_animation(anim_idle)
+		if existing != null and existing.loop_mode != Animation.LOOP_LINEAR:
+			var anim_copy: Animation = existing.duplicate() as Animation
+			anim_copy.loop_mode = Animation.LOOP_LINEAR
+			var lib: AnimationLibrary = _get_or_create_global_library(anim_player)
+			if lib.has_animation(anim_idle):
+				lib.remove_animation(anim_idle)
+			lib.add_animation(anim_idle, anim_copy)
+
+	anim_player.play(anim_idle)
+	var anim: Animation = anim_player.get_animation(anim_idle)
+	if anim != null and anim.length > 0.0:
+		anim_player.seek(randf() * anim.length, true)
+
+
+func _get_or_create_global_library(anim_player: AnimationPlayer) -> AnimationLibrary:
+	if anim_player.has_animation_library(&""):
+		return anim_player.get_animation_library(&"")
+	var lib := AnimationLibrary.new()
+	anim_player.add_animation_library(&"", lib)
+	return lib

@@ -8,17 +8,17 @@ extends StaticBody3D
 # ── Node references ──────────────────────────────────────
 @onready var _label_3d: Label3D = $Label3D
 @onready var _interaction_zone: Area3D = $InteractionZone
-@onready var _orb_mesh: MeshInstance3D = get_node_or_null("VisualRoot/OrbMesh") as MeshInstance3D
+@onready var _crystal_mesh: MeshInstance3D = get_node_or_null("VisualRoot/CrystalMesh") as MeshInstance3D
 
 # ── Internal state ───────────────────────────────────────
 var _player_in_zone: bool = false
-var _orb_base_y: float = 1.35
+var _crystal_base_y: float = 1.38
 var _time: float = 0.0
 
 
 func _ready() -> void:
-	if _orb_mesh != null:
-		_orb_base_y = _orb_mesh.position.y
+	if _crystal_mesh != null:
+		_crystal_base_y = _crystal_mesh.position.y
 
 	if _interaction_zone != null:
 		_interaction_zone.body_entered.connect(_on_interaction_zone_body_entered)
@@ -38,11 +38,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _orb_mesh == null:
+	if _crystal_mesh == null:
 		return
 	_time += delta
-	_orb_mesh.position.y = _orb_base_y + sin(_time * 2.5) * 0.08
-	_orb_mesh.rotate_y(0.8 * delta)
+	_crystal_mesh.position.y = _crystal_base_y + sin(_time * 2.5) * 0.09
+	_crystal_mesh.rotate_y(0.85 * delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:

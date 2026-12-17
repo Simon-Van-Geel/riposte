@@ -8,13 +8,17 @@ extends Area3D
 @export var spin_speed: float = 2.2
 
 # ── Node references ──────────────────────────────────────
-@onready var _mesh: MeshInstance3D = $MeshInstance3D
+@onready var _mesh: MeshInstance3D = get_node_or_null("VisualRoot/CrystalMesh") as MeshInstance3D
 
 # ── Internal state ───────────────────────────────────────
 var _collected: bool = false
+var _base_y: float = 0.58
+var _time: float = 0.0
 
 
 func _ready() -> void:
+	if _mesh != null:
+		_base_y = _mesh.position.y
 	body_entered.connect(_on_body_entered)
 
 	await get_tree().physics_frame
@@ -27,8 +31,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _mesh != null:
-		_mesh.rotate_y(spin_speed * delta)
+	if _mesh == null:
+		return
+	_time += delta
+	_mesh.position.y = _base_y + sin(_time * 2.8) * 0.08
+	_mesh.rotate_y(spin_speed * delta)
 
 
 func _on_body_entered(body: Node3D) -> void:

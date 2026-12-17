@@ -6,18 +6,73 @@
 height = 2.5
 radius = 1.2
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_portal"]
-transparency = 1
-albedo_color = Color(0.35, 0.75, 1, 0.55)
-emission_enabled = true
-emission = Color(0.3, 0.65, 1, 1)
-emission_energy_multiplier = 1.5
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone_dark"]
+albedo_color = Color(0.24, 0.25, 0.3, 1)
+roughness = 0.9
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_portal"]
-material = SubResource("StandardMaterial3D_portal")
-top_radius = 1.1
-bottom_radius = 1.1
-height = 2.4
+[sub_resource type="CylinderMesh" id="CylinderMesh_base"]
+material = SubResource("StandardMaterial3D_stone_dark")
+top_radius = 1.35
+bottom_radius = 1.55
+height = 0.24
+radial_segments = 8
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_stone_ring"]
+material = SubResource("StandardMaterial3D_stone_dark")
+inner_radius = 0.92
+outer_radius = 1.22
+rings = 12
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone_pillar"]
+albedo_color = Color(0.32, 0.34, 0.4, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pillar"]
+material = SubResource("StandardMaterial3D_stone_pillar")
+top_radius = 0.2
+bottom_radius = 0.26
+height = 1.05
+radial_segments = 6
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_portal_core"]
+transparency = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(0.35, 0.72, 1, 0.65)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_portal_core"]
+material = SubResource("StandardMaterial3D_portal_core")
+top_radius = 0.94
+bottom_radius = 0.94
+height = 0.04
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_inner_glow"]
+transparency = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(0.62, 0.42, 1, 0.78)
+
+[sub_resource type="TorusMesh" id="TorusMesh_inner_glow"]
+material = SubResource("StandardMaterial3D_inner_glow")
+inner_radius = 0.78
+outer_radius = 0.92
+rings = 12
+ring_segments = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_particle"]
+shading_mode = 0
+albedo_color = Color(0.55, 0.85, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_particle"]
+material = SubResource("StandardMaterial3D_particle")
+size = Vector3(0.08, 0.08, 0.08)
 
 [node name="Portal" type="Area3D"]
 collision_layer = 0
@@ -28,9 +83,59 @@ script = ExtResource("1_portal")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 shape = SubResource("CylinderShape3D_portal")
 
-[node name="PortalMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
-mesh = SubResource("CylinderMesh_portal")
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="BaseMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+mesh = SubResource("CylinderMesh_base")
+
+[node name="StoneRingMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.32, 0)
+mesh = SubResource("TorusMesh_stone_ring")
+
+[node name="LeftPillar" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.08, 0.64, 0)
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="RightPillar" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.08, 0.64, 0)
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="PortalCoreMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.32, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_portal_core")
+
+[node name="InnerGlowMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.32, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_inner_glow")
+
+[node name="PortalLight" type="OmniLight3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 0)
+light_color = Color(0.35, 0.78, 1, 1)
+light_energy = 1.6
+shadow_enabled = false
+omni_range = 5.0
+
+[node name="PortalParticles" type="CPUParticles3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+cast_shadow = 0
+amount = 16
+lifetime = 1.8
+preprocess = 1.0
+mesh = SubResource("BoxMesh_particle")
+emission_shape = 2
+emission_sphere_radius = 1.05
+direction = Vector3(0, 1, 0)
+spread = 35.0
+gravity = Vector3(0, 0.25, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.65
+angular_velocity_min = -90.0
+angular_velocity_max = 90.0
+scale_amount_min = 0.5
+scale_amount_max = 1.1
 
 [node name="Label3D" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
