@@ -51,6 +51,13 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 ## Distance maximale avant d'abandonner la poursuite.
 @export_range(2.0, 60.0, 0.5, "suffix:m") var leash_distance: float = 22.0
 
+@export_group("Telegraph")
+@export var show_telegraph: bool = true
+@export var telegraph_radius: float = 2.4
+@export var telegraph_forward_offset: float = 0.7
+@export var telegraph_color: Color = Color(1.0, 0.22, 0.15, 0.55)
+@export var special_telegraph_color: Color = Color(1.0, 0.12, 0.08, 0.75)
+
 @export_group("Telegraphed Patterns")
 ## Durée d'immobilisation et de chargement de la frappe de zone (Slam).
 @export_range(0.2, 3.0, 0.05, "suffix:s") var slam_windup: float = 0.9
@@ -109,6 +116,8 @@ var _line_origin: Vector3 = Vector3.ZERO
 var _line_dir: Vector3 = Vector3.FORWARD
 var _attack_vfx_root: Node3D = null
 var _attack_tween: Tween = null
+var _active_telegraph: AttackTelegraph = null
+var _next_hit_is_heavy: bool = false
 
 
 func _ready() -> void:
@@ -509,7 +518,14 @@ func _get_vfx_parent() -> Node:
 	return parent_node
 
 
+func _cancel_active_telegraph() -> void:
+	if is_instance_valid(_active_telegraph):
+		_active_telegraph.cancel()
+	_active_telegraph = null
+
+
 func _cleanup_attack_vfx() -> void:
+	_cancel_active_telegraph()
 	if _attack_tween != null and _attack_tween.is_valid():
 		_attack_tween.kill()
 	_attack_tween = null
@@ -526,13 +542,19 @@ func _apply_damage_to_player(player_node: Node3D) -> void:
 
 # ── Gestion des dégâts et du Juice ────────────────────────
 
+func mark_next_hit_heavy() -> void:
+	_next_hit_is_heavy = true
+
+
 func _on_damage_taken(amount: int, attacker: Node3D) -> void:
+	var is_heavy: bool = _next_hit_is_heavy
+	_next_hit_is_heavy = false
 	if _state == State.DEAD:
 		return
 
 	AudioManager.play_sfx("hit")
 	_trigger_hit_flash()
-	_spawn_floating_damage(amount)
+	_spawn_floating_damage(amount, is_heavy)
 
 	var is_playing_attack_anim: bool = _is_playing_action_anim and anim_player != null and is_instance_valid(anim_player) \
 		and (anim_player.current_animation == String(anim_attack) or anim_player.current_animation == String(anim_special_attack))
@@ -549,7 +571,7 @@ func _on_damage_taken(amount: int, attacker: Node3D) -> void:
 		boss_hp_changed.emit(health_component.current_health, health_component.max_health, boss_name)
 
 
-func _spawn_floating_damage(amount: int) -> void:
+func _spawn_floating_damage(amount: int, is_heavy: bool = false) -> void:
 	var dmg_node: Node = FLOATING_DAMAGE_SCENE.instantiate()
 	var dmg := dmg_node as FloatingDamage
 	if dmg == null:
@@ -558,7 +580,7 @@ func _spawn_floating_damage(amount: int) -> void:
 
 	_get_vfx_parent().add_child(dmg)
 	dmg.global_position = global_position + Vector3(0.0, FLOATING_DAMAGE_HEIGHT, 0.0)
-	dmg.setup(amount, amount >= 30)
+	dmg.setup(amount, amount >= 30, is_heavy)
 
 
 func _cache_visual_nodes() -> void:

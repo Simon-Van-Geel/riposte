@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://attack_telegraph.gd" id="1_atg"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_outer"]
+render_priority = 2
+transparency = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.22, 0.15, 0.85)
+
+[sub_resource type="TorusMesh" id="TorusMesh_outer"]
+material = SubResource("StandardMaterial3D_outer")
+inner_radius = 1.38
+outer_radius = 1.5
+rings = 32
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_inner"]
+render_priority = 1
+transparency = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.22, 0.15, 0.35)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_inner"]
+material = SubResource("StandardMaterial3D_inner")
+top_radius = 1.5
+bottom_radius = 1.5
+height = 0.01
+radial_segments = 32
+rings = 1
+
+[node name="AttackTelegraph" type="Node3D"]
+script = ExtResource("1_atg")
+
+[node name="OuterRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.12, 0, 0, 0, 1, 0, 0.052, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_outer")
+
+[node name="InnerFill" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_inner")

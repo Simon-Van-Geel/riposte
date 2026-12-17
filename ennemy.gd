@@ -70,6 +70,12 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 ## Vitesse horizontale maximale de recul (m/s).
 @export_range(1.0, 50.0, 0.5, "suffix:m/s") var max_knockback_speed: float = 12.0
 
+@export_group("Telegraph")
+@export var show_telegraph: bool = true
+@export var telegraph_radius: float = 1.4
+@export var telegraph_forward_offset: float = 0.7
+@export var telegraph_color: Color = Color(1.0, 0.22, 0.15, 0.55)
+
 @export_group("Telegraphed Slam")
 ## Si activé, l'ennemi télégraphie une onde de choc au sol au lieu de frapper instantanément.
 @export var has_telegraphed_slam: bool = false
@@ -102,6 +108,8 @@ var _is_winding_up_slam: bool = false
 var _slam_origin: Vector3 = Vector3.ZERO
 var _slam_vfx_root: Node3D = null
 var _slam_tween: Tween = null
+var _active_telegraph: AttackTelegraph = null
+var _next_hit_is_heavy: bool = false
 
 
 func _ready() -> void:
@@ -158,6 +166,10 @@ func _ready() -> void:
 			if _is_player_body(body):
 				_lock_target(body)
 				break
+
+
+func _exit_tree() -> void:
+	_cancel_active_telegraph()
 
 
 func _physics_process(delta: float) -> void:
@@ -312,8 +324,24 @@ func _perform_attack() -> void:
 		play_anim(anim_attack, true, anim_attack_speed)
 		played_attack_anim = true
 
-	if played_attack_anim and attack_hit_delay > 0.0:
-		await get_tree().create_timer(attack_hit_delay).timeout
+	var effective_delay: float = attack_hit_delay if (played_attack_anim and attack_hit_delay > 0.0) else 0.0
+	_cancel_active_telegraph()
+	if show_telegraph and effective_delay > 0.0:
+		var forward: Vector3 = -global_transform.basis.z
+		forward.y = 0.0
+		if forward.length_squared() > 0.0001:
+			forward = forward.normalized()
+		else:
+			forward = Vector3.FORWARD
+		var spawn_pos: Vector3 = global_position + forward * telegraph_forward_offset
+		spawn_pos.y = global_position.y
+		var parent_node: Node = get_tree().current_scene
+		if parent_node == null:
+			parent_node = get_parent()
+		_active_telegraph = AttackTelegraph.spawn(parent_node, spawn_pos, telegraph_radius, effective_delay, telegraph_color)
+
+	if effective_delay > 0.0:
+		await get_tree().create_timer(effective_delay).timeout
 		if not is_inside_tree() or _state == State.DEAD:
 			return
 		if health_component != null and health_component.current_health <= 0:
@@ -447,13 +475,19 @@ func _spawn_slam_shockwave(origin: Vector3) -> void:
 
 # ── Gestion des dégâts et du Juice ────────────────────────
 
+func mark_next_hit_heavy() -> void:
+	_next_hit_is_heavy = true
+
+
 func _on_damage_taken(amount: int, attacker: Node3D) -> void:
+	var is_heavy: bool = _next_hit_is_heavy
+	_next_hit_is_heavy = false
 	if _state == State.DEAD:
 		return
 
 	AudioManager.play_sfx("hit")
 	_trigger_hit_flash()
-	_spawn_floating_damage(amount)
+	_spawn_floating_damage(amount, is_heavy)
 
 	if (health_component == null or health_component.current_health > 0) \
 			and anim_player != null and is_instance_valid(anim_player) \
@@ -466,7 +500,7 @@ func _on_damage_taken(amount: int, attacker: Node3D) -> void:
 		_lock_target(attacker)
 
 
-func _spawn_floating_damage(amount: int) -> void:
+func _spawn_floating_damage(amount: int, is_heavy: bool = false) -> void:
 	var dmg_node: Node = FLOATING_DAMAGE_SCENE.instantiate()
 	var dmg := dmg_node as FloatingDamage
 	if dmg == null:
@@ -478,7 +512,7 @@ func _spawn_floating_damage(amount: int) -> void:
 		parent_node = get_parent()
 	parent_node.add_child(dmg)
 	dmg.global_position = global_position + Vector3(0.0, 2.2, 0.0)
-	dmg.setup(amount, amount >= 30)
+	dmg.setup(amount, amount >= 30, is_heavy)
 
 
 func _cache_visual_nodes() -> void:
@@ -612,6 +646,7 @@ func _on_health_component_died() -> void:
 		_slam_vfx_root.queue_free()
 	_slam_vfx_root = null
 	_is_winding_up_slam = false
+	_cancel_active_telegraph()
 	_restore_mesh_materials()
 
 	if anim_player != null and is_instance_valid(anim_player) \
@@ -657,6 +692,12 @@ func _flat_distance_to(point: Vector3) -> float:
 	var d: Vector3 = point - global_position
 	d.y = 0.0
 	return d.length()
+
+
+func _cancel_active_telegraph() -> void:
+	if is_instance_valid(_active_telegraph):
+		_active_telegraph.cancel()
+	_active_telegraph = null
 
 
 func _find_health_component(node: Node) -> HealthComponent:

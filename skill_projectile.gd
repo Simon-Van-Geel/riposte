@@ -49,6 +49,9 @@ func _on_body_entered(body: Node3D) -> void:
 	var target: Node3D = health.get_parent() as Node3D
 	if target == null:
 		target = body
+	if is_instance_valid(target) and target.has_method("mark_next_hit_heavy"):
+		target.mark_next_hit_heavy()
+	HitVFX.spawn(get_tree().current_scene, global_position, Color(0.55, 0.45, 1.0), 1.2)
 	health.take_damage(damage, attacker)
 	if is_instance_valid(target) and target.has_method("apply_knockback"):
 		var knockback_dir: Vector3 = Vector3(direction.x, 0.0, direction.z)

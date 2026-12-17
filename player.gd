@@ -464,9 +464,11 @@ func _execute_attack_hit() -> void:
 		return
 	var target: Node3D = _target
 	var target_health: HealthComponent = _target_health
+	var hit_pos: Vector3 = target.global_position + Vector3(0.0, 1.0, 0.0)
 	var damage := weapon_manager.get_current_damage()
 	_log("Coup sur %s (%d dégâts)" % [target.name, damage])
 	attacked.emit(target)  # point d'accroche pour animation / sons / VFX
+	HitVFX.spawn(get_tree().current_scene, hit_pos, Color(1.0, 0.92, 0.6), 1.0)
 	# Peut émettre `died` -> _on_target_died() nettoie la cible.
 	target_health.take_damage(damage, self)
 	if is_instance_valid(target) and target.has_method("apply_knockback"):
@@ -703,6 +705,7 @@ func shake_camera(intensity: float = 0.15, _duration: float = 0.18) -> void:
 func _on_player_damage_taken(amount: int, _attacker: Node3D) -> void:
 	AudioManager.play_sfx("player_hurt")
 	_trigger_hit_flash()
+	HitVFX.spawn(get_tree().current_scene, global_position + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.25, 0.2), 0.9)
 	_spawn_floating_damage(amount)
 	CombatJuice.shake(player_hurt_shake)
 
@@ -819,6 +822,10 @@ func _execute_aoe_skill(skill: SkillData) -> void:
 	for health: HealthComponent in hit_healths:
 		if is_instance_valid(health) and health.current_health > 0:
 			var enemy_node: Node3D = health.get_parent() as Node3D
+			var hit_pos: Vector3 = (enemy_node.global_position if is_instance_valid(enemy_node) else global_position) + Vector3(0.0, 1.0, 0.0)
+			if is_instance_valid(enemy_node) and enemy_node.has_method("mark_next_hit_heavy"):
+				enemy_node.mark_next_hit_heavy()
+			HitVFX.spawn(get_tree().current_scene, hit_pos, Color(0.45, 0.85, 1.0), 1.4)
 			health.take_damage(damage, self)
 			hit_count += 1
 			if is_instance_valid(enemy_node) and enemy_node.has_method("apply_knockback"):
