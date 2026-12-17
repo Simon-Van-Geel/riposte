@@ -141,6 +141,10 @@ var _flash_tween: Tween = null
 var _skill_cooldowns: Dictionary = {}
 var _dash_time_left: float = 0.0
 var _dash_velocity: Vector3 = Vector3.ZERO
+var _dash_damage: int = 0
+var _dash_hit_radius: float = 1.6
+var _dash_direction: Vector3 = Vector3.FORWARD
+var _dash_hit_targets: Array[HealthComponent] = []
 var _attack_sequence_id: int = 0
 var _is_attack_in_progress: bool = false
 var _attack_buffer_timer: float = 0.0
@@ -422,7 +426,7 @@ func get_dodge_action_label() -> String:
 				var label: String = OS.get_keycode_string(keycode)
 				if not label.is_empty():
 					return label
-	return "Shift"
+	return "Espace"
 
 
 # --------------------------------------------------------------------------
@@ -1054,6 +1058,10 @@ func _execute_dash_skill(skill: SkillData) -> void:
 
 	_dash_time_left = DASH_DURATION
 	_dash_velocity = dir * (skill.dash_distance / DASH_DURATION)
+	_dash_damage = roundi(float(weapon_manager.get_current_damage()) * skill.damage_multiplier) if skill.damage_multiplier > 0.0 else 0
+	_dash_hit_radius = skill.radius if skill.radius > 0.0 else 1.6
+	_dash_direction = dir
+	_dash_hit_targets.clear()
 	_state = State.DASHING
 
 	if visual_root != null:
@@ -1061,16 +1069,50 @@ func _execute_dash_skill(skill: SkillData) -> void:
 
 	AudioManager.play_sfx("skill_dash")
 	shake_camera(0.1, 0.14)
-	print("[Skill] %s ! (Dash %.1fm)" % [skill.skill_name, skill.dash_distance])
+	_apply_dash_impact()
+	print("[Skill] %s ! (Dash %.1fm, %d dégâts d'impact)" % [skill.skill_name, skill.dash_distance, _dash_damage])
 
 
 func _update_dash(delta: float) -> void:
 	_dash_time_left -= delta
 	velocity.x = _dash_velocity.x
 	velocity.z = _dash_velocity.z
+	_apply_dash_impact()
 	if _dash_time_left <= 0.0:
+		_dash_damage = 0
+		_dash_hit_targets.clear()
 		_dash_velocity = Vector3.ZERO
 		_go_idle()
+
+
+func _apply_dash_impact() -> void:
+	if _dash_damage <= 0:
+		return
+
+	var hit_healths: Array[HealthComponent] = _collect_enemies_in_radius(_dash_hit_radius)
+	var hit_count: int = 0
+
+	for health: HealthComponent in hit_healths:
+		if not is_instance_valid(health) or health.current_health <= 0 or _dash_hit_targets.has(health):
+			continue
+		_dash_hit_targets.append(health)
+		var enemy_node: Node3D = health.get_parent() as Node3D
+		var hit_pos: Vector3 = (enemy_node.global_position if is_instance_valid(enemy_node) else global_position) + Vector3(0.0, 1.0, 0.0)
+		if is_instance_valid(enemy_node) and enemy_node.has_method("mark_next_hit_heavy"):
+			enemy_node.mark_next_hit_heavy()
+		HitVFX.spawn(get_tree().current_scene, hit_pos, Color(1.0, 0.55, 0.25), 1.25)
+		health.take_damage(_dash_damage, self)
+		hit_count += 1
+		if is_instance_valid(enemy_node) and enemy_node.has_method("apply_knockback"):
+			var kb_dir: Vector3 = _dash_direction
+			if kb_dir.length_squared() <= 0.0001:
+				kb_dir = enemy_node.global_position - global_position
+				kb_dir.y = 0.0
+			enemy_node.apply_knockback(kb_dir, skill_knockback_force)
+
+	if hit_count > 0:
+		CombatJuice.shake(skill_hit_shake * 0.85)
+		CombatJuice.hitstop(skill_hitstop_duration * 0.75)
 
 
 func _execute_projectile_skill(skill: SkillData) -> void:
@@ -1124,7 +1166,33 @@ func _execute_teleport_skill(skill: SkillData) -> void:
 		move_dir = move_dir.normalized()
 		visual_root.rotation.y = atan2(-move_dir.x, -move_dir.z)
 
-	print("[Skill] %s ! (Téléportation %.1fm)" % [skill.skill_name, start_pos.distance_to(safe_pos)])
+	var aoe_damage: int = 0
+	var hit_count: int = 0
+	if skill.damage_multiplier > 0.0:
+		var aoe_radius: float = skill.radius if skill.radius > 0.0 else 2.2
+		aoe_damage = roundi(float(weapon_manager.get_current_damage()) * skill.damage_multiplier)
+		var hit_healths: Array[HealthComponent] = _collect_enemies_in_radius(aoe_radius)
+		for health: HealthComponent in hit_healths:
+			if is_instance_valid(health) and health.current_health > 0:
+				var enemy_node: Node3D = health.get_parent() as Node3D
+				var hit_pos: Vector3 = (enemy_node.global_position if is_instance_valid(enemy_node) else global_position) + Vector3(0.0, 1.0, 0.0)
+				HitVFX.spawn(get_tree().current_scene, hit_pos, Color(0.35, 0.75, 1.0), 1.15)
+				health.take_damage(aoe_damage, self)
+				hit_count += 1
+				if is_instance_valid(enemy_node) and enemy_node.has_method("apply_knockback"):
+					var kb_dir: Vector3 = enemy_node.global_position - global_position
+					kb_dir.y = 0.0
+					enemy_node.apply_knockback(kb_dir, skill_knockback_force * 0.7)
+		_spawn_aoe_vfx(aoe_radius)
+		if hit_count > 0:
+			CombatJuice.shake(skill_hit_shake * 0.65)
+
+	print("[Skill] %s ! (Téléportation %.1fm, AoE %d dégâts sur %d ennemi(s))" % [
+		skill.skill_name,
+		start_pos.distance_to(safe_pos),
+		aoe_damage,
+		hit_count,
+	])
 
 
 func _get_teleport_target(max_distance: float) -> Vector3:
@@ -1214,9 +1282,9 @@ func _ensure_dodge_input_action() -> void:
 	if InputMap.has_action(&"dodge"):
 		return
 	InputMap.add_action(&"dodge")
-	var chosen_key: Key = KEY_SPACE if _is_key_used_in_input_map(KEY_SHIFT) else KEY_SHIFT
 	var key_event := InputEventKey.new()
-	key_event.keycode = chosen_key
+	key_event.keycode = KEY_SPACE
+	key_event.physical_keycode = KEY_SPACE
 	InputMap.action_add_event(&"dodge", key_event)
 
 

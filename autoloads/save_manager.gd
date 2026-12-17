@@ -180,7 +180,9 @@ func _restore_inventory(inv_data: Dictionary) -> void:
 
 	InventoryManager.resources.clear()
 	InventoryManager.resources["minerai"] = 0
+	InventoryManager.resources["gold"] = 0
 	known_keys["minerai"] = true
+	known_keys["gold"] = true
 
 	var saved_resources: Variant = inv_data.get("resources", {})
 	if saved_resources is Dictionary:
@@ -368,6 +370,9 @@ func _get_current_equipped_weapon() -> WeaponData:
 			for child: Node in player.get_children():
 				if child is WeaponManager:
 					var wm: WeaponManager = child as WeaponManager
+					var wm_current: Variant = wm.get(&"current_weapon")
+					if wm_current is WeaponData:
+						return wm_current as WeaponData
 					var wm_weapon: Variant = wm.get(&"weapon_data")
 					if wm_weapon is WeaponData:
 						return wm_weapon as WeaponData

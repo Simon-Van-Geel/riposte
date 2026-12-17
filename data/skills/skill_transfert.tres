@@ -9,6 +9,6 @@ skill_name = "Transfert"
 skill_type = 3
 cooldown = 4.5
 damage_multiplier = 1.0
-radius = 1.0
+radius = 2.2
 dash_distance = 6.0
 projectile_speed = 18.0

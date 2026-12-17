@@ -3,6 +3,11 @@ class_name BlacksmithNPC
 extends StaticBody3D
 
 const DEFAULT_IDLE_ANIM_PATH: String = "res://assets/models/players/anims/Idle_A.res"
+const WEAPON_TIER_PATHS: PackedStringArray = [
+	"res://data/weapons/epee_basique.tres",
+	"res://data/weapons/sword_floor1_mid.tres",
+	"res://data/weapons/sword_floor1_boss.tres",
+]
 
 # ── Inspector configuration ──────────────────────────────
 @export var npc_name: String = "Forgeron"
@@ -24,6 +29,8 @@ var _weapon_manager: WeaponManager = null
 func _ready() -> void:
 	_setup_idle_animation()
 	InventoryManager.resource_changed.connect(_on_resource_changed)
+	if not InventoryManager.equipped_weapon_changed.is_connected(_on_equipped_weapon_changed):
+		InventoryManager.equipped_weapon_changed.connect(_on_equipped_weapon_changed)
 	PlayerState.hp_changed.connect(_on_player_hp_changed)
 
 	if _interaction_zone != null:
@@ -59,6 +66,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif key_event.keycode == KEY_F or key_event.physical_keycode == KEY_F:
 		_upgrade_armor()
 		get_viewport().set_input_as_handled()
+	elif key_event.keycode == KEY_G or key_event.physical_keycode == KEY_G:
+		_buy_next_weapon()
+		get_viewport().set_input_as_handled()
 
 
 func _interact() -> void:
@@ -78,6 +88,66 @@ func _upgrade_armor() -> void:
 		AudioManager.play_sfx("forge_upgrade")
 		SaveManager.save_game()
 	_refresh_label()
+
+
+func _buy_next_weapon() -> void:
+	_resolve_weapon_manager()
+	var next_weapon: WeaponData = _get_next_weapon_tier()
+	if next_weapon == null:
+		print("[%s] Tu possèdes déjà l'arme de palier maximal !" % npc_name)
+		_refresh_label()
+		return
+
+	var cost: int = maxi(0, next_weapon.sp_cost)
+	if cost > 0 and not InventoryManager.consume_gold(cost):
+		var owned_gold: int = InventoryManager.get_gold()
+		print("[%s] Or insuffisant pour %s (%d/%d or)" % [
+			npc_name,
+			next_weapon.name,
+			owned_gold,
+			cost,
+		])
+		_refresh_label()
+		return
+
+	if _weapon_manager != null and is_instance_valid(_weapon_manager):
+		_weapon_manager.equip_weapon(next_weapon)
+	else:
+		InventoryManager.equip_weapon(next_weapon)
+
+	AudioManager.play_sfx("forge_upgrade")
+	SaveManager.save_game()
+	print("[%s] Nouvelle arme forgée : %s (%.1f DMG) pour %d or !" % [
+		npc_name,
+		next_weapon.name,
+		next_weapon.base_damage,
+		cost,
+	])
+	_refresh_label()
+
+
+func _get_current_weapon_tier_index() -> int:
+	var active_weapon: WeaponData = InventoryManager.equipped_weapon
+	if active_weapon == null and _weapon_manager != null and is_instance_valid(_weapon_manager):
+		active_weapon = _weapon_manager.current_weapon
+	if active_weapon == null:
+		return 0
+
+	var active_path: String = active_weapon.resource_path
+	for i: int in range(WEAPON_TIER_PATHS.size()):
+		if WEAPON_TIER_PATHS[i] == active_path:
+			return i
+	return 0
+
+
+func _get_next_weapon_tier() -> WeaponData:
+	var next_index: int = _get_current_weapon_tier_index() + 1
+	if next_index >= WEAPON_TIER_PATHS.size():
+		return null
+	var next_path: String = WEAPON_TIER_PATHS[next_index]
+	if not ResourceLoader.exists(next_path):
+		return null
+	return load(next_path) as WeaponData
 
 
 func _resolve_weapon_manager() -> void:
@@ -110,8 +180,12 @@ func _on_interaction_zone_body_exited(body: Node3D) -> void:
 
 
 func _on_resource_changed(resource_id: String, _new_amount: int) -> void:
-	if resource_id == "minerai":
+	if resource_id == "minerai" or resource_id == "gold":
 		_refresh_label()
+
+
+func _on_equipped_weapon_changed(_new_weapon: WeaponData) -> void:
+	_refresh_label()
 
 
 func _on_player_hp_changed(_current: int, _max_val: int) -> void:
@@ -131,16 +205,28 @@ func _refresh_label() -> void:
 	var armor_level: int = PlayerState.armor_level
 	var armor_cost: int = PlayerState.get_armor_upgrade_cost()
 	var ore: int = InventoryManager.get_resource("minerai")
+	var gold: int = InventoryManager.get_gold()
+	var next_weapon: WeaponData = _get_next_weapon_tier()
+	var next_tier_num: int = _get_current_weapon_tier_index() + 2
 
 	if _player_in_zone:
-		_label_3d.text = "%s (%d minerai)\n[E] Arme (+%d) : %d minerai(s)\n[F] Armure (+%d, %d PV) : %d minerai(s)" % [
+		var weapon_shop_line: String = "\nArme Palier max atteinte"
+		if next_weapon != null:
+			weapon_shop_line = "\n[G] Acheter Palier %d (%.1f DMG) : %d or" % [
+				next_tier_num,
+				next_weapon.base_damage,
+				next_weapon.sp_cost,
+			]
+		_label_3d.text = "%s (%d minerai | %d or)\n[E] Arme (+%d) : %d minerai(s)\n[F] Armure (+%d, %d PV) : %d minerai(s)%s" % [
 			npc_name,
 			ore,
+			gold,
 			weapon_level,
 			weapon_cost,
 			armor_level,
 			PlayerState.max_hp,
 			armor_cost,
+			weapon_shop_line,
 		]
 	else:
 		_label_3d.text = "%s\nArme +%d | Armure +%d" % [npc_name, weapon_level, armor_level]

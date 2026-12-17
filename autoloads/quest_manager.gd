@@ -300,11 +300,12 @@ func _complete_quest(quest: QuestData) -> void:
 			inv_manager.call(&"add_gold", quest.reward_gold)
 		elif player_state != null and player_state.has_method(&"add_gold"):
 			player_state.call(&"add_gold", quest.reward_gold)
-		else:
-			print("[QuestManager] Récompense de quête : +%d or pour '%s' !" % [
-				quest.reward_gold,
-				quest.title,
-			])
+		elif inv_manager != null and inv_manager.has_method(&"add_resource"):
+			inv_manager.call(&"add_resource", "gold", quest.reward_gold)
+		print("[QuestManager] Récompense de quête : +%d or pour '%s' !" % [
+			quest.reward_gold,
+			quest.title,
+		])
 
 	if quest.reward_xp > 0:
 		var player_state: Node = get_node_or_null("/root/PlayerState")

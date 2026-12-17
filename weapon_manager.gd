@@ -57,9 +57,13 @@ func _ready() -> void:
 	_cooldown_timer.timeout.connect(_on_cooldown_timeout)
 	add_child(_cooldown_timer)
 
-	if starting_weapon != null:
+	if InventoryManager.equipped_weapon != null:
+		equip_weapon(InventoryManager.equipped_weapon)
+	elif starting_weapon != null:
 		equip_weapon(starting_weapon)
 
+	if not InventoryManager.equipped_weapon_changed.is_connected(_on_inventory_weapon_changed):
+		InventoryManager.equipped_weapon_changed.connect(_on_inventory_weapon_changed)
 	SPManager.sp_activated.connect(_on_sp_changed)
 	SPManager.sp_deactivated.connect(_on_sp_changed)
 
@@ -70,6 +74,8 @@ func _ready() -> void:
 ## Pass [code]null[/code] to go back to unarmed.
 func equip_weapon(weapon: WeaponData) -> void:
 	current_weapon = weapon
+	if InventoryManager.equipped_weapon != weapon:
+		InventoryManager.equip_weapon(weapon)
 
 	# Reset the cooldown so the player can attack immediately
 	# after switching weapons (feels responsive).
@@ -165,3 +171,8 @@ func _on_sp_changed(_sp: SPData) -> void:
 		get_current_damage(),
 		get_current_dps(),
 	])
+
+
+func _on_inventory_weapon_changed(new_weapon: WeaponData) -> void:
+	if new_weapon != current_weapon:
+		equip_weapon(new_weapon)

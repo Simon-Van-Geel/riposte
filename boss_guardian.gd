@@ -35,7 +35,7 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 
 @export_group("AI & Combat")
 ## PV maximum appliqués au HealthComponent du boss au démarrage.
-@export_range(1, 20000, 10) var max_hp: int = 450
+@export_range(1, 20000, 10) var max_hp: int = 360
 ## Rayon de détection de l'AggroZone (m).
 @export_range(1.0, 30.0, 0.5, "suffix:m") var aggro_range: float = 10.0
 ## Vitesse de déplacement en poursuite (m/s).
@@ -45,7 +45,7 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 ## Distance horizontale à laquelle le boss s'arrête pour lancer un pattern.
 @export_range(0.5, 10.0, 0.1, "suffix:m") var attack_range: float = 3.6
 ## Dégâts infligés par les attaques du boss.
-@export_range(1, 500, 1) var attack_damage: int = 28
+@export_range(1, 500, 1) var attack_damage: int = 38
 ## Délai entre deux attaques (secondes).
 @export_range(0.1, 10.0, 0.05, "suffix:s") var attack_cooldown: float = 2.0
 ## Distance maximale avant d'abandonner la poursuite.
@@ -78,7 +78,7 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 ## Probabilité de lâcher le loot au sol (0.0 à 1.0).
 @export_range(0.0, 1.0, 0.05) var loot_drop_chance: float = 1.0
 ## Or octroyé à la mort du boss.
-@export_range(0, 9999, 1) var gold_reward: int = 150
+@export_range(0, 9999, 1) var gold_reward: int = 90
 ## XP octroyée à la mort du boss.
 @export_range(0, 99999, 1) var xp_reward: int = 250
 

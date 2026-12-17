@@ -64,7 +64,7 @@ var _player_controller: PlayerController = null
 var _was_potion_on_cd: bool = false
 var _active_boss: Node = null
 var _save_notif_tween: Tween = null
-var _dodge_key_text: String = "Shift"
+var _dodge_key_text: String = "Espace"
 var _was_dodge_on_cd: bool = false
 var _dodge_ready_tween: Tween = null
 
@@ -86,6 +86,8 @@ func _ready() -> void:
 	SPManager.sp_toggled.connect(_on_sp_toggled)
 	SPManager.selected_sp_changed.connect(_on_selected_sp_changed)
 	InventoryManager.resource_changed.connect(_on_resource_changed)
+	if not InventoryManager.equipped_weapon_changed.is_connected(_on_weapon_changed):
+		InventoryManager.equipped_weapon_changed.connect(_on_weapon_changed)
 	PlayerState.armor_upgraded.connect(_on_armor_upgraded)
 
 	var save_manager: Node = get_node_or_null("/root/SaveManager")
@@ -293,10 +295,13 @@ func _refresh_gear_display() -> void:
 		level = _weapon_manager.upgrade_level
 		if _weapon_manager.current_weapon != null and not String(_weapon_manager.current_weapon.name).is_empty():
 			weapon_name = String(_weapon_manager.current_weapon.name)
+	elif InventoryManager.equipped_weapon != null and not String(InventoryManager.equipped_weapon.name).is_empty():
+		weapon_name = String(InventoryManager.equipped_weapon.name)
 
 	var armor_level: int = PlayerState.armor_level
 	var ore: int = InventoryManager.get_resource("minerai")
-	gear_label.text = "%s +%d | Armure +%d | Minerai : %d" % [weapon_name, level, armor_level, ore]
+	var gold: int = InventoryManager.get_gold()
+	gear_label.text = "%s +%d | Armure +%d | Minerai : %d | Or : %d" % [weapon_name, level, armor_level, ore, gold]
 
 
 func _refresh_potion_display() -> void:
@@ -450,7 +455,7 @@ func _on_skill_used(slot_index: int, cooldown: float) -> void:
 
 
 func _on_resource_changed(resource_id: String, _new_amount: int) -> void:
-	if resource_id == "minerai":
+	if resource_id == "minerai" or resource_id == "gold":
 		_refresh_gear_display()
 
 

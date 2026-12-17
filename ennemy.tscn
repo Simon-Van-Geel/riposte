@@ -53,7 +53,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_rywg0")
 theme_override_styles/fill = SubResource("StyleBoxFlat_j3psd")
-value = 100.0
+max_value = 45.0
+value = 45.0
 show_percentage = false
 
 [node name="HealthLabel" type="Label" parent="FloatingHealth/HealthViewport/HealthBar" unique_id=2090183199]
@@ -63,7 +64,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "100/100"
+text = "45/45"
 horizontal_alignment = 1
 vertical_alignment = 1
 

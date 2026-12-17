@@ -36,7 +36,7 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 
 @export_group("AI & Combat")
 ## PV maximum appliqués au HealthComponent de l'ennemi au démarrage.
-@export_range(1, 10000, 5) var max_hp: int = 100
+@export_range(1, 10000, 5) var max_hp: int = 45
 ## Rayon de détection de l'AggroZone (m).
 @export_range(1.0, 30.0, 0.5, "suffix:m") var aggro_range: float = 6.0
 ## Vitesse de déplacement en poursuite (m/s).
@@ -46,7 +46,7 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 ## Distance horizontale à laquelle l'ennemi s'arrête pour frapper.
 @export_range(0.5, 10.0, 0.1, "suffix:m") var attack_range: float = 1.8
 ## Dégâts infligés par coup au HealthComponent du joueur.
-@export_range(1, 500, 1) var attack_damage: int = 10
+@export_range(1, 500, 1) var attack_damage: int = 15
 ## Délai entre deux attaques (secondes).
 @export_range(0.1, 5.0, 0.05, "suffix:s") var attack_cooldown: float = 1.2
 ## Distance maximale entre l'ennemi et le joueur avant d'abandonner la poursuite.

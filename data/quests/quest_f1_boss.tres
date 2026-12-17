@@ -10,6 +10,6 @@ description = "[TODO: Quete 3 - Boss]"
 prerequisite_quest_id = "quest_f1_orc"
 target_id = "boss_guardian"
 reward_sp_id = "sp_mage"
-reward_gold = 300
+reward_gold = 140
 reward_xp = 600
 metadata/_custom_type_script = "uid://csn3a4lowl46c"

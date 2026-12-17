@@ -25,7 +25,7 @@ visual_root = NodePath("VisualRoot")
 enemy_id = "boss_guardian"
 drop_amount = 8
 loot_drop_chance = 1.0
-gold_reward = 150
+gold_reward = 90
 xp_reward = 250
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
@@ -39,7 +39,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 450
+max_health = 360
 
 [node name="FloatingHealth" type="Node3D" parent="." node_paths=PackedStringArray("health_component", "viewport", "health_bar", "health_sprite", "health_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
@@ -62,8 +62,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
-max_value = 450.0
-value = 450.0
+max_value = 360.0
+value = 360.0
 show_percentage = false
 
 [node name="HealthLabel" type="Label" parent="FloatingHealth/HealthViewport/HealthBar"]
@@ -73,7 +73,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "450 / 450"
+text = "360 / 360"
 horizontal_alignment = 1
 vertical_alignment = 1
 
