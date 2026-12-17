@@ -27,6 +27,22 @@ const FLOOR1_QUEST_CHAIN_PATHS: PackedStringArray = [
 	"res://data/quests/quest_f1_orc.tres",
 	"res://data/quests/quest_f1_boss.tres",
 ]
+const FLOOR_DEFINITIONS: Array = [
+	{
+		"index": 1,
+		"id": "floor_1",
+		"title": "[TODO: Etage 1 - Clairiere]",
+		"scene_path": "res://floor_1.tscn",
+		"recommended_level": 1,
+	},
+	{
+		"index": 2,
+		"id": "floor_2",
+		"title": "[TODO: Etage 2 - Ruines]",
+		"scene_path": "res://floor_2.tscn",
+		"recommended_level": 4,
+	},
+]
 
 ## The loaded weapon catalogue — available from any script via
 ## [code]GameData.weapon_db[/code].
@@ -37,6 +53,8 @@ var quests: Array[QuestData] = []
 var quests_by_id: Dictionary = {}
 var floor1_quest_chain: Array[QuestData] = []
 var equipped_weapon: WeaponData = null
+var floors: Array[Dictionary] = []
+var _floors_by_index: Dictionary = {}
 
 
 func _ready() -> void:
@@ -47,6 +65,7 @@ func _ready() -> void:
 
 	_load_weapons()
 	_load_quests()
+	_load_floors()
 
 
 ## Returns the [WeaponData] matching an id, resource path, or weapon name, or [code]null[/code].
@@ -80,6 +99,44 @@ func get_all_quests() -> Array[QuestData]:
 ## Returns the ordered Floor 1 quest chain ([QuestData] array).
 func get_floor1_quest_chain() -> Array[QuestData]:
 	return floor1_quest_chain.duplicate()
+
+
+## Returns all registered floors sorted by ascending [code]index[/code].
+func get_floors() -> Array[Dictionary]:
+	if floors.is_empty():
+		_load_floors()
+	var result: Array[Dictionary] = []
+	for floor_entry: Dictionary in floors:
+		result.append(floor_entry.duplicate(true))
+	return result
+
+
+## Returns the floor definition matching [param floor_index], or an empty [Dictionary] if not found.
+func get_floor_by_index(floor_index: int) -> Dictionary:
+	if _floors_by_index.is_empty():
+		_load_floors()
+	if _floors_by_index.has(floor_index):
+		return (_floors_by_index[floor_index] as Dictionary).duplicate(true)
+	return {}
+
+
+func _load_floors() -> void:
+	floors.clear()
+	_floors_by_index.clear()
+
+	for raw_entry: Variant in FLOOR_DEFINITIONS:
+		if not (raw_entry is Dictionary):
+			continue
+		var entry: Dictionary = (raw_entry as Dictionary).duplicate(true)
+		var floor_index: int = int(entry.get("index", 0))
+		if floor_index <= 0:
+			continue
+		floors.append(entry)
+		_floors_by_index[floor_index] = entry
+
+	floors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a.get("index", 0)) < int(b.get("index", 0))
+	)
 
 
 func _load_weapons() -> void:

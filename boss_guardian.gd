@@ -16,6 +16,10 @@ enum State { IDLE, CHASE, ATTACK, RETURNING, DEAD }
 ## Identifiant utilisé par le QuestManager pour suivre les éliminations.
 @export var enemy_id: String = "boss_guardian"
 
+@export_group("Progression")
+## Index d'étage débloqué à la mort du boss (0 = aucun déblocage).
+@export var unlocks_floor_index: int = 0
+
 @export_group("References")
 @export var health_component: HealthComponent
 @export var visual_root: Node3D
@@ -781,6 +785,7 @@ func _on_health_component_died() -> void:
 	boss_defeated.emit()
 	_grant_kill_rewards()
 	_spawn_loot()
+	_handle_floor_unlock()
 
 	_target = null
 	_target_health = null
@@ -899,3 +904,77 @@ func _restore_floor_music() -> void:
 	var audio_manager: Node = get_node_or_null("/root/AudioManager")
 	if audio_manager != null and audio_manager.has_method(&"play_music"):
 		audio_manager.call(&"play_music", &"floor_1", 1.2)
+
+
+func _handle_floor_unlock() -> void:
+	if unlocks_floor_index <= 0:
+		return
+
+	var player_state: Node = get_node_or_null("/root/PlayerState")
+	if player_state == null or not player_state.has_method(&"unlock_floor"):
+		return
+
+	var newly_unlocked: bool = bool(player_state.call(&"unlock_floor", unlocks_floor_index))
+	if not newly_unlocked:
+		return
+
+	var save_manager: Node = get_node_or_null("/root/SaveManager")
+	if save_manager != null and save_manager.has_method(&"save_game"):
+		save_manager.call(&"save_game")
+
+	_show_floor_unlocked_banner(unlocks_floor_index)
+
+
+func _show_floor_unlocked_banner(floor_index: int) -> void:
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return
+	var host_parent: Node = tree.current_scene
+	if host_parent == null:
+		host_parent = tree.root
+	if host_parent == null:
+		return
+
+	var banner_layer := CanvasLayer.new()
+	banner_layer.name = "FloorUnlockBanner"
+	banner_layer.layer = 50
+	banner_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	center.offset_top = 28.0
+	center.offset_bottom = 92.0
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner_layer.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.08, 0.13, 0.9)
+	style.border_color = Color(0.45, 0.65, 0.95, 0.9)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 20.0
+	style.content_margin_right = 20.0
+	style.content_margin_top = 10.0
+	style.content_margin_bottom = 10.0
+	panel.add_theme_stylebox_override(&"panel", style)
+	center.add_child(panel)
+
+	var label := Label.new()
+	label.text = "[TODO: Etage %d debloque !]" % floor_index
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override(&"font_size", 18)
+	label.add_theme_color_override(&"font_color", Color(0.92, 0.95, 1.0, 1.0))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(label)
+
+	panel.modulate.a = 0.0
+	host_parent.add_child(banner_layer)
+
+	var tween: Tween = banner_layer.create_tween()
+	tween.tween_property(panel, "modulate:a", 1.0, 0.25)
+	tween.tween_interval(2.4)
+	tween.tween_property(panel, "modulate:a", 0.0, 0.4)
+	tween.tween_callback(banner_layer.queue_free)

@@ -171,6 +171,7 @@ func save_game() -> void:
 	var data: Dictionary = {
 		"version": SAVE_VERSION,
 		"scene_path": last_scene_path,
+		"max_unlocked_floor": PlayerState.max_unlocked_floor,
 		"music_volume": music_volume,
 		"inventory": _serialize_inventory(),
 		"player": _serialize_player(),
@@ -244,6 +245,7 @@ func load_game() -> bool:
 		data.get("last_scene_path", data.get("current_scene", DEFAULT_SCENE_PATH))
 	)
 	last_scene_path = sanitize_scene_path(_as_string(raw_scene, DEFAULT_SCENE_PATH))
+	PlayerState.max_unlocked_floor = maxi(1, _to_int(data.get("max_unlocked_floor", 1), 1))
 
 	var raw_inventory: Variant = data.get("inventory", {})
 	var inv_dict: Dictionary = raw_inventory as Dictionary if raw_inventory is Dictionary else {}
@@ -317,6 +319,7 @@ func reset_save() -> void:
 	if _has_property(PlayerState, &"xp"):
 		PlayerState.set(&"xp", 0)
 	PlayerState.is_dead = false
+	PlayerState.max_unlocked_floor = 1
 	PlayerState.rest_at_fountain()
 
 	if SPManager.is_sp_active():

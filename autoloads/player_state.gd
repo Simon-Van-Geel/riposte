@@ -10,6 +10,7 @@ signal potions_changed(current: int, max_val: int)
 signal armor_upgraded(new_level: int, new_max_hp: int)
 signal player_died
 signal player_respawned
+signal floor_unlocked(floor_index: int)
 
 # ── Constants ────────────────────────────────────────────
 const VILLAGE_SCENE_PATH: String = "res://village.tscn"
@@ -29,6 +30,7 @@ var potion_heal_amount: int = 40
 var potion_cooldown: float = 2.0
 
 var is_dead: bool = false
+var max_unlocked_floor: int = 1
 
 var _potion_cooldown_left: float = 0.0
 
@@ -87,6 +89,20 @@ func apply_armor_stats() -> void:
 func set_armor_level(level: int) -> void:
 	armor_level = maxi(0, level)
 	apply_armor_stats()
+
+
+## Returns [code]true[/code] if [param floor_index] is currently unlocked.
+func is_floor_unlocked(floor_index: int) -> bool:
+	return floor_index >= 1 and floor_index <= max_unlocked_floor
+
+
+## Unlocks [param floor_index], emits [signal floor_unlocked], and returns [code]true[/code] only if newly unlocked.
+func unlock_floor(floor_index: int) -> bool:
+	if floor_index <= max_unlocked_floor:
+		return false
+	max_unlocked_floor = maxi(max_unlocked_floor, floor_index)
+	floor_unlocked.emit(floor_index)
+	return true
 
 
 ## Returns remaining potion cooldown in seconds.
