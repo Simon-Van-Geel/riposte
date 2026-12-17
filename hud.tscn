@@ -53,6 +53,36 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dodge_panel"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.06, 0.07, 0.1, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.28, 0.38, 0.75)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dodge_bar_bg"]
+bg_color = Color(0.08, 0.09, 0.13, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dodge_bar_fill"]
+bg_color = Color(0.32, 0.78, 0.95, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [node name="HUD" type="CanvasLayer" unique_id=1989420469]
 script = ExtResource("1_hud")
 
@@ -158,6 +188,67 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 [node name="SPLabel" type="Label" parent="RootControl/SPPanel" unique_id=337932900]
 layout_mode = 2
 text = "SP : Verrouillée"
+vertical_alignment = 1
+
+[node name="DodgeIndicator" type="PanelContainer" parent="RootControl" unique_id=1421000010]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 168.0
+offset_top = -84.0
+offset_right = 236.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dodge_panel")
+
+[node name="DodgeVBox" type="VBoxContainer" parent="RootControl/DodgeIndicator" unique_id=1421000011]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="RootControl/DodgeIndicator/DodgeVBox" unique_id=1421000012]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.88, 0.91, 0.96, 1)
+theme_override_font_sizes/font_size = 11
+text = "Esquive"
+horizontal_alignment = 1
+
+[node name="KeyLabel" type="Label" parent="RootControl/DodgeIndicator/DodgeVBox" unique_id=1421000013]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68, 0.84, 1, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "Shift"
+horizontal_alignment = 1
+
+[node name="CooldownBar" type="ProgressBar" parent="RootControl/DodgeIndicator/DodgeVBox" unique_id=1421000014]
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_dodge_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_dodge_bar_fill")
+max_value = 1.0
+value = 1.0
+show_percentage = false
+
+[node name="CooldownLabel" type="Label" parent="RootControl/DodgeIndicator" unique_id=1421000015]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.72, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.06, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "0.0"
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="SkillBar" type="HBoxContainer" parent="RootControl" unique_id=1726871929]

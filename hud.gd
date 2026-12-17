@@ -18,6 +18,10 @@ const COLOR_SKILL_READY: Color = Color(0.45, 0.95, 0.55, 1.0)
 const COLOR_SKILL_CD: Color = Color(0.95, 0.55, 0.35, 1.0)
 const COLOR_POTION_READY: Color = Color(0.92, 0.92, 0.95, 1.0)
 const COLOR_POTION_EMPTY: Color = Color(0.65, 0.65, 0.70, 1.0)
+const DODGE_COOLDOWN_ALPHA: float = 0.65
+const DODGE_READY_FLASH_COLOR: Color = Color(1.25, 1.3, 1.35, 1.0)
+const DODGE_READY_POP_SCALE: Vector2 = Vector2(1.08, 1.08)
+const DODGE_READY_TWEEN_DURATION: float = 0.18
 
 # ── UI Nodes ─────────────────────────────────────────────
 @onready var health_bar: ProgressBar = $RootControl/HealthBar
@@ -34,6 +38,10 @@ const COLOR_POTION_EMPTY: Color = Color(0.65, 0.65, 0.70, 1.0)
 @onready var boss_hp_label: Label = $RootControl/BossPanel/BossVBox/BossHealthBar/BossHPLabel
 @onready var save_notification_panel: PanelContainer = $RootControl/SaveNotificationPanel
 @onready var save_notification_label: Label = $RootControl/SaveNotificationPanel/SaveNotificationLabel
+@onready var dodge_indicator: PanelContainer = $RootControl/DodgeIndicator
+@onready var dodge_key_label: Label = $RootControl/DodgeIndicator/DodgeVBox/KeyLabel
+@onready var dodge_cooldown_bar: ProgressBar = $RootControl/DodgeIndicator/DodgeVBox/CooldownBar
+@onready var dodge_cooldown_label: Label = $RootControl/DodgeIndicator/CooldownLabel
 
 @onready var skill_bar: HBoxContainer = $RootControl/SkillBar
 @onready var _slot_panels: Array[PanelContainer] = [
@@ -56,6 +64,9 @@ var _player_controller: PlayerController = null
 var _was_potion_on_cd: bool = false
 var _active_boss: Node = null
 var _save_notif_tween: Tween = null
+var _dodge_key_text: String = "Shift"
+var _was_dodge_on_cd: bool = false
+var _dodge_ready_tween: Tween = null
 
 
 # ── Lifecycle ────────────────────────────────────────────
@@ -96,6 +107,10 @@ func _ready() -> void:
 	_refresh_skill_bar()
 	_refresh_gear_display()
 
+	dodge_indicator.pivot_offset = dodge_indicator.custom_minimum_size * 0.5
+	dodge_key_label.text = _dodge_key_text
+	update_dodge_cooldown(0.0, 0.0)
+
 	get_tree().node_added.connect(_on_tree_node_added)
 	for boss_node: Node in get_tree().get_nodes_in_group(&"boss"):
 		_connect_boss(boss_node)
@@ -106,6 +121,9 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if _save_notif_tween != null and _save_notif_tween.is_valid():
 		_save_notif_tween.kill()
+	if _dodge_ready_tween != null and _dodge_ready_tween.is_valid():
+		_dodge_ready_tween.kill()
+	_disconnect_player_signals()
 	if get_tree() != null and get_tree().node_added.is_connected(_on_tree_node_added):
 		get_tree().node_added.disconnect(_on_tree_node_added)
 
@@ -143,6 +161,8 @@ func _process(delta: float) -> void:
 # ── Initialization helpers ───────────────────────────────
 
 func _connect_player() -> void:
+	if not is_inside_tree():
+		return
 	var player: Node = get_tree().get_first_node_in_group(&"player")
 
 	# Si le HUD a été instancié avant Player._ready(), on attend une frame.
@@ -153,20 +173,52 @@ func _connect_player() -> void:
 		player = get_tree().get_first_node_in_group(&"player")
 
 	var player_controller := player as PlayerController
-	_player_controller = player_controller
 	if player_controller != null:
-		if not player_controller.skill_used.is_connected(_on_skill_used):
-			player_controller.skill_used.connect(_on_skill_used)
-		_sync_skill_cooldowns_from_player()
-		_refresh_skill_bar()
+		_bind_player(player_controller)
 
-		_weapon_manager = player_controller.weapon_manager
-		if _weapon_manager != null:
-			if not _weapon_manager.weapon_upgraded.is_connected(_on_weapon_upgraded):
-				_weapon_manager.weapon_upgraded.connect(_on_weapon_upgraded)
-			if not _weapon_manager.weapon_changed.is_connected(_on_weapon_changed):
-				_weapon_manager.weapon_changed.connect(_on_weapon_changed)
-		_refresh_gear_display()
+
+func _bind_player(player_controller: PlayerController) -> void:
+	if player_controller == null or not is_instance_valid(player_controller):
+		return
+
+	if _player_controller != player_controller:
+		_disconnect_player_signals()
+		_player_controller = player_controller
+
+	if not player_controller.skill_used.is_connected(_on_skill_used):
+		player_controller.skill_used.connect(_on_skill_used)
+	if not player_controller.dodge_cooldown_updated.is_connected(update_dodge_cooldown):
+		player_controller.dodge_cooldown_updated.connect(update_dodge_cooldown)
+
+	set_dodge_key_label(player_controller.get_dodge_action_label())
+	update_dodge_cooldown(0.0, player_controller.dodge_cooldown)
+
+	_sync_skill_cooldowns_from_player()
+	_refresh_skill_bar()
+
+	_weapon_manager = player_controller.weapon_manager
+	if _weapon_manager != null and is_instance_valid(_weapon_manager):
+		if not _weapon_manager.weapon_upgraded.is_connected(_on_weapon_upgraded):
+			_weapon_manager.weapon_upgraded.connect(_on_weapon_upgraded)
+		if not _weapon_manager.weapon_changed.is_connected(_on_weapon_changed):
+			_weapon_manager.weapon_changed.connect(_on_weapon_changed)
+	_refresh_gear_display()
+
+
+func _disconnect_player_signals() -> void:
+	if _player_controller != null and is_instance_valid(_player_controller):
+		if _player_controller.skill_used.is_connected(_on_skill_used):
+			_player_controller.skill_used.disconnect(_on_skill_used)
+		if _player_controller.dodge_cooldown_updated.is_connected(update_dodge_cooldown):
+			_player_controller.dodge_cooldown_updated.disconnect(update_dodge_cooldown)
+	_player_controller = null
+
+	if _weapon_manager != null and is_instance_valid(_weapon_manager):
+		if _weapon_manager.weapon_upgraded.is_connected(_on_weapon_upgraded):
+			_weapon_manager.weapon_upgraded.disconnect(_on_weapon_upgraded)
+		if _weapon_manager.weapon_changed.is_connected(_on_weapon_changed):
+			_weapon_manager.weapon_changed.disconnect(_on_weapon_changed)
+	_weapon_manager = null
 
 
 # ── Display refreshers ───────────────────────────────────
@@ -297,6 +349,52 @@ func _update_slot_cooldown_label(slot_index: int) -> void:
 		label.modulate = COLOR_SKILL_READY
 
 
+# ── Dodge indicator API ──────────────────────────────────
+
+func set_dodge_key_label(key_text: String) -> void:
+	_dodge_key_text = key_text
+	if dodge_key_label != null:
+		dodge_key_label.text = key_text
+
+
+func update_dodge_cooldown(remaining: float, total: float) -> void:
+	if dodge_indicator == null:
+		return
+
+	if remaining <= 0.0 or total <= 0.0:
+		var just_finished_cd: bool = _was_dodge_on_cd
+		_was_dodge_on_cd = false
+		dodge_cooldown_bar.value = 1.0
+		dodge_cooldown_label.visible = false
+		if just_finished_cd:
+			_play_dodge_ready_feedback()
+		elif _dodge_ready_tween == null or not _dodge_ready_tween.is_valid():
+			dodge_indicator.modulate = Color.WHITE
+			dodge_indicator.scale = Vector2.ONE
+	else:
+		_was_dodge_on_cd = true
+		if _dodge_ready_tween != null and _dodge_ready_tween.is_valid():
+			_dodge_ready_tween.kill()
+			dodge_indicator.scale = Vector2.ONE
+		dodge_indicator.modulate = Color(1.0, 1.0, 1.0, DODGE_COOLDOWN_ALPHA)
+		dodge_cooldown_bar.value = clampf(1.0 - (remaining / total), 0.0, 1.0)
+		dodge_cooldown_label.text = "%.1f" % snappedf(remaining, 0.1)
+		dodge_cooldown_label.visible = true
+
+
+func _play_dodge_ready_feedback() -> void:
+	if _dodge_ready_tween != null and _dodge_ready_tween.is_valid():
+		_dodge_ready_tween.kill()
+
+	dodge_indicator.pivot_offset = dodge_indicator.size * 0.5
+	dodge_indicator.modulate = DODGE_READY_FLASH_COLOR
+	dodge_indicator.scale = DODGE_READY_POP_SCALE
+
+	_dodge_ready_tween = create_tween().set_parallel(true)
+	_dodge_ready_tween.tween_property(dodge_indicator, "modulate", Color.WHITE, DODGE_READY_TWEEN_DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_dodge_ready_tween.tween_property(dodge_indicator, "scale", Vector2.ONE, DODGE_READY_TWEEN_DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
 # ── Signal callbacks ─────────────────────────────────────
 
 func _on_health_changed(current_hp: int, max_hp: int) -> void:
@@ -416,6 +514,8 @@ func _connect_boss(boss_node: Node) -> void:
 
 
 func _on_tree_node_added(node: Node) -> void:
+	if node is PlayerController or node.is_in_group(&"player"):
+		call_deferred(&"_connect_player")
 	if node.is_in_group(&"boss") or node.has_signal(&"boss_hp_changed"):
 		_connect_boss(node)
 

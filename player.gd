@@ -25,8 +25,9 @@ signal destination_reached
 signal destination_set(position: Vector3)
 signal attacked(target: Node3D)
 signal skill_used(slot_index: int, cooldown: float)
+signal dodge_cooldown_updated(remaining: float, total: float)
 
-enum State { IDLE, MOVING, CHASING, ATTACKING, DASHING }
+enum State { IDLE, MOVING, CHASING, ATTACKING, DASHING, DODGING }
 
 const DASH_DURATION: float = 0.15
 const SKILL_VFX_DURATION: float = 0.25
@@ -85,6 +86,17 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://floating_damage.tscn")
 @export var anim_attack_speed: float = 2.0
 @export var attack_hit_delay: float = 0.2
 
+@export_group("Input Buffering")
+@export var attack_buffer_time: float = 0.18
+@export var dodge_buffer_time: float = 0.15
+
+@export_group("Dodge")
+@export var dodge_speed: float = 13.0
+@export var dodge_duration: float = 0.26
+@export var dodge_invuln_duration: float = 0.22
+@export var dodge_cooldown: float = 0.95
+@export var anim_dodge: StringName = &""
+
 @export_group("Debug")
 @export var debug_log: bool = false
 ## SP basculée par la touche T pour les tests.
@@ -129,6 +141,21 @@ var _flash_tween: Tween = null
 var _skill_cooldowns: Dictionary = {}
 var _dash_time_left: float = 0.0
 var _dash_velocity: Vector3 = Vector3.ZERO
+var _attack_sequence_id: int = 0
+var _is_attack_in_progress: bool = false
+var _attack_buffer_timer: float = 0.0
+var _buffered_attack_target: Node3D = null
+var _buffered_attack_health: HealthComponent = null
+var _dodge_buffer_timer: float = 0.0
+var _dodge_time_left: float = 0.0
+var _dodge_invuln_left: float = 0.0
+var _dodge_cooldown_timer: float = 0.0
+var _dodge_direction: Vector3 = Vector3.FORWARD
+var _is_invulnerable: bool = false
+var _visual_root_base_rotation_x: float = 0.0
+var _visual_root_base_rotation_z: float = 0.0
+var _has_dodge_tilt: bool = false
+var _dodge_played_anim: bool = false
 
 
 func _ready() -> void:
@@ -147,6 +174,9 @@ func _ready() -> void:
 		health_component = find_child("HealthComponent", true, false) as HealthComponent
 	if health_component != null:
 		health_component.damage_taken.connect(_on_player_damage_taken)
+		health_component.is_invulnerable = _is_invulnerable
+
+	_ensure_dodge_input_action()
 
 	SPManager.sp_activated.connect(_on_sp_activated)
 	SPManager.sp_deactivated.connect(_on_sp_deactivated)
@@ -160,7 +190,18 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if PlayerState.is_dead:
+	if PlayerState.is_dead or get_tree().paused or (health_component != null and health_component.current_health <= 0):
+		return
+
+	if event.is_action_pressed(&"dodge", false):
+		if _can_start_dodge():
+			_start_dodge()
+		else:
+			_dodge_buffer_timer = dodge_buffer_time
+		return
+
+	if InputMap.has_action(&"attack") and event.is_action_pressed(&"attack", false):
+		_attack_buffer_timer = attack_buffer_time
 		return
 
 	var key_event := event as InputEventKey
@@ -181,8 +222,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			PlayerState.use_potion()
 			return
 
-	if _state != State.DASHING \
-			and event is InputEventMouseButton \
+	if event is InputEventMouseButton \
 			and event.pressed \
 			and (event.button_index == MOUSE_BUTTON_LEFT \
 				or event.button_index == MOUSE_BUTTON_RIGHT):
@@ -199,19 +239,51 @@ func _physics_process(delta: float) -> void:
 		else:
 			_skill_cooldowns.erase(skill_id)
 
+	if _dodge_cooldown_timer > 0.0:
+		_dodge_cooldown_timer = maxf(0.0, _dodge_cooldown_timer - delta)
+		dodge_cooldown_updated.emit(_dodge_cooldown_timer, dodge_cooldown)
+
+	if _dodge_invuln_left > 0.0:
+		_dodge_invuln_left = maxf(0.0, _dodge_invuln_left - delta)
+		if _dodge_invuln_left <= 0.0:
+			_set_invulnerable(false)
+
+	if _dodge_buffer_timer > 0.0:
+		_dodge_buffer_timer = maxf(0.0, _dodge_buffer_timer - delta)
+
+	if _attack_buffer_timer > 0.0:
+		_attack_buffer_timer = maxf(0.0, _attack_buffer_timer - delta)
+		if _attack_buffer_timer <= 0.0:
+			_buffered_attack_target = null
+			_buffered_attack_health = null
+
 	if PlayerState.is_dead:
 		_has_pending_click = false
+		_attack_buffer_timer = 0.0
+		_dodge_buffer_timer = 0.0
+		_buffered_attack_target = null
+		_buffered_attack_health = null
+		_set_invulnerable(false)
 		_apply_gravity(delta)
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
 		return
 
-	if _state == State.DASHING:
-		_has_pending_click = false
+	if _state == State.DASHING or _state == State.DODGING:
+		if _has_pending_click:
+			_has_pending_click = false
+			_buffer_attack_from_click(_pending_click_pos)
 	elif _has_pending_click:
 		_has_pending_click = false
 		_process_click(_pending_click_pos)
+
+	if _dodge_buffer_timer > 0.0 and _can_start_dodge():
+		_dodge_buffer_timer = 0.0
+		_start_dodge()
+
+	if _attack_buffer_timer > 0.0 and _can_execute_buffered_attack():
+		_consume_buffered_attack()
 
 	_apply_gravity(delta)
 
@@ -224,6 +296,8 @@ func _physics_process(delta: float) -> void:
 			_update_attack(delta)
 		State.DASHING:
 			_update_dash(delta)
+		State.DODGING:
+			_update_dodge(delta)
 
 	move_and_slide()
 
@@ -318,8 +392,37 @@ func move_to(world_point: Vector3) -> void:
 
 
 func stop() -> void:
+	_cancel_attack()
+	_cancel_dodge()
 	_cancel_target()
 	_go_idle()
+
+
+func is_invulnerable() -> bool:
+	return _is_invulnerable or (health_component != null and health_component.is_invulnerable)
+
+
+func get_dodge_action_label() -> String:
+	_ensure_dodge_input_action()
+	for ev: InputEvent in InputMap.action_get_events(&"dodge"):
+		var key_ev := ev as InputEventKey
+		if key_ev == null:
+			continue
+		var keycode: Key = key_ev.keycode if key_ev.keycode != KEY_NONE else key_ev.physical_keycode
+		match keycode:
+			KEY_SHIFT:
+				return "Shift"
+			KEY_SPACE:
+				return "Espace"
+			KEY_CTRL:
+				return "Ctrl"
+			KEY_ALT:
+				return "Alt"
+			_:
+				var label: String = OS.get_keycode_string(keycode)
+				if not label.is_empty():
+					return label
+	return "Shift"
 
 
 # --------------------------------------------------------------------------
@@ -329,10 +432,15 @@ func _set_target(body: Node3D, health: HealthComponent) -> void:
 	if not _nav_ready:
 		return
 
-	# Re-clic sur la cible déjà verrouillée : rien à changer.
+	# Re-clic sur la cible déjà verrouillée : bufferise la prochaine attaque si occupé.
 	if health == _target_health \
 			and (_state == State.CHASING or _state == State.ATTACKING):
+		if _state == State.ATTACKING and (_is_attack_in_progress or not weapon_manager.can_attack):
+			_arm_attack_buffer(body, health)
 		return
+
+	if _is_attack_in_progress or not weapon_manager.can_attack:
+		_arm_attack_buffer(body, health)
 
 	_clear_target()
 	_target = body
@@ -425,7 +533,7 @@ func _update_attack(delta: float) -> void:
 	if dist > 0.001:
 		_face_direction(to_target / dist, delta)
 
-	if weapon_manager.can_attack:
+	if weapon_manager.can_attack and not _is_attack_in_progress:
 		_perform_attack()
 
 
@@ -439,6 +547,9 @@ func _enter_attack() -> void:
 
 
 func _perform_attack() -> void:
+	_attack_sequence_id += 1
+	var seq_id: int = _attack_sequence_id
+	_is_attack_in_progress = true
 	weapon_manager.start_cooldown()
 	AudioManager.play_sfx("swing")
 
@@ -451,15 +562,28 @@ func _perform_attack() -> void:
 
 	if played_attack_anim and attack_hit_delay > 0.0:
 		await get_tree().create_timer(attack_hit_delay).timeout
-		if not is_inside_tree() or PlayerState.is_dead:
+		if seq_id != _attack_sequence_id or not is_inside_tree() or PlayerState.is_dead:
 			return
 		if health_component != null and health_component.current_health <= 0:
+			_is_attack_in_progress = false
 			return
 
 	_execute_attack_hit()
+	if seq_id == _attack_sequence_id:
+		_is_attack_in_progress = false
+
+
+func _cancel_attack() -> void:
+	_attack_sequence_id += 1
+	_is_attack_in_progress = false
+	if not _dodge_played_anim:
+		_is_playing_action_anim = false
 
 
 func _execute_attack_hit() -> void:
+	if PlayerState.is_dead or _state == State.DODGING or _state == State.DASHING \
+			or (health_component != null and health_component.current_health <= 0):
+		return
 	if not _is_target_valid():
 		return
 	var target: Node3D = _target
@@ -656,6 +780,9 @@ func play_anim(anim_name: String, force_restart: bool = false, speed: float = 1.
 func _on_animation_finished(anim_name: StringName) -> void:
 	if String(anim_name) == anim_attack:
 		_is_playing_action_anim = false
+	elif not anim_dodge.is_empty() and anim_name == anim_dodge:
+		_dodge_played_anim = false
+		_is_playing_action_anim = false
 
 
 func _apply_sp_visual(sp: SPData) -> void:
@@ -684,7 +811,12 @@ func _clear_sp_visual() -> void:
 
 
 func _on_player_died() -> void:
+	_attack_buffer_timer = 0.0
+	_dodge_buffer_timer = 0.0
+	_buffered_attack_target = null
+	_buffered_attack_health = null
 	stop()
+	_set_invulnerable(false)
 	_has_pending_click = false
 	_is_playing_action_anim = false
 	_dash_time_left = 0.0
@@ -703,6 +835,8 @@ func shake_camera(intensity: float = 0.15, _duration: float = 0.18) -> void:
 
 
 func _on_player_damage_taken(amount: int, _attacker: Node3D) -> void:
+	if is_invulnerable():
+		return
 	AudioManager.play_sfx("player_hurt")
 	_trigger_hit_flash()
 	HitVFX.spawn(get_tree().current_scene, global_position + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.25, 0.2), 0.9)
@@ -796,7 +930,7 @@ func _try_use_skill(slot_index: int) -> void:
 		print("[Skill] %s en recharge (%.1fs)" % [skill.skill_name, cd_left])
 		return
 
-	if _state == State.DASHING:
+	if _state == State.DASHING or _state == State.DODGING:
 		return
 
 	_skill_cooldowns[cd_key] = skill.cooldown
@@ -1071,3 +1205,204 @@ func _get_cursor_direction() -> Vector3:
 func _log(msg: String) -> void:
 	if debug_log:
 		print("[Player] ", msg)
+
+
+# --------------------------------------------------------------------------
+# Esquive, i-frames & Input Buffering
+# --------------------------------------------------------------------------
+func _ensure_dodge_input_action() -> void:
+	if InputMap.has_action(&"dodge"):
+		return
+	InputMap.add_action(&"dodge")
+	var chosen_key: Key = KEY_SPACE if _is_key_used_in_input_map(KEY_SHIFT) else KEY_SHIFT
+	var key_event := InputEventKey.new()
+	key_event.keycode = chosen_key
+	InputMap.action_add_event(&"dodge", key_event)
+
+
+func _is_key_used_in_input_map(target_key: Key) -> bool:
+	for action_name: StringName in InputMap.get_actions():
+		for ev: InputEvent in InputMap.action_get_events(action_name):
+			var key_ev := ev as InputEventKey
+			if key_ev != null and (key_ev.keycode == target_key or key_ev.physical_keycode == target_key):
+				return true
+	return false
+
+
+func _set_invulnerable(enabled: bool) -> void:
+	_is_invulnerable = enabled
+	if health_component != null:
+		health_component.is_invulnerable = enabled
+
+
+func _can_start_dodge() -> bool:
+	return not PlayerState.is_dead \
+		and not get_tree().paused \
+		and (health_component == null or health_component.current_health > 0) \
+		and _dodge_cooldown_timer <= 0.0 \
+		and _state != State.DODGING \
+		and _state != State.DASHING
+
+
+func _start_dodge() -> void:
+	_dodge_direction = _get_dodge_direction()
+	_attack_buffer_timer = 0.0
+	_buffered_attack_target = null
+	_buffered_attack_health = null
+	_cancel_attack()
+	_clear_target()
+	_path = PackedVector3Array()
+	_stuck_timer = 0.0
+	_state = State.DODGING
+
+	_dodge_time_left = maxf(0.01, dodge_duration)
+	_dodge_invuln_left = maxf(0.0, dodge_invuln_duration)
+	_set_invulnerable(_dodge_invuln_left > 0.0)
+
+	_dodge_cooldown_timer = maxf(0.0, dodge_cooldown)
+	dodge_cooldown_updated.emit(_dodge_cooldown_timer, dodge_cooldown)
+
+	if visual_root != null:
+		visual_root.rotation.y = atan2(-_dodge_direction.x, -_dodge_direction.z)
+
+	_dodge_played_anim = false
+	if anim_player != null and is_instance_valid(anim_player) \
+			and not anim_dodge.is_empty() and anim_player.has_animation(anim_dodge):
+		_is_playing_action_anim = true
+		_dodge_played_anim = true
+		play_anim(String(anim_dodge), true)
+	else:
+		_apply_dodge_tilt()
+
+
+func _update_dodge(delta: float) -> void:
+	_dodge_time_left = maxf(0.0, _dodge_time_left - delta)
+	var total_duration: float = maxf(0.001, dodge_duration)
+	var progress: float = clampf(1.0 - (_dodge_time_left / total_duration), 0.0, 1.0)
+	var speed: float = lerpf(dodge_speed, dodge_speed * 0.45, progress)
+
+	velocity.x = _dodge_direction.x * speed
+	velocity.z = _dodge_direction.z * speed
+
+	if visual_root != null:
+		visual_root.rotation.y = atan2(-_dodge_direction.x, -_dodge_direction.z)
+
+	if _dodge_time_left <= 0.0:
+		_finish_dodge()
+
+
+func _finish_dodge() -> void:
+	_cancel_dodge()
+	_go_idle()
+
+
+func _cancel_dodge() -> void:
+	_dodge_time_left = 0.0
+	_dodge_invuln_left = 0.0
+	_set_invulnerable(false)
+	_clear_dodge_tilt()
+	if _dodge_played_anim or _state == State.DODGING:
+		_dodge_played_anim = false
+		_is_playing_action_anim = false
+
+
+func _apply_dodge_tilt() -> void:
+	if visual_root == null:
+		return
+	if not _has_dodge_tilt:
+		_visual_root_base_rotation_x = visual_root.rotation.x
+		_visual_root_base_rotation_z = visual_root.rotation.z
+		_has_dodge_tilt = true
+	visual_root.rotation.x = _visual_root_base_rotation_x - deg_to_rad(18.0)
+
+
+func _clear_dodge_tilt() -> void:
+	if _has_dodge_tilt and visual_root != null and is_instance_valid(visual_root):
+		visual_root.rotation.x = _visual_root_base_rotation_x
+		visual_root.rotation.z = _visual_root_base_rotation_z
+	_has_dodge_tilt = false
+
+
+func _get_dodge_direction() -> Vector3:
+	var input_vec: Vector2 = _get_directional_input()
+	if input_vec.length_squared() > 0.001:
+		var cam := get_viewport().get_camera_3d()
+		if cam != null:
+			var cam_forward: Vector3 = -cam.global_transform.basis.z
+			cam_forward.y = 0.0
+			var cam_right: Vector3 = cam.global_transform.basis.x
+			cam_right.y = 0.0
+			if cam_forward.length_squared() > 0.0001 and cam_right.length_squared() > 0.0001:
+				var cam_dir: Vector3 = cam_right.normalized() * input_vec.x - cam_forward.normalized() * input_vec.y
+				cam_dir.y = 0.0
+				if cam_dir.length_squared() > 0.0001:
+					return cam_dir.normalized()
+		var fallback_dir := Vector3(input_vec.x, 0.0, input_vec.y)
+		if fallback_dir.length_squared() > 0.0001:
+			return fallback_dir.normalized()
+
+	var flat_vel := Vector3(velocity.x, 0.0, velocity.z)
+	if flat_vel.length_squared() > 0.04:
+		return flat_vel.normalized()
+
+	return _get_facing_direction()
+
+
+func _get_directional_input() -> Vector2:
+	if InputMap.has_action(&"move_left") and InputMap.has_action(&"move_right") \
+			and InputMap.has_action(&"move_forward") and InputMap.has_action(&"move_backward"):
+		return Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_backward")
+	if InputMap.has_action(&"ui_left") and InputMap.has_action(&"ui_right") \
+			and InputMap.has_action(&"ui_up") and InputMap.has_action(&"ui_down"):
+		return Input.get_vector(&"ui_left", &"ui_right", &"ui_up", &"ui_down")
+	return Vector2.ZERO
+
+
+func _arm_attack_buffer(target: Node3D, health: HealthComponent) -> void:
+	_attack_buffer_timer = attack_buffer_time
+	_buffered_attack_target = target
+	_buffered_attack_health = health
+
+
+func _buffer_attack_from_click(screen_pos: Vector2) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var health := _pick_enemy(cam, screen_pos)
+	if health == null:
+		return
+	var body := health.get_parent() as Node3D
+	if body != null:
+		_arm_attack_buffer(body, health)
+
+
+func _can_execute_buffered_attack() -> bool:
+	return not PlayerState.is_dead \
+		and not get_tree().paused \
+		and (health_component == null or health_component.current_health > 0) \
+		and _state != State.DODGING \
+		and _state != State.DASHING \
+		and not _is_attack_in_progress \
+		and weapon_manager.can_attack
+
+
+func _consume_buffered_attack() -> void:
+	if PlayerState.is_dead or get_tree().paused or _state == State.DODGING or _state == State.DASHING \
+			or (health_component != null and health_component.current_health <= 0):
+		return
+	_attack_buffer_timer = 0.0
+	var target: Node3D = _buffered_attack_target
+	var target_health: HealthComponent = _buffered_attack_health
+	_buffered_attack_target = null
+	_buffered_attack_health = null
+
+	if not (is_instance_valid(target) and is_instance_valid(target_health) and target_health.current_health > 0):
+		if _is_target_valid():
+			target = _target
+			target_health = _target_health
+		else:
+			return
+
+	_set_target(target, target_health)
+	if _state == State.ATTACKING and _is_target_valid() and weapon_manager.can_attack and not _is_attack_in_progress:
+		_perform_attack()

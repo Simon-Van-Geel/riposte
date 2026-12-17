@@ -7,6 +7,7 @@ signal died
 
 @export var max_health: int = 100
 var current_health: int = 100
+var is_invulnerable: bool = false
 
 var _is_player: bool = false
 
@@ -22,6 +23,8 @@ func _ready() -> void:
 
 
 func take_damage(amount: int, attacker: Node3D = null) -> void:
+	if is_invulnerable:
+		return
 	if current_health <= 0 or (_is_player and PlayerState.is_dead):
 		return # Déjà mort
 
