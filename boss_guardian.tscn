@@ -22,6 +22,11 @@ radius = 10.0
 collision_layer = 4
 script = ExtResource("1_boss")
 visual_root = NodePath("VisualRoot")
+enemy_id = "boss_guardian"
+drop_amount = 8
+loot_drop_chance = 1.0
+gold_reward = 150
+xp_reward = 250
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)

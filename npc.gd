@@ -3,10 +3,16 @@ class_name QuestNPC
 extends StaticBody3D
 
 const DEFAULT_IDLE_ANIM_PATH: String = "res://assets/models/players/anims/Idle_A.res"
+const FLOOR1_QUEST_CHAIN_PATHS: PackedStringArray = [
+	"res://data/quests/quest_f1_mushnub.tres",
+	"res://data/quests/quest_f1_orc.tres",
+	"res://data/quests/quest_f1_boss.tres",
+]
 
 # ── Inspector configuration ──────────────────────────────
 @export var npc_name: String = "Maître des Quêtes"
 @export var quest_to_give: QuestData
+@export var quest_chain: Array[QuestData] = []
 
 @export_group("Animations")
 @export var anim_idle: StringName = &"Idle_A"
@@ -28,6 +34,13 @@ func _ready() -> void:
 	if _interaction_zone != null:
 		_interaction_zone.body_entered.connect(_on_interaction_zone_body_entered)
 		_interaction_zone.body_exited.connect(_on_interaction_zone_body_exited)
+
+	if not QuestManager.quest_started.is_connected(_on_quest_state_changed):
+		QuestManager.quest_started.connect(_on_quest_state_changed)
+	if not QuestManager.quest_completed.is_connected(_on_quest_state_changed):
+		QuestManager.quest_completed.connect(_on_quest_state_changed)
+	if not QuestManager.quests_restored.is_connected(_on_quests_restored):
+		QuestManager.quests_restored.connect(_on_quests_restored)
 
 	await get_tree().physics_frame
 	if _interaction_zone != null:
@@ -52,26 +65,101 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _interact() -> void:
-	if quest_to_give == null:
+	var pool: Array[QuestData] = _get_quest_pool()
+	if pool.is_empty():
 		print("[%s] Je n'ai aucune quête disponible pour le moment." % npc_name)
 		return
 
-	if QuestManager.is_quest_completed(quest_to_give.quest_id):
-		print("[%s] Bravo ! Tu as déjà terminé la quête '%s'." % [
-			npc_name,
-			quest_to_give.title,
-		])
-	elif QuestManager.is_quest_active(quest_to_give.quest_id):
-		var progress: int = QuestManager.get_quest_progress(quest_to_give.quest_id)
-		print("[%s] Quête '%s' déjà active (%d/%d). Va dans le donjon !" % [
-			npc_name,
-			quest_to_give.title,
-			progress,
-			quest_to_give.required_amount,
-		])
+	for quest: QuestData in pool:
+		QuestManager.register_quest(quest)
+
+	for quest: QuestData in pool:
+		if QuestManager.is_quest_active(quest.quest_id):
+			var progress: int = QuestManager.get_quest_progress(quest.quest_id)
+			print("[%s] Quête '%s' déjà active (%d/%d). Va dans le donjon !" % [
+				npc_name,
+				quest.title,
+				progress,
+				quest.required_amount,
+			])
+			return
+
+	var next_quest: QuestData = QuestManager.get_next_available_quest(pool)
+	if next_quest != null:
+		print("[%s] Je te confie la quête '%s' !" % [npc_name, next_quest.title])
+		QuestManager.start_quest(next_quest)
+		_refresh_label()
+		return
+
+	var all_completed: bool = true
+	for quest: QuestData in pool:
+		if not QuestManager.is_quest_completed(quest.quest_id):
+			all_completed = false
+			break
+
+	if all_completed:
+		print("[%s] Bravo ! Tu as terminé toutes mes quêtes." % npc_name)
 	else:
-		print("[%s] Je te confie la quête '%s' !" % [npc_name, quest_to_give.title])
-		QuestManager.start_quest(quest_to_give)
+		print("[%s] Termine d'abord les prérequis pour débloquer la suite." % npc_name)
+
+
+func _get_quest_pool() -> Array[QuestData]:
+	var pool: Array[QuestData] = []
+	var seen_ids: Dictionary = {}
+
+	if not quest_chain.is_empty():
+		for quest: QuestData in quest_chain:
+			if quest == null or quest.quest_id.is_empty() or seen_ids.has(quest.quest_id):
+				continue
+			seen_ids[quest.quest_id] = true
+			pool.append(quest)
+		return pool
+
+	for chain_quest: QuestData in _get_default_floor1_chain():
+		if chain_quest == null or chain_quest.quest_id.is_empty() or seen_ids.has(chain_quest.quest_id):
+			continue
+		seen_ids[chain_quest.quest_id] = true
+		pool.append(chain_quest)
+
+	if not pool.is_empty():
+		return pool
+
+	if quest_to_give != null and not quest_to_give.quest_id.is_empty() and not seen_ids.has(quest_to_give.quest_id):
+		seen_ids[quest_to_give.quest_id] = true
+		pool.append(quest_to_give)
+
+	return pool
+
+
+func _get_default_floor1_chain() -> Array[QuestData]:
+	var game_data: Node = get_node_or_null("/root/GameData")
+	if game_data != null and game_data.has_method(&"get_floor1_quest_chain"):
+		var gd_chain: Variant = game_data.call(&"get_floor1_quest_chain")
+		if gd_chain is Array:
+			var typed_chain: Array[QuestData] = []
+			for entry: Variant in gd_chain as Array:
+				if entry is QuestData:
+					typed_chain.append(entry as QuestData)
+			if not typed_chain.is_empty():
+				return typed_chain
+
+	var fallback: Array[QuestData] = []
+	for path: String in FLOOR1_QUEST_CHAIN_PATHS:
+		var quest_id: String = path.get_file().get_basename()
+		var quest: QuestData = QuestManager.get_quest_data(quest_id)
+		if quest == null and ResourceLoader.exists(path):
+			quest = load(path) as QuestData
+		if quest != null:
+			fallback.append(quest)
+	return fallback
+
+
+func _on_quest_state_changed(_quest: QuestData) -> void:
+	_refresh_label()
+
+
+func _on_quests_restored() -> void:
+	_refresh_label()
 
 
 func _on_interaction_zone_body_entered(body: Node3D) -> void:

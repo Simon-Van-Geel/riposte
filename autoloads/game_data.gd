@@ -10,13 +10,124 @@ extends Node
 
 ## Path to the .tres asset created in the Inspector.
 const WEAPON_DB_PATH: String = "res://data/weapon_database.tres"
+const WEAPON_PATHS: PackedStringArray = [
+	"res://data/weapons/epee_basique.tres",
+	"res://data/weapons/sword_floor1_mid.tres",
+	"res://data/weapons/sword_floor1_boss.tres",
+]
+const QUEST_PATHS: PackedStringArray = [
+	"res://data/quests/test_mannequin.tres",
+	"res://data/quests/quest_brutes.tres",
+	"res://data/quests/quest_f1_mushnub.tres",
+	"res://data/quests/quest_f1_orc.tres",
+	"res://data/quests/quest_f1_boss.tres",
+]
+const FLOOR1_QUEST_CHAIN_PATHS: PackedStringArray = [
+	"res://data/quests/quest_f1_mushnub.tres",
+	"res://data/quests/quest_f1_orc.tres",
+	"res://data/quests/quest_f1_boss.tres",
+]
 
 ## The loaded weapon catalogue — available from any script via
 ## [code]GameData.weapon_db[/code].
 var weapon_db: WeaponDatabase
+var weapons: Array[WeaponData] = []
+var weapons_by_id: Dictionary = {}
+var quests: Array[QuestData] = []
+var quests_by_id: Dictionary = {}
+var floor1_quest_chain: Array[QuestData] = []
+var equipped_weapon: WeaponData = null
 
 
 func _ready() -> void:
-	weapon_db = load(WEAPON_DB_PATH) as WeaponDatabase
+	if ResourceLoader.exists(WEAPON_DB_PATH):
+		weapon_db = load(WEAPON_DB_PATH) as WeaponDatabase
 	if weapon_db == null:
-		push_error("GameData: failed to load WeaponDatabase at '%s'" % WEAPON_DB_PATH)
+		push_warning("GameData: failed to load WeaponDatabase at '%s'" % WEAPON_DB_PATH)
+
+	_load_weapons()
+	_load_quests()
+
+
+## Returns the [WeaponData] matching an id, resource path, or weapon name, or [code]null[/code].
+func get_weapon(weapon_id: String) -> WeaponData:
+	if weapon_id.is_empty():
+		return null
+	if weapons_by_id.has(weapon_id):
+		return weapons_by_id[weapon_id] as WeaponData
+	return null
+
+
+## Returns a snapshot array of all registered [WeaponData] assets.
+func get_all_weapons() -> Array[WeaponData]:
+	return weapons.duplicate()
+
+
+## Returns the [QuestData] matching [param quest_id], or [code]null[/code].
+func get_quest(quest_id: String) -> QuestData:
+	if quest_id.is_empty():
+		return null
+	if quests_by_id.has(quest_id):
+		return quests_by_id[quest_id] as QuestData
+	return null
+
+
+## Returns a snapshot array of all registered [QuestData] assets.
+func get_all_quests() -> Array[QuestData]:
+	return quests.duplicate()
+
+
+## Returns the ordered Floor 1 quest chain ([QuestData] array).
+func get_floor1_quest_chain() -> Array[QuestData]:
+	return floor1_quest_chain.duplicate()
+
+
+func _load_weapons() -> void:
+	weapons.clear()
+	weapons_by_id.clear()
+
+	for path: String in WEAPON_PATHS:
+		if not ResourceLoader.exists(path):
+			push_warning("GameData: missing weapon resource at '%s'" % path)
+			continue
+		var weapon: WeaponData = load(path) as WeaponData
+		if weapon == null:
+			push_warning("GameData: failed to load WeaponData at '%s'" % path)
+			continue
+		weapons.append(weapon)
+		var stem: String = path.get_file().get_basename()
+		weapons_by_id[stem] = weapon
+		weapons_by_id[path] = weapon
+		var display_name: String = String(weapon.name)
+		if not display_name.is_empty():
+			weapons_by_id[display_name] = weapon
+
+	if equipped_weapon == null and not weapons.is_empty():
+		equipped_weapon = weapons[0]
+
+
+func _load_quests() -> void:
+	quests.clear()
+	quests_by_id.clear()
+	floor1_quest_chain.clear()
+
+	var quests_by_path: Dictionary = {}
+	for path: String in QUEST_PATHS:
+		if not ResourceLoader.exists(path):
+			push_warning("GameData: missing quest resource at '%s'" % path)
+			continue
+		var quest: QuestData = load(path) as QuestData
+		if quest == null:
+			push_warning("GameData: failed to load QuestData at '%s'" % path)
+			continue
+		quests.append(quest)
+		quests_by_path[path] = quest
+		if not quest.quest_id.is_empty():
+			quests_by_id[quest.quest_id] = quest
+
+	for chain_path: String in FLOOR1_QUEST_CHAIN_PATHS:
+		var chain_quest: QuestData = quests_by_path.get(chain_path, null) as QuestData
+		if chain_quest == null and ResourceLoader.exists(chain_path):
+			chain_quest = load(chain_path) as QuestData
+		if chain_quest != null:
+			floor1_quest_chain.append(chain_quest)

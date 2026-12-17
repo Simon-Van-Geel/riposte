@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" uid="uid://c2emjw3a11uy" path="res://resources/weapon_data.gd" id="1_weapon_data"]
+
+[resource]
+script = ExtResource("1_weapon_data")
+name = &"[TODO: Nom Arme Palier 2]"
+description = "[TODO: Description Arme Palier 2]"
+base_damage = 22.5
+attack_speed = 1.05
+sp_cost = 150
+required_floor = 0
+metadata/_custom_type_script = "uid://c2emjw3a11uy"

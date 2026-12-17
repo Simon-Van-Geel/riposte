@@ -14,6 +14,10 @@ extends Resource
 ## Short summary of the quest objective.
 @export_multiline var description: String = ""
 
+# ── Progression ──────────────────────────────────────────
+## Optional quest_id that must be completed before this quest is unlocked.
+@export var prerequisite_quest_id: String = ""
+
 # ── Objective ────────────────────────────────────────────
 ## Identifier of the target to eliminate (matches Enemy.enemy_id).
 @export var target_id: String = ""
@@ -27,3 +31,9 @@ extends Resource
 
 ## Amount of "minerai" resource granted upon completion.
 @export var reward_mineral_amount: int = 0
+
+## Amount of gold granted upon completion.
+@export_range(0, 999999, 1) var reward_gold: int = 0
+
+## Amount of XP granted upon completion.
+@export_range(0, 999999, 1) var reward_xp: int = 0

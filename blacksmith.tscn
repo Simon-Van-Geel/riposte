@@ -59,11 +59,16 @@ transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.58, 0.58, 0)
 mesh = SubResource("PrismMesh_anvil_horn")
 
 [node name="Label3D" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+pixel_size = 0.0055
 billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.96, 0.85, 1)
+outline_modulate = Color(0, 0, 0, 1)
 text = "Forgeron
 Arme +0 | Armure +0"
-font_size = 36
+font_size = 64
+outline_size = 16
 
 [node name="InteractionZone" type="Area3D" parent="."]
 collision_layer = 0

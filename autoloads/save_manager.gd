@@ -11,6 +11,7 @@ signal game_loaded()
 # ── Constants ────────────────────────────────────────────
 const SAVE_PATH: String = "user://savegame.save"
 const QUEST_FOLDER: String = "res://data/quests/"
+const WEAPON_FOLDER: String = "res://data/weapons/"
 
 
 # ── Lifecycle ────────────────────────────────────────────
@@ -107,10 +108,15 @@ func delete_save() -> void:
 # ── Serialization helpers ────────────────────────────────
 
 func _serialize_inventory() -> Dictionary:
-	return {
+	var inv_dict: Dictionary = {
 		"resources": InventoryManager.resources.duplicate(true),
 		"weapon_upgrade_level": InventoryManager.weapon_upgrade_level,
 	}
+	var current_weapon: WeaponData = _get_current_equipped_weapon()
+	if current_weapon != null:
+		inv_dict["equipped_weapon_id"] = current_weapon.resource_path.get_file().get_basename()
+		inv_dict["equipped_weapon_path"] = current_weapon.resource_path
+	return inv_dict
 
 
 func _serialize_player() -> Dictionary:
@@ -188,6 +194,13 @@ func _restore_inventory(inv_data: Dictionary) -> void:
 
 	InventoryManager.weapon_upgrade_level = maxi(0, int(inv_data.get("weapon_upgrade_level", 0)))
 
+	var weapon_id: String = str(inv_data.get("equipped_weapon_id", ""))
+	var weapon_path: String = str(inv_data.get("equipped_weapon_path", ""))
+	if not weapon_id.is_empty() or not weapon_path.is_empty():
+		var restored_weapon: WeaponData = _resolve_weapon_entry(weapon_id, weapon_path)
+		if restored_weapon != null:
+			_apply_restored_weapon(restored_weapon)
+
 	for key_var: Variant in known_keys.keys():
 		var res_id: String = str(key_var)
 		InventoryManager.resource_changed.emit(res_id, InventoryManager.get_resource(res_id))
@@ -225,6 +238,7 @@ func _restore_quests(quest_data: Dictionary) -> void:
 			var quest: QuestData = _resolve_quest_entry(item)
 			if quest == null or quest.quest_id.is_empty():
 				continue
+			QuestManager.register_quest(quest)
 			QuestManager._completed_quests[quest.quest_id] = quest
 			QuestManager.quest_completed.emit(quest)
 
@@ -237,6 +251,7 @@ func _restore_quests(quest_data: Dictionary) -> void:
 			var quest: QuestData = _resolve_quest_entry(entry)
 			if quest == null or quest.quest_id.is_empty():
 				continue
+			QuestManager.register_quest(quest)
 			if QuestManager.is_quest_completed(quest.quest_id):
 				continue
 
@@ -245,6 +260,8 @@ func _restore_quests(quest_data: Dictionary) -> void:
 			QuestManager._quest_progress[quest.quest_id] = progress
 			QuestManager.quest_started.emit(quest)
 			QuestManager.quest_updated.emit(quest, progress, quest.required_amount)
+
+	QuestManager.quests_restored.emit()
 
 
 func _restore_sps(sp_data: Dictionary) -> void:
@@ -341,3 +358,90 @@ func _resolve_quest_entry(item: Variant) -> QuestData:
 		file_name = dir.get_next()
 	dir.list_dir_end()
 	return null
+
+
+func _get_current_equipped_weapon() -> WeaponData:
+	var tree: SceneTree = get_tree()
+	if tree != null:
+		var player: Node = tree.get_first_node_in_group(&"player")
+		if player != null:
+			for child: Node in player.get_children():
+				if child is WeaponManager:
+					var wm: WeaponManager = child as WeaponManager
+					var wm_weapon: Variant = wm.get(&"weapon_data")
+					if wm_weapon is WeaponData:
+						return wm_weapon as WeaponData
+					var wm_equipped: Variant = wm.get(&"equipped_weapon")
+					if wm_equipped is WeaponData:
+						return wm_equipped as WeaponData
+
+	var inv_weapon: Variant = InventoryManager.get(&"equipped_weapon")
+	if inv_weapon is WeaponData:
+		return inv_weapon as WeaponData
+
+	var game_data: Node = get_node_or_null("/root/GameData")
+	if game_data != null:
+		var gd_weapon: Variant = game_data.get(&"equipped_weapon")
+		if gd_weapon is WeaponData:
+			return gd_weapon as WeaponData
+
+	return null
+
+
+func _resolve_weapon_entry(weapon_id: String, res_path: String) -> WeaponData:
+	var game_data: Node = get_node_or_null("/root/GameData")
+
+	if not weapon_id.is_empty():
+		if game_data != null and game_data.has_method(&"get_weapon"):
+			var known: Variant = game_data.call(&"get_weapon", weapon_id)
+			if known is WeaponData:
+				return known as WeaponData
+
+		var candidate_path: String = WEAPON_FOLDER + weapon_id + ".tres"
+		if ResourceLoader.exists(candidate_path):
+			var loaded_by_id: WeaponData = ResourceLoader.load(candidate_path) as WeaponData
+			if loaded_by_id != null:
+				return loaded_by_id
+
+	if not res_path.is_empty():
+		if game_data != null and game_data.has_method(&"get_weapon"):
+			var by_path: Variant = game_data.call(&"get_weapon", res_path)
+			if by_path is WeaponData:
+				return by_path as WeaponData
+		if ResourceLoader.exists(res_path):
+			var loaded: WeaponData = ResourceLoader.load(res_path) as WeaponData
+			if loaded != null:
+				return loaded
+
+	return null
+
+
+func _apply_restored_weapon(weapon: WeaponData) -> void:
+	if weapon == null:
+		return
+
+	var game_data: Node = get_node_or_null("/root/GameData")
+	if game_data != null:
+		game_data.set(&"equipped_weapon", weapon)
+
+	if InventoryManager.has_method(&"equip_weapon"):
+		InventoryManager.call(&"equip_weapon", weapon)
+	elif InventoryManager.get(&"equipped_weapon") != null:
+		InventoryManager.set(&"equipped_weapon", weapon)
+
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return
+	var player: Node = tree.get_first_node_in_group(&"player")
+	if player == null:
+		return
+	for child: Node in player.get_children():
+		if child is WeaponManager:
+			var wm: WeaponManager = child as WeaponManager
+			if wm.has_method(&"equip_weapon"):
+				wm.call(&"equip_weapon", weapon)
+			elif wm.get(&"weapon_data") != null:
+				wm.set(&"weapon_data", weapon)
+			elif wm.get(&"equipped_weapon") != null:
+				wm.set(&"equipped_weapon", weapon)
+			break

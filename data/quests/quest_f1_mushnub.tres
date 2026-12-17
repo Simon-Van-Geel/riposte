@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="QuestData" format=3 uid="uid://droq04cfy7uk0"]
+
+[ext_resource type="Script" uid="uid://csn3a4lowl46c" path="res://resources/quest_data.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+quest_id = "quest_f1_mushnub"
+title = "Tuer un shroom : Quete 1 - Mushnub]"
+description = "[TODO: Quete 1 - Mushnub]"
+target_id = "mushnub"
+required_amount = 5
+reward_gold = 50
+reward_xp = 100
+metadata/_custom_type_script = "uid://csn3a4lowl46c"

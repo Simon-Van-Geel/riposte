@@ -27,10 +27,15 @@ transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
 [node name="AnimationPlayer" type="AnimationPlayer" parent="VisualRoot/Model"]
 
 [node name="Label3D" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+pixel_size = 0.006
 billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.96, 0.85, 1)
+outline_modulate = Color(0, 0, 0, 1)
 text = "Maître des Quêtes"
-font_size = 42
+font_size = 72
+outline_size = 18
 
 [node name="InteractionZone" type="Area3D" parent="."]
 collision_layer = 0

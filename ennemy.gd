@@ -16,7 +16,7 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 # ── Inspector references ─────────────────────────────────
 @export_group("Identity")
 ## Identifiant utilisé par le QuestManager pour suivre les éliminations.
-@export var enemy_id: String = "mannequin"
+@export var enemy_id: String = "mushnub"
 
 @export_group("References")
 @export var health_component: HealthComponent
@@ -57,6 +57,12 @@ enum State { IDLE, CHASE, ATTACK, DEAD }
 @export var loot_scene: PackedScene = preload("res://loot_drop.tscn")
 ## Quantité de ressource contenue dans le loot lâché.
 @export_range(1, 999, 1) var drop_amount: int = 1
+## Probabilité de lâcher le loot au sol (0.0 à 1.0).
+@export_range(0.0, 1.0, 0.05) var loot_drop_chance: float = 0.6
+## Or octroyé à la mort de l'ennemi.
+@export_range(0, 9999, 1) var gold_reward: int = 15
+## XP octroyée à la mort de l'ennemi.
+@export_range(0, 99999, 1) var xp_reward: int = 25
 
 @export_group("Juice / Game Feel")
 ## Durée en secondes du flash blanc à l'impact.
@@ -613,6 +619,7 @@ func _on_health_component_died() -> void:
 	_state = State.DEAD
 	_is_playing_action_anim = true
 	QuestManager.notify_enemy_killed(enemy_id)
+	_grant_kill_rewards()
 	_spawn_loot()
 	_target = null
 	_target_health = null
@@ -658,8 +665,29 @@ func _on_health_component_died() -> void:
 		queue_free()
 
 
+func _grant_kill_rewards() -> void:
+	if gold_reward > 0:
+		var inv_manager: Node = get_node_or_null("/root/InventoryManager")
+		var player_state: Node = get_node_or_null("/root/PlayerState")
+		if inv_manager != null and inv_manager.has_method(&"add_gold"):
+			inv_manager.call(&"add_gold", gold_reward)
+		elif player_state != null and player_state.has_method(&"add_gold"):
+			player_state.call(&"add_gold", gold_reward)
+		elif inv_manager != null and inv_manager.has_method(&"add_resource"):
+			inv_manager.call(&"add_resource", "gold", gold_reward)
+
+	if xp_reward > 0:
+		var player_state: Node = get_node_or_null("/root/PlayerState")
+		if player_state != null and player_state.has_method(&"add_xp"):
+			player_state.call(&"add_xp", xp_reward)
+		elif player_state != null and player_state.has_method(&"gain_xp"):
+			player_state.call(&"gain_xp", xp_reward)
+		else:
+			print("[Enemy] +%d XP (%s)" % [xp_reward, enemy_id])
+
+
 func _spawn_loot() -> void:
-	if loot_scene == null or drop_amount <= 0:
+	if loot_scene == null or drop_amount <= 0 or randf() > loot_drop_chance:
 		return
 
 	var parent_node: Node = get_parent()
