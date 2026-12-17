@@ -1261,6 +1261,7 @@ func _start_dodge() -> void:
 
 	_dodge_cooldown_timer = maxf(0.0, dodge_cooldown)
 	dodge_cooldown_updated.emit(_dodge_cooldown_timer, dodge_cooldown)
+	AudioManager.play_sfx("dodge")
 
 	if visual_root != null:
 		visual_root.rotation.y = atan2(-_dodge_direction.x, -_dodge_direction.z)

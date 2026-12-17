@@ -14,12 +14,18 @@ const MASTER_BUS_NAME: StringName = &"Master"
 const POOL_SIZE: int = 8
 const DEFAULT_VOLUME: float = 1.0
 
+@export_group("Variation")
+@export var default_pitch_variance: float = 0.08
+@export var ui_pitch_variance: float = 0.03
+@export var min_retrigger_interval_msec: int = 45
+
 # ── State ────────────────────────────────────────────────
 var _library: AudioLibrary = null
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _next_steal_index: int = 0
 var _master_volume: float = DEFAULT_VOLUME
 var _sfx_volume: float = DEFAULT_VOLUME
+var _last_play_msec: Dictionary = {}
 
 
 # ── Lifecycle ────────────────────────────────────────────
@@ -33,9 +39,9 @@ func _ready() -> void:
 
 # ── Public API ───────────────────────────────────────────
 
-## Plays the SFX identified by [param sfx_id] with random pitch variation.
+## Plays the SFX identified by [param sfx_id] with random pitch variation and retrigger protection.
 ## Exits silently if the library or the requested stream is null.
-func play_sfx(sfx_id: String, pitch_variance: float = 0.08) -> void:
+func play_sfx(sfx_id: String, pitch_variance: float = -1.0) -> void:
 	if _library == null:
 		return
 
@@ -43,16 +49,35 @@ func play_sfx(sfx_id: String, pitch_variance: float = 0.08) -> void:
 	if stream == null:
 		return
 
+	var now_msec: int = Time.get_ticks_msec()
+	if min_retrigger_interval_msec > 0 and _last_play_msec.has(sfx_id):
+		var elapsed_msec: int = now_msec - (_last_play_msec[sfx_id] as int)
+		if elapsed_msec >= 0 and elapsed_msec < min_retrigger_interval_msec:
+			return
+
 	var player: AudioStreamPlayer = _acquire_player()
 	if player == null:
 		return
 
-	var variance: float = maxf(0.0, pitch_variance)
-	var min_pitch: float = maxf(0.01, 1.0 - variance)
-	var max_pitch: float = 1.0 + variance
+	if min_retrigger_interval_msec > 0:
+		_last_play_msec[sfx_id] = now_msec
+
+	var variance: float
+	if pitch_variance < 0.0:
+		if sfx_id.begins_with("ui_"):
+			variance = minf(maxf(0.0, ui_pitch_variance), 0.03)
+		else:
+			variance = maxf(0.0, default_pitch_variance)
+	else:
+		variance = maxf(0.0, pitch_variance)
 
 	player.stream = stream
-	player.pitch_scale = randf_range(min_pitch, max_pitch)
+	if variance <= 0.0:
+		player.pitch_scale = 1.0
+	else:
+		var min_pitch: float = maxf(0.01, 1.0 - variance)
+		var max_pitch: float = 1.0 + variance
+		player.pitch_scale = randf_range(min_pitch, max_pitch)
 	player.volume_db = linear_to_db(_sfx_volume)
 	player.play()
 
@@ -153,6 +178,7 @@ func _init_sfx_pool() -> void:
 func _acquire_player() -> AudioStreamPlayer:
 	for player: AudioStreamPlayer in _sfx_pool:
 		if not player.playing:
+			player.pitch_scale = 1.0
 			return player
 
 	if _sfx_pool.is_empty():
@@ -160,4 +186,6 @@ func _acquire_player() -> AudioStreamPlayer:
 
 	var stolen: AudioStreamPlayer = _sfx_pool[_next_steal_index]
 	_next_steal_index = (_next_steal_index + 1) % _sfx_pool.size()
+	stolen.stop()
+	stolen.pitch_scale = 1.0
 	return stolen

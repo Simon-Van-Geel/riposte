@@ -1,8 +1,34 @@
 [gd_resource type="Resource" script_class="AudioLibrary" format=3 uid="uid://uv2pmiqsprfh"]
 
-[ext_resource type="AudioStream" uid="uid://b48ool1clnda1" path="res://assets/audio/impactPunch_heavy_000.ogg" id="1_81dfw"]
+[ext_resource type="AudioStream" uid="uid://b48ool1clnda1" path="res://assets/audio/combat/impactPunch_heavy_000.ogg" id="1_81dfw"]
 [ext_resource type="Script" uid="uid://c835udfin436d" path="res://audio_library.gd" id="1_audio_library"]
+[ext_resource type="AudioStream" path="res://assets/audio/combat/knifeSlice.ogg" id="2_swing"]
+[ext_resource type="AudioStream" path="res://assets/audio/combat/impactSoft_heavy_000.ogg" id="3_player_hurt"]
+[ext_resource type="AudioStream" path="res://assets/audio/combat/explosionCrunch_000.ogg" id="4_boss_slam"]
+[ext_resource type="AudioStream" path="res://assets/audio/combat/cloth1.ogg" id="5_dodge"]
+[ext_resource type="AudioStream" path="res://assets/audio/skills/chop.ogg" id="6_skill_aoe"]
+[ext_resource type="AudioStream" path="res://assets/audio/skills/cloth2.ogg" id="7_skill_dash"]
+[ext_resource type="AudioStream" path="res://assets/audio/skills/laserLarge_000.ogg" id="8_skill_projectile"]
+[ext_resource type="AudioStream" path="res://assets/audio/skills/forceField_000.ogg" id="9_skill_teleport"]
+[ext_resource type="AudioStream" path="res://assets/audio/world/handleCoins.ogg" id="10_loot_pickup"]
+[ext_resource type="AudioStream" path="res://assets/audio/world/impactMetal_heavy_000.ogg" id="11_forge_upgrade"]
+[ext_resource type="AudioStream" path="res://assets/audio/world/drop_001.ogg" id="12_potion_drink"]
+[ext_resource type="AudioStream" path="res://assets/audio/world/pluck_002.ogg" id="13_fountain_heal"]
+[ext_resource type="AudioStream" path="res://assets/audio/ui/click_001.ogg" id="14_ui_click"]
 
 [resource]
 script = ExtResource("1_audio_library")
 hit = ExtResource("1_81dfw")
+swing = ExtResource("2_swing")
+player_hurt = ExtResource("3_player_hurt")
+boss_slam = ExtResource("4_boss_slam")
+dodge = ExtResource("5_dodge")
+skill_aoe = ExtResource("6_skill_aoe")
+skill_dash = ExtResource("7_skill_dash")
+skill_projectile = ExtResource("8_skill_projectile")
+skill_teleport = ExtResource("9_skill_teleport")
+loot_pickup = ExtResource("10_loot_pickup")
+forge_upgrade = ExtResource("11_forge_upgrade")
+potion_drink = ExtResource("12_potion_drink")
+fountain_heal = ExtResource("13_fountain_heal")
+ui_click = ExtResource("14_ui_click")
