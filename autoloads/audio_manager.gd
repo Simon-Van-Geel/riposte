@@ -11,6 +11,9 @@ const SETTINGS_SECTION: String = "audio"
 const KEY_MASTER_VOLUME: String = "master_volume"
 const KEY_SFX_VOLUME: String = "sfx_volume"
 const MASTER_BUS_NAME: StringName = &"Master"
+const MUSIC_BUS_NAME: StringName = &"Music"
+const MUSIC_SILENT_DB: float = -40.0
+const MUSIC_TARGET_DB: float = 0.0
 const POOL_SIZE: int = 8
 const DEFAULT_VOLUME: float = 1.0
 
@@ -26,6 +29,10 @@ var _next_steal_index: int = 0
 var _master_volume: float = DEFAULT_VOLUME
 var _sfx_volume: float = DEFAULT_VOLUME
 var _last_play_msec: Dictionary = {}
+var _music_players: Array[AudioStreamPlayer] = []
+var _active_music_index: int = -1
+var _current_music_id: StringName = &""
+var _music_fade_tween: Tween = null
 
 
 # ── Lifecycle ────────────────────────────────────────────
@@ -34,6 +41,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load_library()
 	_init_sfx_pool()
+	_init_music_players()
 	load_audio_settings()
 
 
@@ -80,6 +88,103 @@ func play_sfx(sfx_id: String, pitch_variance: float = -1.0) -> void:
 		player.pitch_scale = randf_range(min_pitch, max_pitch)
 	player.volume_db = linear_to_db(_sfx_volume)
 	player.play()
+
+
+## Plays the music track identified by [param track_id] with crossfade over [param fade_duration] seconds.
+## Does not stop any currently playing music if the requested track slot is unassigned (null).
+func play_music(track_id: StringName, fade_duration: float = 1.0) -> void:
+	if _library == null:
+		return
+
+	var stream: AudioStream = _library.get_music_stream(track_id)
+	if stream == null:
+		return
+
+	if (
+		_current_music_id == track_id
+		and _active_music_index >= 0
+		and _active_music_index < _music_players.size()
+		and _music_players[_active_music_index].playing
+	):
+		return
+
+	if _music_fade_tween != null and _music_fade_tween.is_valid():
+		_music_fade_tween.kill()
+	_music_fade_tween = null
+
+	var old_player: AudioStreamPlayer = null
+	if _active_music_index >= 0 and _active_music_index < _music_players.size():
+		old_player = _music_players[_active_music_index]
+
+	var next_index: int = 0 if _active_music_index != 0 else 1
+	if next_index >= _music_players.size():
+		return
+	var new_player: AudioStreamPlayer = _music_players[next_index]
+
+	_ensure_stream_loop(stream)
+	new_player.stop()
+	new_player.bus = _resolve_music_bus()
+	new_player.stream = stream
+	new_player.pitch_scale = 1.0
+	new_player.volume_db = MUSIC_SILENT_DB
+
+	_active_music_index = next_index
+	_current_music_id = track_id
+
+	if fade_duration <= 0.0:
+		if old_player != null and old_player.playing:
+			old_player.stop()
+			old_player.volume_db = MUSIC_SILENT_DB
+		new_player.volume_db = MUSIC_TARGET_DB
+		new_player.play()
+		return
+
+	new_player.play()
+	var tween: Tween = create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.set_parallel(true)
+	_music_fade_tween = tween
+	tween.tween_property(new_player, "volume_db", MUSIC_TARGET_DB, fade_duration)
+	if old_player != null and old_player.playing:
+		tween.tween_property(old_player, "volume_db", MUSIC_SILENT_DB, fade_duration)
+		tween.chain().tween_callback(_stop_player_if_inactive.bind(old_player))
+
+
+## Stops the active music with a fade out over [param fade_duration] seconds.
+func stop_music(fade_duration: float = 0.8) -> void:
+	if _music_fade_tween != null and _music_fade_tween.is_valid():
+		_music_fade_tween.kill()
+	_music_fade_tween = null
+
+	_current_music_id = &""
+	_active_music_index = -1
+
+	if fade_duration <= 0.0:
+		for player: AudioStreamPlayer in _music_players:
+			player.stop()
+			player.volume_db = MUSIC_SILENT_DB
+		return
+
+	var playing_players: Array[AudioStreamPlayer] = []
+	for player: AudioStreamPlayer in _music_players:
+		if player.playing:
+			playing_players.append(player)
+
+	if playing_players.is_empty():
+		return
+
+	var tween: Tween = create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.set_parallel(true)
+	_music_fade_tween = tween
+	for player: AudioStreamPlayer in playing_players:
+		tween.tween_property(player, "volume_db", MUSIC_SILENT_DB, fade_duration)
+	tween.chain().tween_callback(_stop_all_inactive_music_players)
+
+
+## Returns the currently playing music track ID, or &"" if no music is active.
+func get_current_music_id() -> StringName:
+	return _current_music_id
 
 
 ## Sets the Master bus linear volume clamped between 0.0 and 1.0.
@@ -189,3 +294,55 @@ func _acquire_player() -> AudioStreamPlayer:
 	stolen.stop()
 	stolen.pitch_scale = 1.0
 	return stolen
+
+
+func _init_music_players() -> void:
+	var bus_name: StringName = _resolve_music_bus()
+	for i: int in range(2):
+		var player: AudioStreamPlayer = AudioStreamPlayer.new()
+		player.name = "MusicPlayer_%d" % i
+		player.process_mode = Node.PROCESS_MODE_ALWAYS
+		player.bus = bus_name
+		player.volume_db = MUSIC_SILENT_DB
+		player.finished.connect(_on_music_player_finished.bind(player))
+		add_child(player)
+		_music_players.append(player)
+
+
+func _resolve_music_bus() -> StringName:
+	if AudioServer.get_bus_index(MUSIC_BUS_NAME) != -1:
+		return MUSIC_BUS_NAME
+	return MASTER_BUS_NAME
+
+
+func _ensure_stream_loop(stream: AudioStream) -> void:
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
+	elif stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = true
+
+
+func _on_music_player_finished(player: AudioStreamPlayer) -> void:
+	if (
+		_active_music_index >= 0
+		and _active_music_index < _music_players.size()
+		and _music_players[_active_music_index] == player
+		and _current_music_id != &""
+		and player.stream != null
+	):
+		player.play()
+
+
+func _stop_player_if_inactive(player: AudioStreamPlayer) -> void:
+	if (
+		_active_music_index < 0
+		or _active_music_index >= _music_players.size()
+		or _music_players[_active_music_index] != player
+	):
+		player.stop()
+		player.volume_db = MUSIC_SILENT_DB
+
+
+func _stop_all_inactive_music_players() -> void:
+	for player: AudioStreamPlayer in _music_players:
+		_stop_player_if_inactive(player)

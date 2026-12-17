@@ -7,9 +7,13 @@
 [ext_resource type="AudioStream" uid="uid://bu460fs0mowdx" path="res://assets/audio/combat/explosionCrunch_000.ogg" id="4_boss_slam"]
 [ext_resource type="AudioStream" uid="uid://di0qoufaxx0li" path="res://assets/audio/combat/cloth1.ogg" id="5_dodge"]
 [ext_resource type="AudioStream" uid="uid://ci5vd7llm2jsl" path="res://assets/audio/skills/chop.ogg" id="6_skill_aoe"]
+[ext_resource type="AudioStream" uid="uid://cw2x1islbp6ce" path="res://assets/audio/music/music_boss.ogg" id="7_kdrvg"]
 [ext_resource type="AudioStream" uid="uid://hjorcg81habg" path="res://assets/audio/skills/cloth2.ogg" id="7_skill_dash"]
+[ext_resource type="AudioStream" uid="uid://dwwwk366qjy5p" path="res://assets/audio/music/music_floor_1.ogg" id="8_doa36"]
 [ext_resource type="AudioStream" uid="uid://bgxnrwvyr4pvy" path="res://assets/audio/skills/laserLarge_000.ogg" id="8_skill_projectile"]
+[ext_resource type="AudioStream" uid="uid://c6col6plbamd4" path="res://assets/audio/music/music_menu.ogg" id="9_ooe8d"]
 [ext_resource type="AudioStream" uid="uid://dndxor831ppu2" path="res://assets/audio/skills/forceField_000.ogg" id="9_skill_teleport"]
+[ext_resource type="AudioStream" uid="uid://d2etaor1hvgou" path="res://assets/audio/music/music_village.ogg" id="10_axpk2"]
 [ext_resource type="AudioStream" uid="uid://db3dn5wl1yowk" path="res://assets/audio/world/handleCoins.ogg" id="10_loot_pickup"]
 [ext_resource type="AudioStream" uid="uid://bbckhri2tjraq" path="res://assets/audio/world/impactMetal_heavy_000.ogg" id="11_forge_upgrade"]
 [ext_resource type="AudioStream" uid="uid://cqenur8e5uhy4" path="res://assets/audio/world/drop_001.ogg" id="12_potion_drink"]
@@ -32,3 +36,7 @@ forge_upgrade = ExtResource("11_forge_upgrade")
 potion_drink = ExtResource("12_potion_drink")
 fountain_heal = ExtResource("13_fountain_heal")
 ui_click = ExtResource("14_ui_click")
+music_menu = ExtResource("9_ooe8d")
+music_village = ExtResource("10_axpk2")
+music_floor_1 = ExtResource("8_doa36")
+music_boss = ExtResource("7_kdrvg")

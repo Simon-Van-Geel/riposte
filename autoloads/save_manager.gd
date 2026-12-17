@@ -17,15 +17,22 @@ const DEFAULT_WEAPON_ID: String = "epee_basique"
 const DEFAULT_WEAPON_PATH: String = "res://data/weapons/epee_basique.tres"
 const QUEST_FOLDER: String = "res://data/quests/"
 const WEAPON_FOLDER: String = "res://data/weapons/"
+const SETTINGS_PATH: String = "user://settings.cfg"
+const SETTINGS_AUDIO_SECTION: String = "audio"
+const KEY_MUSIC_VOLUME: String = "music_volume"
+const MUSIC_BUS_NAME: StringName = &"Music"
+const DEFAULT_MUSIC_VOLUME: float = 0.7
 
 # ── State ────────────────────────────────────────────────
 var last_scene_path: String = DEFAULT_SCENE_PATH
 var owned_weapon_ids: Array[String] = []
+var music_volume: float = DEFAULT_MUSIC_VOLUME
 
 
 # ── Lifecycle ────────────────────────────────────────────
 
 func _ready() -> void:
+	load_music_volume()
 	call_deferred(&"load_game")
 
 
@@ -111,6 +118,51 @@ func add_owned_weapon(weapon_id: String) -> void:
 		_sync_inventory_owned_weapons()
 
 
+## Sets the Music bus linear volume clamped between 0.0 and 1.0.
+func set_music_volume(linear_value: float) -> void:
+	music_volume = clampf(linear_value, 0.0, 1.0)
+	var music_bus_idx: int = AudioServer.get_bus_index(MUSIC_BUS_NAME)
+	if music_bus_idx != -1:
+		AudioServer.set_bus_volume_db(music_bus_idx, linear_to_db(music_volume))
+		AudioServer.set_bus_mute(music_bus_idx, music_volume <= 0.0)
+
+
+## Returns the current Music linear volume (0.0 to 1.0).
+func get_music_volume() -> float:
+	return music_volume
+
+
+## Saves Music volume into user://settings.cfg while preserving other keys/sections.
+func save_music_volume() -> void:
+	var config: ConfigFile = ConfigFile.new()
+	var load_err: Error = config.load(SETTINGS_PATH)
+	if load_err != OK and load_err != ERR_FILE_NOT_FOUND:
+		push_warning("[SaveManager] Impossible de lire '%s' avant sauvegarde audio (erreur %d)." % [
+			SETTINGS_PATH,
+			load_err,
+		])
+
+	config.set_value(SETTINGS_AUDIO_SECTION, KEY_MUSIC_VOLUME, music_volume)
+
+	var save_err: Error = config.save(SETTINGS_PATH)
+	if save_err != OK:
+		push_warning("[SaveManager] Échec de sauvegarde du volume musique dans '%s' (erreur %d)." % [
+			SETTINGS_PATH,
+			save_err,
+		])
+
+
+## Loads Music volume from user://settings.cfg, defaulting to DEFAULT_MUSIC_VOLUME (0.7).
+func load_music_volume() -> void:
+	var config: ConfigFile = ConfigFile.new()
+	var err: Error = config.load(SETTINGS_PATH)
+	if err == OK and config.has_section_key(SETTINGS_AUDIO_SECTION, KEY_MUSIC_VOLUME):
+		var raw_music: Variant = config.get_value(SETTINGS_AUDIO_SECTION, KEY_MUSIC_VOLUME, DEFAULT_MUSIC_VOLUME)
+		set_music_volume(_to_float(raw_music, DEFAULT_MUSIC_VOLUME))
+	else:
+		set_music_volume(DEFAULT_MUSIC_VOLUME)
+
+
 ## Serializes scene path, inventory, weapons, player state, SPs, and quests to JSON,
 ## while preserving persistent audio volumes in user://settings.cfg.
 func save_game() -> void:
@@ -119,6 +171,7 @@ func save_game() -> void:
 	var data: Dictionary = {
 		"version": SAVE_VERSION,
 		"scene_path": last_scene_path,
+		"music_volume": music_volume,
 		"inventory": _serialize_inventory(),
 		"player": _serialize_player(),
 		"sp": _serialize_sps(),
@@ -208,6 +261,10 @@ func load_game() -> bool:
 	var has_sp_section: bool = data.has("sp") and data["sp"] is Dictionary
 	var sp_dict: Dictionary = data["sp"] as Dictionary if has_sp_section else {}
 	_restore_sps(sp_dict, has_sp_section)
+
+	if not _has_music_volume_in_settings():
+		var saved_music_vol: float = _to_float(data.get("music_volume", DEFAULT_MUSIC_VOLUME), DEFAULT_MUSIC_VOLUME)
+		set_music_volume(saved_music_vol)
 
 	print("[SaveManager] Partie chargée (%s | scène : %s)." % [SAVE_PATH, last_scene_path])
 	game_loaded.emit()
@@ -819,6 +876,7 @@ func _preserve_audio_settings() -> void:
 	var audio_manager: Node = get_node_or_null("/root/AudioManager")
 	if audio_manager != null and audio_manager.has_method(&"save_audio_settings"):
 		audio_manager.call(&"save_audio_settings")
+	save_music_volume()
 
 
 func _weapon_stem(weapon: WeaponData) -> String:
@@ -866,4 +924,23 @@ func _as_string(value: Variant, default_val: String = "") -> String:
 		return value as String
 	if value is StringName:
 		return String(value as StringName)
+	return default_val
+
+
+func _has_music_volume_in_settings() -> bool:
+	var config: ConfigFile = ConfigFile.new()
+	if config.load(SETTINGS_PATH) != OK:
+		return false
+	return config.has_section_key(SETTINGS_AUDIO_SECTION, KEY_MUSIC_VOLUME)
+
+
+func _to_float(value: Variant, default_val: float = 0.0) -> float:
+	if value is float:
+		return value as float
+	if value is int:
+		return float(value as int)
+	if value is String:
+		var text: String = (value as String).strip_edges()
+		if text.is_valid_float():
+			return text.to_float()
 	return default_val

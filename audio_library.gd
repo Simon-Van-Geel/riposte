@@ -24,6 +24,12 @@ extends Resource
 @export var fountain_heal: AudioStream = null
 @export var ui_click: AudioStream = null
 
+@export_group("Music")
+@export var music_menu: AudioStream = null
+@export var music_village: AudioStream = null
+@export var music_floor_1: AudioStream = null
+@export var music_boss: AudioStream = null
+
 
 ## Returns the AudioStream matching [param sfx_id], or null if unknown or unassigned.
 func get_stream(sfx_id: String) -> AudioStream:
@@ -56,5 +62,20 @@ func get_stream(sfx_id: String) -> AudioStream:
 			return dodge
 		"ui_click":
 			return ui_click
+		_:
+			return null
+
+
+## Returns the music AudioStream matching [param track_id], or null if unknown or unassigned.
+func get_music_stream(track_id: StringName) -> AudioStream:
+	match track_id:
+		&"menu":
+			return music_menu
+		&"village":
+			return music_village
+		&"floor_1":
+			return music_floor_1
+		&"boss":
+			return music_boss
 		_:
 			return null

@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://portal.tscn" id="4_xyni6"]
 [ext_resource type="PackedScene" uid="uid://beg5l5n0ssuhm" path="res://player.tscn" id="5_e1lbn"]
 [ext_resource type="PackedScene" path="res://healing_fountain.tscn" id="7_efnqa"]
+[ext_resource type="Script" uid="uid://dmw1d1lyaupw5" path="res://scene_music.gd" id="8_scene_music"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_jrr5k"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -77,3 +78,6 @@ transform = Transform3D(0.998837, -0.014845008, 0.04587503, 0.014604602, 0.99987
 
 [node name="HealingFountain" parent="." unique_id=462990537 instance=ExtResource("7_efnqa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2309265, 0, 3.3393383)
+
+[node name="SceneMusic" type="Node" parent="." unique_id=211217565]
+script = ExtResource("8_scene_music")

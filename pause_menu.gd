@@ -21,6 +21,8 @@ const SAVE_MANAGER_PATH: NodePath = ^"/root/SaveManager"
 @onready var _master_slider: HSlider = $Backdrop/MenuPanel/MainVBox/AudioPanel/AudioVBox/MasterSlider
 @onready var _sfx_volume_label: Label = $Backdrop/MenuPanel/MainVBox/AudioPanel/AudioVBox/SfxVolumeLabel
 @onready var _sfx_slider: HSlider = $Backdrop/MenuPanel/MainVBox/AudioPanel/AudioVBox/SfxSlider
+@onready var _music_volume_label: Label = $Backdrop/MenuPanel/MainVBox/AudioPanel/AudioVBox/MusicVolumeLabel
+@onready var _music_slider: HSlider = $Backdrop/MenuPanel/MainVBox/AudioPanel/AudioVBox/MusicSlider
 @onready var _main_menu_button: Button = $Backdrop/MenuPanel/MainVBox/MainMenuButton
 @onready var _quit_button: Button = $Backdrop/MenuPanel/MainVBox/QuitButton
 
@@ -47,6 +49,8 @@ func _ready() -> void:
 	_master_slider.drag_ended.connect(_on_master_slider_drag_ended)
 	_sfx_slider.value_changed.connect(_on_sfx_slider_value_changed)
 	_sfx_slider.drag_ended.connect(_on_sfx_slider_drag_ended)
+	_music_slider.value_changed.connect(_on_music_slider_value_changed)
+	_music_slider.drag_ended.connect(_on_music_slider_drag_ended)
 
 
 func _exit_tree() -> void:
@@ -160,6 +164,26 @@ func _on_sfx_slider_drag_ended(value_changed: bool) -> void:
 		_play_ui_click()
 
 
+func _on_music_slider_value_changed(value: float) -> void:
+	_update_music_label(value)
+	if _is_syncing_sliders:
+		return
+	var save_manager: Node = _get_save_manager()
+	if save_manager != null and save_manager.has_method(&"set_music_volume"):
+		save_manager.call(&"set_music_volume", value)
+	else:
+		var music_bus_idx: int = AudioServer.get_bus_index(&"Music")
+		if music_bus_idx != -1:
+			var clamped: float = clampf(value, 0.0, 1.0)
+			AudioServer.set_bus_volume_db(music_bus_idx, linear_to_db(clamped))
+			AudioServer.set_bus_mute(music_bus_idx, clamped <= 0.0)
+
+
+func _on_music_slider_drag_ended(value_changed: bool) -> void:
+	if value_changed:
+		_save_audio_settings()
+
+
 # ── Protected Autoload & UI Helpers ──────────────────────
 
 func _get_audio_manager() -> Node:
@@ -175,6 +199,7 @@ func _sync_audio_sliders() -> void:
 
 	var master_vol: float = 1.0
 	var sfx_vol: float = 1.0
+	var music_vol: float = 0.7
 	var audio_manager: Node = _get_audio_manager()
 	if audio_manager != null:
 		if audio_manager.has_method(&"get_master_volume"):
@@ -182,10 +207,16 @@ func _sync_audio_sliders() -> void:
 		if audio_manager.has_method(&"get_sfx_volume"):
 			sfx_vol = clampf(float(audio_manager.call(&"get_sfx_volume")), 0.0, 1.0)
 
+	var save_manager: Node = _get_save_manager()
+	if save_manager != null and save_manager.has_method(&"get_music_volume"):
+		music_vol = clampf(float(save_manager.call(&"get_music_volume")), 0.0, 1.0)
+
 	_master_slider.set_value_no_signal(master_vol)
 	_sfx_slider.set_value_no_signal(sfx_vol)
+	_music_slider.set_value_no_signal(music_vol)
 	_update_master_label(master_vol)
 	_update_sfx_label(sfx_vol)
+	_update_music_label(music_vol)
 
 	_is_syncing_sliders = false
 
@@ -198,10 +229,17 @@ func _update_sfx_label(value: float) -> void:
 	_sfx_volume_label.text = "Volume Effets (SFX) : %d%%" % roundi(value * 100.0)
 
 
+func _update_music_label(value: float) -> void:
+	_music_volume_label.text = "Volume Musique : %d%%" % roundi(value * 100.0)
+
+
 func _save_audio_settings() -> void:
 	var audio_manager: Node = _get_audio_manager()
 	if audio_manager != null and audio_manager.has_method(&"save_audio_settings"):
 		audio_manager.call(&"save_audio_settings")
+	var save_manager: Node = _get_save_manager()
+	if save_manager != null and save_manager.has_method(&"save_music_volume"):
+		save_manager.call(&"save_music_volume")
 
 
 func _play_ui_click() -> void:

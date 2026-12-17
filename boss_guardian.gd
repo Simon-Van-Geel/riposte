@@ -253,14 +253,18 @@ func _lock_target(player_body: Node3D) -> void:
 	_target = player_body
 	_target_health = _find_health_component(player_body)
 	_state = State.CHASE
+	_start_boss_music()
 	if was_idle and health_component != null:
 		boss_hp_changed.emit(health_component.current_health, health_component.max_health, boss_name)
 
 
 func _clear_target() -> void:
+	var was_active: bool = (_state != State.IDLE)
 	_target = null
 	_target_health = null
 	_state = State.IDLE
+	if was_active:
+		_restore_floor_music()
 
 
 func _is_target_valid() -> bool:
@@ -386,6 +390,7 @@ func _finish_return_to_spawn() -> void:
 	_target = null
 	_target_health = null
 	_state = State.IDLE
+	_restore_floor_music()
 	if reset_heal_on_return and health_component != null \
 			and health_component.current_health > 0 \
 			and health_component.current_health < health_component.max_health:
@@ -767,6 +772,7 @@ func _on_health_component_died() -> void:
 
 	_state = State.DEAD
 	_is_playing_action_anim = true
+	_restore_floor_music()
 
 	var quest_manager: Node = get_node_or_null("/root/QuestManager")
 	if quest_manager != null and quest_manager.has_method(&"notify_enemy_killed"):
@@ -877,3 +883,19 @@ func _find_health_component(node: Node) -> HealthComponent:
 		if child is HealthComponent:
 			return child as HealthComponent
 	return null
+
+
+func _start_boss_music() -> void:
+	var audio_manager: Node = get_node_or_null("/root/AudioManager")
+	if audio_manager != null and audio_manager.has_method(&"play_music"):
+		var current_id: StringName = &""
+		if audio_manager.has_method(&"get_current_music_id"):
+			current_id = audio_manager.call(&"get_current_music_id") as StringName
+		if current_id != &"boss":
+			audio_manager.call(&"play_music", &"boss", 0.8)
+
+
+func _restore_floor_music() -> void:
+	var audio_manager: Node = get_node_or_null("/root/AudioManager")
+	if audio_manager != null and audio_manager.has_method(&"play_music"):
+		audio_manager.call(&"play_music", &"floor_1", 1.2)
