@@ -814,22 +814,33 @@ func _clear_sp_visual() -> void:
 			mesh_node.material_override = _original_materials[i]
 
 
-func _on_player_died() -> void:
+func reset_transient_state() -> void:
 	_attack_buffer_timer = 0.0
 	_dodge_buffer_timer = 0.0
 	_buffered_attack_target = null
 	_buffered_attack_health = null
+	_attack_sequence_id += 1
+	_is_attack_in_progress = false
 	stop()
 	_set_invulnerable(false)
 	_has_pending_click = false
 	_is_playing_action_anim = false
 	_dash_time_left = 0.0
 	_dash_velocity = Vector3.ZERO
+	_dash_damage = 0
+	_dash_hit_targets.clear()
+	_dodge_time_left = 0.0
+	_dodge_invuln_left = 0.0
+	Engine.time_scale = 1.0
 	if camera != null:
 		camera.h_offset = 0.0
 		camera.v_offset = 0.0
 	if _flash_tween != null and _flash_tween.is_valid():
 		_flash_tween.kill()
+
+
+func _on_player_died() -> void:
+	reset_transient_state()
 	_clear_sp_visual()
 
 

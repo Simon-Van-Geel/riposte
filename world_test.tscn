@@ -1,9 +1,9 @@
-[gd_scene format=3 uid="uid://b1ysyjb0xabi6"]
+[gd_scene format=3 uid="uid://ctjkh8owsoki4"]
 
 [ext_resource type="PackedScene" uid="uid://beg5l5n0ssuhm" path="res://player.tscn" id="2_mxu84"]
 [ext_resource type="PackedScene" uid="uid://b1vhxm0rau3h6" path="res://ennemy.tscn" id="2_o0eve"]
 [ext_resource type="PackedScene" path="res://portal.tscn" id="8_homd6"]
-[ext_resource type="Script" uid="uid://cqtf1di26na7l" path="res://world_test.gd" id="8_wtest"]
+[ext_resource type="Script" path="res://world_test.gd" id="8_wtest"]
 [ext_resource type="PackedScene" uid="uid://bgx663vcyftix" path="res://hud.tscn" id="10_hud"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7j08u"]

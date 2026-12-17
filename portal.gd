@@ -45,11 +45,31 @@ func _on_body_entered(body: Node3D) -> void:
 	if _is_transitioning or not body.is_in_group(&"player"):
 		return
 
+	var player_state: Node = get_node_or_null("/root/PlayerState")
+	if player_state != null and bool(player_state.get(&"is_dead")):
+		return
+
 	if target_scene_path.is_empty():
 		push_warning("[Portal] target_scene_path vide sur '%s'." % name)
 		return
 
+	var resolved_path: String = target_scene_path
+	var save_manager: Node = get_node_or_null("/root/SaveManager")
+	if save_manager != null and save_manager.has_method(&"sanitize_scene_path"):
+		resolved_path = String(save_manager.call(&"sanitize_scene_path", target_scene_path))
+
+	if resolved_path.is_empty() or not ResourceLoader.exists(resolved_path):
+		push_warning("[Portal] Scène cible introuvable '%s' sur '%s'." % [resolved_path, name])
+		return
+
 	_is_transitioning = true
-	print("[Portal] Transition '%s' -> %s" % [portal_label, target_scene_path])
-	SaveManager.save_game()
-	get_tree().call_deferred("change_scene_to_file", target_scene_path)
+	Engine.time_scale = 1.0
+	if get_tree() != null:
+		get_tree().paused = false
+	if body.has_method(&"reset_transient_state"):
+		body.call(&"reset_transient_state")
+
+	print("[Portal] Transition '%s' -> %s" % [portal_label, resolved_path])
+	if save_manager != null and save_manager.has_method(&"save_game"):
+		save_manager.call(&"save_game")
+	get_tree().call_deferred(&"change_scene_to_file", resolved_path)

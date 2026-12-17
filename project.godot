@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="JeuTest"
-run/main_scene="uid://d2txk8la6ymal"
+run/main_scene="res://village.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 

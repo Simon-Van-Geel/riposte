@@ -45,6 +45,12 @@ func _ready() -> void:
 	_sfx_slider.drag_ended.connect(_on_sfx_slider_drag_ended)
 
 
+func _exit_tree() -> void:
+	if visible and get_tree() != null:
+		get_tree().paused = false
+		Engine.time_scale = 1.0
+
+
 func _process(delta: float) -> void:
 	if _save_feedback_timer > 0.0:
 		_save_feedback_timer -= delta
@@ -72,6 +78,10 @@ func toggle_pause() -> void:
 
 ## Opens the pause menu, syncs audio sliders, and pauses the scene tree.
 func open_menu() -> void:
+	var player_state: Node = get_node_or_null("/root/PlayerState")
+	if player_state != null and bool(player_state.get(&"is_dead")):
+		return
+	Engine.time_scale = 1.0
 	_sync_audio_sliders()
 	_clear_save_feedback()
 	visible = true
@@ -85,6 +95,7 @@ func close_menu() -> void:
 	_clear_save_feedback()
 	visible = false
 	_backdrop.visible = false
+	Engine.time_scale = 1.0
 	get_tree().paused = false
 
 
@@ -104,6 +115,7 @@ func _on_save_button_pressed() -> void:
 func _on_quit_button_pressed() -> void:
 	_play_ui_click()
 	_call_save_game()
+	Engine.time_scale = 1.0
 	get_tree().paused = false
 	get_tree().quit()
 

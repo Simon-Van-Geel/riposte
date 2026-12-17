@@ -1,6 +1,6 @@
 ## Global singleton managing local JSON save/load persistence across sessions.
 ##
-## Register as an Autoload named "SaveManager" in project.godot:
+## Register as an Autoload named "SaveManager" in project.godot (last autoload):
 ##   SaveManager="*res://autoloads/save_manager.gd"
 extends Node
 
@@ -10,8 +10,16 @@ signal game_loaded()
 
 # ── Constants ────────────────────────────────────────────
 const SAVE_PATH: String = "user://savegame.save"
+const SAVE_VERSION: int = 2
+const DEFAULT_SCENE_PATH: String = "res://village.tscn"
+const DEFAULT_WEAPON_ID: String = "epee_basique"
+const DEFAULT_WEAPON_PATH: String = "res://data/weapons/epee_basique.tres"
 const QUEST_FOLDER: String = "res://data/quests/"
 const WEAPON_FOLDER: String = "res://data/weapons/"
+
+# ── State ────────────────────────────────────────────────
+var last_scene_path: String = DEFAULT_SCENE_PATH
+var owned_weapon_ids: Array[String] = []
 
 
 # ── Lifecycle ────────────────────────────────────────────
@@ -22,15 +30,96 @@ func _ready() -> void:
 
 # ── Public API ───────────────────────────────────────────
 
-## Serializes inventory, weapon upgrade, player state, SPs, and quests to JSON.
+## Validates [param scene_path], rejecting missing scenes or legacy world_test references.
+func sanitize_scene_path(scene_path: String) -> String:
+	var cleaned: String = scene_path.strip_edges()
+	if cleaned.is_empty():
+		return DEFAULT_SCENE_PATH
+
+	if cleaned.to_lower().contains("world_test"):
+		push_warning("[SaveManager] Scène obsolète '%s' rejetée — repli sur '%s'." % [
+			cleaned,
+			DEFAULT_SCENE_PATH,
+		])
+		return DEFAULT_SCENE_PATH
+
+	if not cleaned.begins_with("res://") or not cleaned.ends_with(".tscn"):
+		push_warning("[SaveManager] Chemin de scène invalide '%s' — repli sur '%s'." % [
+			cleaned,
+			DEFAULT_SCENE_PATH,
+		])
+		return DEFAULT_SCENE_PATH
+
+	if not ResourceLoader.exists(cleaned):
+		push_warning("[SaveManager] Scène introuvable '%s' — repli sur '%s'." % [
+			cleaned,
+			DEFAULT_SCENE_PATH,
+		])
+		return DEFAULT_SCENE_PATH
+
+	return cleaned
+
+
+## Updates the persisted scene path after sanitization.
+func set_last_scene_path(scene_path: String) -> void:
+	last_scene_path = sanitize_scene_path(scene_path)
+
+
+## Returns the sanitized scene path to resume from (defaults to village.tscn).
+func get_last_scene_path() -> String:
+	return sanitize_scene_path(last_scene_path)
+
+
+## Transitions safely to the last valid saved scene (or village.tscn on fallback).
+func load_last_scene() -> void:
+	var target: String = get_last_scene_path()
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return
+	tree.call_deferred(&"change_scene_to_file", target)
+
+
+## Returns a snapshot list of owned weapon IDs (normalized .tres stems).
+func get_owned_weapon_ids() -> Array[String]:
+	return owned_weapon_ids.duplicate()
+
+
+## Returns [code]true[/code] if [param weapon_id] is owned by the player.
+func has_owned_weapon(weapon_id: String) -> bool:
+	var normalized: String = _normalize_weapon_id(weapon_id)
+	if normalized.is_empty():
+		return false
+	return owned_weapon_ids.has(normalized)
+
+
+## Registers [param weapon_id] as owned if it resolves to a valid [WeaponData].
+func add_owned_weapon(weapon_id: String) -> void:
+	var weapon: WeaponData = _resolve_weapon_entry(weapon_id, "")
+	if weapon == null:
+		push_warning("[SaveManager] Arme inconnue ignorée lors de l'ajout : '%s'." % weapon_id)
+		return
+
+	var stem: String = _weapon_stem(weapon)
+	if not stem.is_empty() and not owned_weapon_ids.has(stem):
+		owned_weapon_ids.append(stem)
+		_sync_inventory_owned_weapons()
+
+
+## Serializes scene path, inventory, weapons, player state, SPs, and quests to JSON,
+## while preserving persistent audio volumes in user://settings.cfg.
 func save_game() -> void:
+	last_scene_path = _get_current_scene_path()
+
 	var data: Dictionary = {
-		"version": 1,
+		"version": SAVE_VERSION,
+		"scene_path": last_scene_path,
 		"inventory": _serialize_inventory(),
 		"player": _serialize_player(),
 		"sp": _serialize_sps(),
 		"quests": _serialize_quests(),
 	}
+
+	_preserve_audio_settings()
 
 	var json_text: String = JSON.stringify(data, "\t")
 	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -42,58 +131,88 @@ func save_game() -> void:
 		return
 
 	file.store_string(json_text)
+	var write_err: Error = file.get_error()
 	file.close()
+	if write_err != OK:
+		push_error("[SaveManager] Erreur d'écriture dans '%s' (erreur %d)." % [
+			SAVE_PATH,
+			write_err,
+		])
+		return
+
 	print("[SaveManager] Partie sauvegardée (%s)." % SAVE_PATH)
 	game_saved.emit()
 
 
-## Loads the save file if present and restores all Autoload states.
+## Loads the save file if present and restores all Autoload states safely.
 func load_game() -> bool:
 	if not FileAccess.file_exists(SAVE_PATH):
+		last_scene_path = DEFAULT_SCENE_PATH
 		return false
 
 	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if file == null:
-		push_warning("[SaveManager] Impossible d'ouvrir '%s' en lecture (erreur %d)." % [
+		push_warning("[SaveManager] Impossible d'ouvrir '%s' en lecture (erreur %d) — nouvelle partie." % [
 			SAVE_PATH,
 			FileAccess.get_open_error(),
 		])
+		last_scene_path = DEFAULT_SCENE_PATH
 		return false
 
 	var content: String = file.get_as_text()
 	file.close()
 
 	if content.strip_edges().is_empty():
-		push_warning("[SaveManager] Fichier de sauvegarde vide : %s" % SAVE_PATH)
+		push_warning("[SaveManager] Fichier de sauvegarde vide (%s) — nouvelle partie." % SAVE_PATH)
+		last_scene_path = DEFAULT_SCENE_PATH
 		return false
 
-	var parsed: Variant = JSON.parse_string(content)
-	if not (parsed is Dictionary):
-		push_warning("[SaveManager] Sauvegarde corrompue ou format JSON invalide : %s" % SAVE_PATH)
+	var json: JSON = JSON.new()
+	var parse_err: Error = json.parse(content)
+	if parse_err != OK or not (json.data is Dictionary):
+		push_warning("[SaveManager] Sauvegarde corrompue (%s) ligne %d : %s — nouvelle partie." % [
+			SAVE_PATH,
+			json.get_error_line(),
+			json.get_error_message(),
+		])
+		last_scene_path = DEFAULT_SCENE_PATH
 		return false
 
-	var data: Dictionary = parsed as Dictionary
+	var data: Dictionary = json.data as Dictionary
 
-	if data.has("inventory") and data["inventory"] is Dictionary:
-		_restore_inventory(data["inventory"] as Dictionary)
+	var raw_scene: Variant = data.get(
+		"scene_path",
+		data.get("last_scene_path", data.get("current_scene", DEFAULT_SCENE_PATH))
+	)
+	last_scene_path = sanitize_scene_path(_as_string(raw_scene, DEFAULT_SCENE_PATH))
 
-	if data.has("player") and data["player"] is Dictionary:
-		_restore_player(data["player"] as Dictionary)
+	var raw_inventory: Variant = data.get("inventory", {})
+	var inv_dict: Dictionary = raw_inventory as Dictionary if raw_inventory is Dictionary else {}
+	_restore_inventory(inv_dict)
 
-	# Restore quests before SPs so SPManager._on_quest_completed does not alter saved SP order.
-	if data.has("quests") and data["quests"] is Dictionary:
-		_restore_quests(data["quests"] as Dictionary)
+	var raw_player: Variant = data.get("player", {})
+	var player_dict: Dictionary = raw_player as Dictionary if raw_player is Dictionary else {}
+	_restore_player(player_dict)
 
-	if data.has("sp") and data["sp"] is Dictionary:
-		_restore_sps(data["sp"] as Dictionary)
+	# Restore quests before SPs so SPManager._on_quest_completed / legacy fallback sees completed quests.
+	var raw_quests: Variant = data.get("quests", {})
+	var quests_dict: Dictionary = raw_quests as Dictionary if raw_quests is Dictionary else {}
+	_restore_quests(quests_dict)
 
-	print("[SaveManager] Partie chargée (%s)." % SAVE_PATH)
+	var has_sp_section: bool = data.has("sp") and data["sp"] is Dictionary
+	var sp_dict: Dictionary = data["sp"] as Dictionary if has_sp_section else {}
+	_restore_sps(sp_dict, has_sp_section)
+
+	print("[SaveManager] Partie chargée (%s | scène : %s)." % [SAVE_PATH, last_scene_path])
 	game_loaded.emit()
 	return true
 
 
-## Deletes the local save file if it exists.
+## Deletes the local save file if it exists (preserves user://settings.cfg audio settings).
 func delete_save() -> void:
+	last_scene_path = DEFAULT_SCENE_PATH
+	owned_weapon_ids.clear()
+
 	if not FileAccess.file_exists(SAVE_PATH):
 		print("[SaveManager] Aucune sauvegarde à supprimer (%s)." % SAVE_PATH)
 		return
@@ -112,21 +231,69 @@ func _serialize_inventory() -> Dictionary:
 		"resources": InventoryManager.resources.duplicate(true),
 		"weapon_upgrade_level": InventoryManager.weapon_upgrade_level,
 	}
+
 	var current_weapon: WeaponData = _get_current_equipped_weapon()
+	var equipped_id: String = ""
 	if current_weapon != null:
-		inv_dict["equipped_weapon_id"] = current_weapon.resource_path.get_file().get_basename()
+		equipped_id = _weapon_stem(current_weapon)
+		inv_dict["equipped_weapon_id"] = equipped_id
 		inv_dict["equipped_weapon_path"] = current_weapon.resource_path
+
+	var merged_owned: Array[String] = []
+	for id: String in owned_weapon_ids:
+		var norm: String = _normalize_weapon_id(id)
+		if not norm.is_empty() and not merged_owned.has(norm):
+			merged_owned.append(norm)
+
+	if _has_property(InventoryManager, &"owned_weapons"):
+		var raw_owned: Variant = InventoryManager.get(&"owned_weapons")
+		if raw_owned is Array:
+			for item: Variant in raw_owned as Array:
+				var resolved: WeaponData = _resolve_weapon_entry_variant(item)
+				if resolved != null:
+					var stem: String = _weapon_stem(resolved)
+					if not stem.is_empty() and not merged_owned.has(stem):
+						merged_owned.append(stem)
+
+	if not equipped_id.is_empty() and not merged_owned.has(equipped_id):
+		merged_owned.append(equipped_id)
+	elif merged_owned.is_empty():
+		var default_weapon: WeaponData = _get_default_weapon()
+		if default_weapon != null:
+			var default_stem: String = _weapon_stem(default_weapon)
+			if not default_stem.is_empty():
+				merged_owned.append(default_stem)
+
+	owned_weapon_ids = merged_owned.duplicate()
+	inv_dict["owned_weapon_ids"] = merged_owned
 	return inv_dict
 
 
 func _serialize_player() -> Dictionary:
 	var raw_armor: Variant = PlayerState.get(&"armor_level")
-	var armor_level: int = int(raw_armor) if raw_armor != null else 0
-	return {
+	var armor_level: int = _to_int(raw_armor, 0)
+	var player_dict: Dictionary = {
 		"armor_level": armor_level,
+		"max_hp": PlayerState.max_hp,
 		"current_hp": PlayerState.current_hp,
+		"max_potions": PlayerState.max_potions,
 		"current_potions": PlayerState.current_potions,
 	}
+
+	if _has_property(PlayerState, &"level"):
+		player_dict["level"] = maxi(1, _to_int(PlayerState.get(&"level"), 1))
+	if _has_property(PlayerState, &"xp"):
+		player_dict["xp"] = maxi(0, _to_int(PlayerState.get(&"xp"), 0))
+	if _has_property(PlayerState, &"unlocked_skills"):
+		var unlocked_skills: Variant = PlayerState.get(&"unlocked_skills")
+		if unlocked_skills is Array:
+			player_dict["unlocked_skills"] = (unlocked_skills as Array).duplicate(true)
+	if _has_property(PlayerState, &"equipped_skills"):
+		var equipped_skills: Variant = PlayerState.get(&"equipped_skills")
+		if equipped_skills is Array:
+			player_dict["equipped_skills"] = (equipped_skills as Array).duplicate(true)
+
+	return player_dict
 
 
 func _serialize_sps() -> Dictionary:
@@ -139,9 +306,15 @@ func _serialize_sps() -> Dictionary:
 			"resource_path": sp.resource_path,
 		})
 
+	var selected_sp: SPData = SPManager.get_selected_sp()
+	var selected_sp_id: String = selected_sp.sp_id if selected_sp != null else ""
+	var active_sp_id: String = SPManager.active_sp.sp_id if SPManager.active_sp != null else ""
+
 	return {
 		"unlocked_sps": saved_sps,
 		"selected_sp_index": SPManager.selected_sp_index,
+		"selected_sp_id": selected_sp_id,
+		"active_sp_id": active_sp_id,
 	}
 
 
@@ -176,7 +349,9 @@ func _serialize_quests() -> Dictionary:
 func _restore_inventory(inv_data: Dictionary) -> void:
 	var known_keys: Dictionary = {}
 	for existing_key: Variant in InventoryManager.resources.keys():
-		known_keys[str(existing_key)] = true
+		var key_str: String = _as_string(existing_key)
+		if not key_str.is_empty():
+			known_keys[key_str] = true
 
 	InventoryManager.resources.clear()
 	InventoryManager.resources["minerai"] = 0
@@ -188,41 +363,83 @@ func _restore_inventory(inv_data: Dictionary) -> void:
 	if saved_resources is Dictionary:
 		var res_dict: Dictionary = saved_resources as Dictionary
 		for key_var: Variant in res_dict.keys():
-			var res_id: String = str(key_var)
+			var res_id: String = _as_string(key_var)
 			if res_id.is_empty():
 				continue
-			InventoryManager.resources[res_id] = maxi(0, int(res_dict[key_var]))
+			InventoryManager.resources[res_id] = maxi(0, _to_int(res_dict[key_var], 0))
 			known_keys[res_id] = true
 
-	InventoryManager.weapon_upgrade_level = maxi(0, int(inv_data.get("weapon_upgrade_level", 0)))
+	InventoryManager.weapon_upgrade_level = maxi(0, _to_int(inv_data.get("weapon_upgrade_level", 0), 0))
 
-	var weapon_id: String = str(inv_data.get("equipped_weapon_id", ""))
-	var weapon_path: String = str(inv_data.get("equipped_weapon_path", ""))
+	var weapon_id: String = _as_string(inv_data.get("equipped_weapon_id", ""))
+	var weapon_path: String = _as_string(inv_data.get("equipped_weapon_path", ""))
+	var restored_weapon: WeaponData = null
 	if not weapon_id.is_empty() or not weapon_path.is_empty():
-		var restored_weapon: WeaponData = _resolve_weapon_entry(weapon_id, weapon_path)
-		if restored_weapon != null:
-			_apply_restored_weapon(restored_weapon)
+		restored_weapon = _resolve_weapon_entry(weapon_id, weapon_path)
+		if restored_weapon == null:
+			push_warning("[SaveManager] Arme équipée introuvable (id='%s', path='%s') — repli sur l'arme de départ." % [
+				weapon_id,
+				weapon_path,
+			])
+			restored_weapon = _get_default_weapon()
+	else:
+		restored_weapon = _get_default_weapon()
+
+	if restored_weapon != null:
+		_apply_restored_weapon(restored_weapon)
+
+	owned_weapon_ids.clear()
+	var raw_owned: Variant = inv_data.get("owned_weapon_ids", inv_data.get("owned_weapons", []))
+	if raw_owned is Array:
+		for item: Variant in raw_owned as Array:
+			var resolved_owned: WeaponData = _resolve_weapon_entry_variant(item)
+			if resolved_owned == null:
+				push_warning("[SaveManager] Arme possédée introuvable ignorée : '%s'." % str(item))
+				continue
+			var owned_stem: String = _weapon_stem(resolved_owned)
+			if not owned_stem.is_empty() and not owned_weapon_ids.has(owned_stem):
+				owned_weapon_ids.append(owned_stem)
+
+	if restored_weapon != null:
+		var equipped_stem: String = _weapon_stem(restored_weapon)
+		if not equipped_stem.is_empty() and not owned_weapon_ids.has(equipped_stem):
+			owned_weapon_ids.append(equipped_stem)
+	_sync_inventory_owned_weapons()
 
 	for key_var: Variant in known_keys.keys():
-		var res_id: String = str(key_var)
-		InventoryManager.resource_changed.emit(res_id, InventoryManager.get_resource(res_id))
+		var res_id: String = _as_string(key_var)
+		if not res_id.is_empty():
+			InventoryManager.resource_changed.emit(res_id, InventoryManager.get_resource(res_id))
 
 
 func _restore_player(player_data: Dictionary) -> void:
-	var saved_armor_level: int = maxi(0, int(player_data.get("armor_level", 0)))
+	var saved_armor_level: int = maxi(0, _to_int(player_data.get("armor_level", 0), 0))
 	if PlayerState.has_method(&"set_armor_level"):
 		PlayerState.call(&"set_armor_level", saved_armor_level)
-	elif PlayerState.get(&"armor_level") != null:
+	elif _has_property(PlayerState, &"armor_level"):
 		PlayerState.set(&"armor_level", saved_armor_level)
+
+	if _has_property(PlayerState, &"level"):
+		PlayerState.set(&"level", maxi(1, _to_int(player_data.get("level", 1), 1)))
+	if _has_property(PlayerState, &"xp"):
+		PlayerState.set(&"xp", maxi(0, _to_int(player_data.get("xp", 0), 0)))
+	if _has_property(PlayerState, &"unlocked_skills"):
+		var raw_unlocked_skills: Variant = player_data.get("unlocked_skills", [])
+		if raw_unlocked_skills is Array:
+			PlayerState.set(&"unlocked_skills", (raw_unlocked_skills as Array).duplicate(true))
+	if _has_property(PlayerState, &"equipped_skills"):
+		var raw_equipped_skills: Variant = player_data.get("equipped_skills", [])
+		if raw_equipped_skills is Array:
+			PlayerState.set(&"equipped_skills", (raw_equipped_skills as Array).duplicate(true))
 
 	PlayerState.is_dead = false
 
 	var max_hp_val: int = maxi(1, PlayerState.max_hp)
-	var saved_hp: int = int(player_data.get("current_hp", max_hp_val))
+	var saved_hp: int = _to_int(player_data.get("current_hp", max_hp_val), max_hp_val)
 	PlayerState.current_hp = clampi(saved_hp, 1, max_hp_val)
 
 	var max_potions_val: int = maxi(0, PlayerState.max_potions)
-	var saved_potions: int = int(player_data.get("current_potions", max_potions_val))
+	var saved_potions: int = _to_int(player_data.get("current_potions", max_potions_val), max_potions_val)
 	PlayerState.current_potions = clampi(saved_potions, 0, max_potions_val)
 
 	PlayerState.hp_changed.emit(PlayerState.current_hp, PlayerState.max_hp)
@@ -234,6 +451,7 @@ func _restore_quests(quest_data: Dictionary) -> void:
 	QuestManager._quest_progress.clear()
 	QuestManager._completed_quests.clear()
 
+	# Do NOT emit quest_completed during restore: avoids re-granting rewards or triggering SPManager/UI toasts.
 	var raw_completed: Variant = quest_data.get("completed", [])
 	if raw_completed is Array:
 		for item: Variant in raw_completed as Array:
@@ -242,22 +460,22 @@ func _restore_quests(quest_data: Dictionary) -> void:
 				continue
 			QuestManager.register_quest(quest)
 			QuestManager._completed_quests[quest.quest_id] = quest
-			QuestManager.quest_completed.emit(quest)
 
 	var raw_active: Variant = quest_data.get("active", [])
 	if raw_active is Array:
 		for item: Variant in raw_active as Array:
-			if not (item is Dictionary):
-				continue
-			var entry: Dictionary = item as Dictionary
-			var quest: QuestData = _resolve_quest_entry(entry)
+			var quest: QuestData = _resolve_quest_entry(item)
 			if quest == null or quest.quest_id.is_empty():
 				continue
 			QuestManager.register_quest(quest)
 			if QuestManager.is_quest_completed(quest.quest_id):
 				continue
 
-			var progress: int = clampi(int(entry.get("progress", 0)), 0, maxi(0, quest.required_amount))
+			var raw_progress: Variant = 0
+			if item is Dictionary:
+				raw_progress = (item as Dictionary).get("progress", 0)
+			var progress: int = clampi(_to_int(raw_progress, 0), 0, maxi(0, quest.required_amount))
+
 			QuestManager._active_quests[quest.quest_id] = quest
 			QuestManager._quest_progress[quest.quest_id] = progress
 			QuestManager.quest_started.emit(quest)
@@ -266,7 +484,7 @@ func _restore_quests(quest_data: Dictionary) -> void:
 	QuestManager.quests_restored.emit()
 
 
-func _restore_sps(sp_data: Dictionary) -> void:
+func _restore_sps(sp_data: Dictionary, has_sp_section: bool = true) -> void:
 	if SPManager.is_sp_active():
 		SPManager.deactivate_sp()
 
@@ -282,14 +500,38 @@ func _restore_sps(sp_data: Dictionary) -> void:
 				SPManager.unlocked_sps.append(sp)
 				SPManager.sp_unlocked.emit(sp)
 
-	var saved_index: int = int(sp_data.get("selected_sp_index", 0))
+	if not has_sp_section:
+		for quest: QuestData in QuestManager.get_completed_quests():
+			if quest == null or quest.reward_sp_id.is_empty():
+				continue
+			var reward_sp: SPData = _resolve_sp_entry(quest.reward_sp_id)
+			if reward_sp != null and not SPManager.is_sp_unlocked(reward_sp.sp_id):
+				SPManager.unlocked_sps.append(reward_sp)
+				SPManager.sp_unlocked.emit(reward_sp)
+
+	var selected_sp_id: String = _as_string(sp_data.get("selected_sp_id", ""))
 	if SPManager.unlocked_sps.is_empty():
 		SPManager.selected_sp_index = 0
 		SPManager.selected_sp_changed.emit(null)
-	else:
-		SPManager.selected_sp_index = clampi(saved_index, 0, SPManager.unlocked_sps.size() - 1)
-		SPManager.selected_sp_changed.emit(SPManager.unlocked_sps[SPManager.selected_sp_index])
+		return
 
+	var target_index: int = -1
+	if not selected_sp_id.is_empty():
+		for i: int in range(SPManager.unlocked_sps.size()):
+			var candidate: SPData = SPManager.unlocked_sps[i]
+			if candidate != null and candidate.sp_id == selected_sp_id:
+				target_index = i
+				break
+
+	if target_index == -1:
+		var saved_index: int = _to_int(sp_data.get("selected_sp_index", 0), 0)
+		target_index = clampi(saved_index, 0, SPManager.unlocked_sps.size() - 1)
+
+	SPManager.selected_sp_index = target_index
+	SPManager.selected_sp_changed.emit(SPManager.unlocked_sps[SPManager.selected_sp_index])
+
+
+# ── Resolution & utility helpers ─────────────────────────
 
 func _resolve_sp_entry(item: Variant) -> SPData:
 	var sp_id: String = ""
@@ -297,10 +539,10 @@ func _resolve_sp_entry(item: Variant) -> SPData:
 
 	if item is Dictionary:
 		var entry: Dictionary = item as Dictionary
-		sp_id = str(entry.get("sp_id", ""))
-		res_path = str(entry.get("resource_path", ""))
-	elif item is String:
-		var text: String = item as String
+		sp_id = _as_string(entry.get("sp_id", entry.get("id", "")))
+		res_path = _as_string(entry.get("resource_path", entry.get("path", "")))
+	elif item is String or item is StringName:
+		var text: String = _as_string(item)
 		if text.begins_with("res://"):
 			res_path = text
 		else:
@@ -326,14 +568,25 @@ func _resolve_quest_entry(item: Variant) -> QuestData:
 
 	if item is Dictionary:
 		var entry: Dictionary = item as Dictionary
-		quest_id = str(entry.get("quest_id", ""))
-		res_path = str(entry.get("resource_path", ""))
-	elif item is String:
-		var text: String = item as String
+		quest_id = _as_string(entry.get("quest_id", entry.get("id", "")))
+		res_path = _as_string(entry.get("resource_path", entry.get("path", "")))
+	elif item is String or item is StringName:
+		var text: String = _as_string(item)
 		if text.begins_with("res://"):
 			res_path = text
 		else:
 			quest_id = text
+
+	if not quest_id.is_empty():
+		var known_in_qm: QuestData = QuestManager.get_quest_data(quest_id)
+		if known_in_qm != null:
+			return known_in_qm
+
+		var game_data: Node = get_node_or_null("/root/GameData")
+		if game_data != null and game_data.has_method(&"get_quest"):
+			var known_in_gd: Variant = game_data.call(&"get_quest", quest_id)
+			if known_in_gd is QuestData:
+				return known_in_gd as QuestData
 
 	if not res_path.is_empty() and ResourceLoader.exists(res_path):
 		var loaded: QuestData = ResourceLoader.load(res_path) as QuestData
@@ -390,33 +643,71 @@ func _get_current_equipped_weapon() -> WeaponData:
 		if gd_weapon is WeaponData:
 			return gd_weapon as WeaponData
 
+	return _get_default_weapon()
+
+
+func _resolve_weapon_entry_variant(item: Variant) -> WeaponData:
+	if item is WeaponData:
+		return item as WeaponData
+	if item is Dictionary:
+		var entry: Dictionary = item as Dictionary
+		var w_id: String = _as_string(entry.get("weapon_id", entry.get("id", "")))
+		var w_path: String = _as_string(entry.get("resource_path", entry.get("path", "")))
+		return _resolve_weapon_entry(w_id, w_path)
+	if item is String or item is StringName:
+		var text: String = _as_string(item)
+		if text.begins_with("res://"):
+			return _resolve_weapon_entry("", text)
+		return _resolve_weapon_entry(text, "")
 	return null
 
 
 func _resolve_weapon_entry(weapon_id: String, res_path: String) -> WeaponData:
+	var clean_id: String = _normalize_weapon_id(weapon_id)
+	var clean_path: String = res_path.strip_edges()
 	var game_data: Node = get_node_or_null("/root/GameData")
 
-	if not weapon_id.is_empty():
+	if not clean_id.is_empty():
 		if game_data != null and game_data.has_method(&"get_weapon"):
-			var known: Variant = game_data.call(&"get_weapon", weapon_id)
+			var known: Variant = game_data.call(&"get_weapon", clean_id)
 			if known is WeaponData:
 				return known as WeaponData
 
-		var candidate_path: String = WEAPON_FOLDER + weapon_id + ".tres"
+		var candidate_path: String = WEAPON_FOLDER + clean_id + ".tres"
 		if ResourceLoader.exists(candidate_path):
 			var loaded_by_id: WeaponData = ResourceLoader.load(candidate_path) as WeaponData
 			if loaded_by_id != null:
 				return loaded_by_id
 
-	if not res_path.is_empty():
+	if not clean_path.is_empty():
 		if game_data != null and game_data.has_method(&"get_weapon"):
-			var by_path: Variant = game_data.call(&"get_weapon", res_path)
+			var by_path: Variant = game_data.call(&"get_weapon", clean_path)
 			if by_path is WeaponData:
 				return by_path as WeaponData
-		if ResourceLoader.exists(res_path):
-			var loaded: WeaponData = ResourceLoader.load(res_path) as WeaponData
+		if ResourceLoader.exists(clean_path):
+			var loaded: WeaponData = ResourceLoader.load(clean_path) as WeaponData
 			if loaded != null:
 				return loaded
+
+	return null
+
+
+func _get_default_weapon() -> WeaponData:
+	var game_data: Node = get_node_or_null("/root/GameData")
+	if game_data != null:
+		if game_data.has_method(&"get_weapon"):
+			var starter: Variant = game_data.call(&"get_weapon", DEFAULT_WEAPON_ID)
+			if starter is WeaponData:
+				return starter as WeaponData
+		if game_data.has_method(&"get_all_weapons"):
+			var all_weapons: Variant = game_data.call(&"get_all_weapons")
+			if all_weapons is Array and not (all_weapons as Array).is_empty():
+				var first_weapon: Variant = (all_weapons as Array)[0]
+				if first_weapon is WeaponData:
+					return first_weapon as WeaponData
+
+	if ResourceLoader.exists(DEFAULT_WEAPON_PATH):
+		return ResourceLoader.load(DEFAULT_WEAPON_PATH) as WeaponData
 
 	return null
 
@@ -431,7 +722,7 @@ func _apply_restored_weapon(weapon: WeaponData) -> void:
 
 	if InventoryManager.has_method(&"equip_weapon"):
 		InventoryManager.call(&"equip_weapon", weapon)
-	elif InventoryManager.get(&"equipped_weapon") != null:
+	elif _has_property(InventoryManager, &"equipped_weapon"):
 		InventoryManager.set(&"equipped_weapon", weapon)
 
 	var tree: SceneTree = get_tree()
@@ -443,10 +734,85 @@ func _apply_restored_weapon(weapon: WeaponData) -> void:
 	for child: Node in player.get_children():
 		if child is WeaponManager:
 			var wm: WeaponManager = child as WeaponManager
-			if wm.has_method(&"equip_weapon"):
-				wm.call(&"equip_weapon", weapon)
-			elif wm.get(&"weapon_data") != null:
-				wm.set(&"weapon_data", weapon)
-			elif wm.get(&"equipped_weapon") != null:
-				wm.set(&"equipped_weapon", weapon)
+			if wm.current_weapon != weapon:
+				if wm.has_method(&"equip_weapon"):
+					wm.call(&"equip_weapon", weapon)
+				elif _has_property(wm, &"weapon_data"):
+					wm.set(&"weapon_data", weapon)
+				elif _has_property(wm, &"equipped_weapon"):
+					wm.set(&"equipped_weapon", weapon)
 			break
+
+
+func _sync_inventory_owned_weapons() -> void:
+	if not _has_property(InventoryManager, &"owned_weapons"):
+		return
+	var target: Variant = InventoryManager.get(&"owned_weapons")
+	if target is Array:
+		var arr: Array = target as Array
+		arr.clear()
+		for id: String in owned_weapon_ids:
+			arr.append(id)
+
+
+func _get_current_scene_path() -> String:
+	var tree: SceneTree = get_tree()
+	if tree != null and tree.current_scene != null:
+		var current_path: String = tree.current_scene.scene_file_path
+		if not current_path.is_empty():
+			return sanitize_scene_path(current_path)
+	return sanitize_scene_path(last_scene_path)
+
+
+func _preserve_audio_settings() -> void:
+	var audio_manager: Node = get_node_or_null("/root/AudioManager")
+	if audio_manager != null and audio_manager.has_method(&"save_audio_settings"):
+		audio_manager.call(&"save_audio_settings")
+
+
+func _weapon_stem(weapon: WeaponData) -> String:
+	if weapon == null:
+		return ""
+	if not weapon.resource_path.is_empty():
+		return weapon.resource_path.get_file().get_basename()
+	return String(weapon.name).strip_edges()
+
+
+func _normalize_weapon_id(raw_id: String) -> String:
+	var trimmed: String = raw_id.strip_edges()
+	if trimmed.is_empty():
+		return ""
+	if trimmed.begins_with("res://") or trimmed.ends_with(".tres"):
+		return trimmed.get_file().get_basename()
+	return trimmed
+
+
+func _has_property(obj: Object, prop_name: StringName) -> bool:
+	if obj == null:
+		return false
+	for prop_info: Dictionary in obj.get_property_list():
+		if StringName(str(prop_info.get("name", ""))) == prop_name:
+			return true
+	return false
+
+
+func _to_int(value: Variant, default_val: int = 0) -> int:
+	if value is int:
+		return value as int
+	if value is float:
+		return int(value as float)
+	if value is String:
+		var text: String = (value as String).strip_edges()
+		if text.is_valid_int():
+			return text.to_int()
+		if text.is_valid_float():
+			return int(text.to_float())
+	return default_val
+
+
+func _as_string(value: Variant, default_val: String = "") -> String:
+	if value is String:
+		return value as String
+	if value is StringName:
+		return String(value as StringName)
+	return default_val

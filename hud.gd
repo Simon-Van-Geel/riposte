@@ -81,6 +81,8 @@ func _ready() -> void:
 	QuestManager.quest_started.connect(_on_quest_started)
 	QuestManager.quest_updated.connect(_on_quest_updated)
 	QuestManager.quest_completed.connect(_on_quest_completed)
+	if not QuestManager.quests_restored.is_connected(_refresh_quest_display):
+		QuestManager.quests_restored.connect(_refresh_quest_display)
 
 	SPManager.sp_unlocked.connect(_on_sp_unlocked)
 	SPManager.sp_toggled.connect(_on_sp_toggled)

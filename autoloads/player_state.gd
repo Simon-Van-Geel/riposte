@@ -154,17 +154,22 @@ func trigger_death() -> void:
 
 	is_dead = true
 	current_hp = 0
+	Engine.time_scale = 1.0
+	if get_tree() != null:
+		get_tree().paused = false
 	SPManager.deactivate_sp()
 	hp_changed.emit(current_hp, max_hp)
 
 	print("[PlayerState] Le joueur est mort ! Retour au village dans %.1fs..." % RESPAWN_DELAY)
 	player_died.emit()
 
-	await get_tree().create_timer(RESPAWN_DELAY).timeout
+	await get_tree().create_timer(RESPAWN_DELAY, true, false, true).timeout
 	if not is_inside_tree():
 		return
 
 	rest_at_fountain()
 	is_dead = false
+	Engine.time_scale = 1.0
+	get_tree().paused = false
 	player_respawned.emit()
 	get_tree().call_deferred(&"change_scene_to_file", VILLAGE_SCENE_PATH)

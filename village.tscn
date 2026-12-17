@@ -69,7 +69,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.671623, -0.097046375, 2.99
 
 [node name="Portal" parent="." unique_id=2119132973 instance=ExtResource("4_xyni6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.36977, -9.536743e-07, -1.966404)
-target_scene_path = "uid://b1ysyjb0xabi6"
+target_scene_path = "res://floor_1.tscn"
 portal_label = "Entrer dans le donjon"
 
 [node name="Player" parent="." unique_id=82205051 instance=ExtResource("5_e1lbn")]
