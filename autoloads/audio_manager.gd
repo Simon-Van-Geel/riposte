@@ -45,6 +45,26 @@ func _ready() -> void:
 	load_audio_settings()
 
 
+func _exit_tree() -> void:
+	if _music_fade_tween != null and _music_fade_tween.is_valid():
+		_music_fade_tween.kill()
+	_music_fade_tween = null
+
+	for player: AudioStreamPlayer in _music_players:
+		if is_instance_valid(player):
+			player.stop()
+			player.stream = null
+
+	for player: AudioStreamPlayer in _sfx_pool:
+		if is_instance_valid(player):
+			player.stop()
+			player.stream = null
+
+	_active_music_index = -1
+	_current_music_id = &""
+	_library = null
+
+
 # ── Public API ───────────────────────────────────────────
 
 ## Plays the SFX identified by [param sfx_id] with random pitch variation and retrigger protection.
@@ -98,6 +118,10 @@ func play_music(track_id: StringName, fade_duration: float = 1.0) -> void:
 
 	var stream: AudioStream = _library.get_music_stream(track_id)
 	if stream == null:
+		return
+
+	if _is_headless_audio():
+		_current_music_id = track_id
 		return
 
 	if (
@@ -346,3 +370,7 @@ func _stop_player_if_inactive(player: AudioStreamPlayer) -> void:
 func _stop_all_inactive_music_players() -> void:
 	for player: AudioStreamPlayer in _music_players:
 		_stop_player_if_inactive(player)
+
+
+func _is_headless_audio() -> bool:
+	return DisplayServer.get_name() == "headless"

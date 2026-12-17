@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" path="res://portal.tscn" id="2_portal"]
 [ext_resource type="PackedScene" uid="uid://beg5l5n0ssuhm" path="res://player.tscn" id="3_player"]
 [ext_resource type="Script" path="res://scene_music.gd" id="4_scene_music"]
+[ext_resource type="PackedScene" path="res://ennemy_skeleton.tscn" id="5_skeleton"]
+[ext_resource type="PackedScene" path="res://ennemy_skeleton_mage.tscn" id="6_skeleton_mage"]
+[ext_resource type="PackedScene" path="res://boss_skeleton_lord.tscn" id="7_boss_skeleton"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_floor2"]
 sky_top_color = Color(0.06, 0.05, 0.14, 1)
@@ -23,7 +26,7 @@ ambient_light_energy = 0.55
 glow_enabled = true
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_floor2"]
-vertices = PackedVector3Array(-11.5, 0.5, 11.5, 11.5, 0.5, 11.5, 11.5, 0.5, -11.5, -11.5, 0.5, -11.5)
+vertices = PackedVector3Array(-23.5, 0.5, 11.5, 23.5, 0.5, 11.5, 23.5, 0.5, -35.5, -23.5, 0.5, -35.5)
 polygons = [PackedInt32Array(3, 2, 1, 0)]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dark_stone"]
@@ -32,10 +35,10 @@ roughness = 0.92
 
 [sub_resource type="BoxMesh" id="BoxMesh_arrival_platform"]
 material = SubResource("StandardMaterial3D_dark_stone")
-size = Vector3(24, 1, 24)
+size = Vector3(48, 1, 48)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_arrival_platform"]
-size = Vector3(24, 1, 24)
+size = Vector3(48, 1, 48)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_border_stone"]
 albedo_color = Color(0.12, 0.13, 0.19, 1)
@@ -43,17 +46,17 @@ roughness = 0.94
 
 [sub_resource type="BoxMesh" id="BoxMesh_wall_ns"]
 material = SubResource("StandardMaterial3D_border_stone")
-size = Vector3(25, 1, 0.5)
+size = Vector3(49, 1, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_ns"]
-size = Vector3(25, 3.5, 0.5)
+size = Vector3(49, 3.5, 0.5)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wall_ew"]
 material = SubResource("StandardMaterial3D_border_stone")
-size = Vector3(0.5, 1, 24.5)
+size = Vector3(0.5, 1, 48.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_ew"]
-size = Vector3(0.5, 3.5, 24.5)
+size = Vector3(0.5, 3.5, 48.5)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ruin_pillar"]
 albedo_color = Color(0.22, 0.21, 0.3, 1)
@@ -91,7 +94,7 @@ environment = SubResource("Environment_floor2")
 navigation_mesh = SubResource("NavigationMesh_floor2")
 
 [node name="ArrivalPlatform" type="StaticBody3D" parent="NavigationRegion3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -12)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/ArrivalPlatform"]
 mesh = SubResource("BoxMesh_arrival_platform")
@@ -111,27 +114,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 12.25)
 shape = SubResource("BoxShape3D_wall_ns")
 
 [node name="NorthWallMesh" type="MeshInstance3D" parent="NavigationRegion3D/PerimeterWalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -12.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -36.25)
 mesh = SubResource("BoxMesh_wall_ns")
 
 [node name="NorthWallCol" type="CollisionShape3D" parent="NavigationRegion3D/PerimeterWalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -12.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -36.25)
 shape = SubResource("BoxShape3D_wall_ns")
 
 [node name="WestWallMesh" type="MeshInstance3D" parent="NavigationRegion3D/PerimeterWalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.25, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.25, 0.5, -12)
 mesh = SubResource("BoxMesh_wall_ew")
 
 [node name="WestWallCol" type="CollisionShape3D" parent="NavigationRegion3D/PerimeterWalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.25, 1.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.25, 1.75, -12)
 shape = SubResource("BoxShape3D_wall_ew")
 
 [node name="EastWallMesh" type="MeshInstance3D" parent="NavigationRegion3D/PerimeterWalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 0.5, -12)
 mesh = SubResource("BoxMesh_wall_ew")
 
 [node name="EastWallCol" type="CollisionShape3D" parent="NavigationRegion3D/PerimeterWalls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 1.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 1.75, -12)
 shape = SubResource("BoxShape3D_wall_ew")
 
 [node name="RuinPillars" type="Node3D" parent="NavigationRegion3D"]
@@ -187,3 +190,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 2)
 [node name="SceneMusic" type="Node" parent="."]
 script = ExtResource("4_scene_music")
 track_id = &"floor_1"
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="EnemySkeleton" parent="Enemies" instance=ExtResource("5_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -12)
+
+[node name="EnemySkeletonMage" parent="Enemies" instance=ExtResource("6_skeleton_mage")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -12)
+
+[node name="BossSkeletonLord" parent="Enemies" instance=ExtResource("7_boss_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
