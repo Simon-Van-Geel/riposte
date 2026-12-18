@@ -28,6 +28,7 @@ extends Resource
 @export var music_menu: AudioStream = null
 @export var music_village: AudioStream = null
 @export var music_floor_1: AudioStream = null
+@export var music_floor_2: AudioStream = null
 @export var music_boss: AudioStream = null
 
 
@@ -75,6 +76,8 @@ func get_music_stream(track_id: StringName) -> AudioStream:
 			return music_village
 		&"floor_1":
 			return music_floor_1
+		&"floor_2":
+			return music_floor_2
 		&"boss":
 			return music_boss
 		_:

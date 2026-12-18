@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood_dark"]
+albedo_color = Color(0.24, 0.17, 0.12, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood_light"]
+albedo_color = Color(0.36, 0.25, 0.17, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_roof_cloth"]
+albedo_color = Color(0.23, 0.21, 0.29, 1)
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="BoxMesh_post_front"]
+material = SubResource("StandardMaterial3D_wood_dark")
+size = Vector3(0.18, 2.85, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_post_back"]
+material = SubResource("StandardMaterial3D_wood_dark")
+size = Vector3(0.18, 2.5, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_beam"]
+material = SubResource("StandardMaterial3D_wood_dark")
+size = Vector3(3.7, 0.16, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof"]
+material = SubResource("StandardMaterial3D_roof_cloth")
+size = Vector3(4.1, 0.14, 2.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_table_top"]
+material = SubResource("StandardMaterial3D_wood_light")
+size = Vector3(2.2, 0.12, 0.85)
+
+[sub_resource type="BoxMesh" id="BoxMesh_table_leg"]
+material = SubResource("StandardMaterial3D_wood_dark")
+size = Vector3(0.14, 0.8, 0.72)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crate"]
+material = SubResource("StandardMaterial3D_wood_light")
+size = Vector3(0.65, 0.65, 0.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_back_post"]
+size = Vector3(0.24, 2.5, 0.24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_counter"]
+size = Vector3(3.05, 0.92, 0.92)
+
+[node name="PropTownShelter" type="Node3D"]
+
+[node name="PostFrontLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 1.425, 1.15)
+mesh = SubResource("BoxMesh_post_front")
+
+[node name="PostFrontRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.425, 1.15)
+mesh = SubResource("BoxMesh_post_front")
+
+[node name="PostBackLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 1.25, -1.15)
+mesh = SubResource("BoxMesh_post_back")
+
+[node name="PostBackRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.25, -1.15)
+mesh = SubResource("BoxMesh_post_back")
+
+[node name="BeamFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.77, 1.15)
+mesh = SubResource("BoxMesh_beam")
+
+[node name="BeamBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, -1.15)
+mesh = SubResource("BoxMesh_beam")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9886, 0.1504, 0, -0.1504, 0.9886, 0, 2.74, 0)
+mesh = SubResource("BoxMesh_roof")
+
+[node name="TableTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.86, -0.68)
+mesh = SubResource("BoxMesh_table_top")
+
+[node name="TableLegLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0.4, -0.68)
+mesh = SubResource("BoxMesh_table_leg")
+
+[node name="TableLegRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.4, -0.68)
+mesh = SubResource("BoxMesh_table_leg")
+
+[node name="Crate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.18, 0.325, -0.72)
+mesh = SubResource("BoxMesh_crate")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="BackPostLeftCollision" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 1.25, -1.15)
+shape = SubResource("BoxShape3D_back_post")
+
+[node name="BackPostRightCollision" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.25, -1.15)
+shape = SubResource("BoxShape3D_back_post")
+
+[node name="CounterCollision" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, -0.7)
+shape = SubResource("BoxShape3D_counter")

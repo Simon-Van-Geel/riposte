@@ -116,7 +116,7 @@ func play_music(track_id: StringName, fade_duration: float = 1.0) -> void:
 	if _library == null:
 		return
 
-	var stream: AudioStream = _library.get_music_stream(track_id)
+	var stream: AudioStream = _resolve_music_stream(track_id)
 	if stream == null:
 		return
 
@@ -125,11 +125,12 @@ func play_music(track_id: StringName, fade_duration: float = 1.0) -> void:
 		return
 
 	if (
-		_current_music_id == track_id
-		and _active_music_index >= 0
+		_active_music_index >= 0
 		and _active_music_index < _music_players.size()
 		and _music_players[_active_music_index].playing
+		and (_current_music_id == track_id or _music_players[_active_music_index].stream == stream)
 	):
+		_current_music_id = track_id
 		return
 
 	if _music_fade_tween != null and _music_fade_tween.is_valid():
@@ -331,6 +332,16 @@ func _init_music_players() -> void:
 		player.finished.connect(_on_music_player_finished.bind(player))
 		add_child(player)
 		_music_players.append(player)
+
+
+func _resolve_music_stream(track_id: StringName) -> AudioStream:
+	if _library == null:
+		return null
+	if track_id == &"floor_2":
+		if _library.music_floor_2 != null:
+			return _library.music_floor_2
+		return _library.music_floor_1
+	return _library.get_music_stream(track_id)
 
 
 func _resolve_music_bus() -> StringName:

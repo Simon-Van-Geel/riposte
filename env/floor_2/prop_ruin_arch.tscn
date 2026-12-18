@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone_dark"]
+albedo_color = Color(0.26, 0.28, 0.33, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone_worn"]
+albedo_color = Color(0.35, 0.37, 0.42, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_moss"]
+albedo_color = Color(0.14, 0.24, 0.17, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar_base"]
+material = SubResource("StandardMaterial3D_stone_dark")
+size = Vector3(1.7, 0.4, 1.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar_shaft"]
+material = SubResource("StandardMaterial3D_stone_worn")
+size = Vector3(1.4, 4.2, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lintel"]
+material = SubResource("StandardMaterial3D_stone_dark")
+size = Vector3(9.2, 0.65, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_keystone"]
+material = SubResource("StandardMaterial3D_stone_worn")
+size = Vector3(1.4, 0.85, 1.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_finial"]
+material = SubResource("StandardMaterial3D_stone_worn")
+size = Vector3(0.75, 0.65, 0.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_moss"]
+material = SubResource("StandardMaterial3D_moss")
+size = Vector3(1.1, 0.08, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pillar"]
+size = Vector3(1.6, 4.6, 1.6)
+
+[node name="PropRuinArch" type="Node3D"]
+
+[node name="LeftBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 0.2, 0)
+mesh = SubResource("BoxMesh_pillar_base")
+
+[node name="LeftShaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 2.5, 0)
+mesh = SubResource("BoxMesh_pillar_shaft")
+
+[node name="RightBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0.2, 0)
+mesh = SubResource("BoxMesh_pillar_base")
+
+[node name="RightShaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 2.5, 0)
+mesh = SubResource("BoxMesh_pillar_shaft")
+
+[node name="Lintel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.925, 0)
+mesh = SubResource("BoxMesh_lintel")
+
+[node name="Keystone" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.98, 0)
+mesh = SubResource("BoxMesh_keystone")
+
+[node name="LeftFinial" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 5.575, 0)
+mesh = SubResource("BoxMesh_finial")
+
+[node name="RightFinial" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 5.575, 0)
+mesh = SubResource("BoxMesh_finial")
+
+[node name="MossTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 5.27, 0.35)
+mesh = SubResource("BoxMesh_moss")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="LeftCollision" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 2.3, 0)
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="RightCollision" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 2.3, 0)
+shape = SubResource("BoxShape3D_pillar")
