@@ -7,6 +7,8 @@ const WEAPON_TIER_PATHS: PackedStringArray = [
 	"res://data/weapons/epee_basique.tres",
 	"res://data/weapons/sword_floor1_mid.tres",
 	"res://data/weapons/sword_floor1_boss.tres",
+	"res://data/weapons/sword_floor2_mid.tres",
+	"res://data/weapons/sword_floor2_boss.tres",
 ]
 
 # ── Inspector configuration ──────────────────────────────
@@ -32,6 +34,8 @@ func _ready() -> void:
 	if not InventoryManager.equipped_weapon_changed.is_connected(_on_equipped_weapon_changed):
 		InventoryManager.equipped_weapon_changed.connect(_on_equipped_weapon_changed)
 	PlayerState.hp_changed.connect(_on_player_hp_changed)
+	if not PlayerState.floor_unlocked.is_connected(_on_floor_unlocked):
+		PlayerState.floor_unlocked.connect(_on_floor_unlocked)
 
 	if _interaction_zone != null:
 		_interaction_zone.body_entered.connect(_on_interaction_zone_body_entered)
@@ -126,28 +130,59 @@ func _buy_next_weapon() -> void:
 	_refresh_label()
 
 
-func _get_current_weapon_tier_index() -> int:
+func _get_active_weapon() -> WeaponData:
 	var active_weapon: WeaponData = InventoryManager.equipped_weapon
 	if active_weapon == null and _weapon_manager != null and is_instance_valid(_weapon_manager):
 		active_weapon = _weapon_manager.current_weapon
+	return active_weapon
+
+
+func _get_available_weapons() -> Array[WeaponData]:
+	var available: Array[WeaponData] = []
+	var active_weapon: WeaponData = _get_active_weapon()
+	var active_path: String = active_weapon.resource_path if active_weapon != null else ""
+
+	for weapon_path: String in WEAPON_TIER_PATHS:
+		if not ResourceLoader.exists(weapon_path):
+			continue
+		var weapon: WeaponData = load(weapon_path) as WeaponData
+		if weapon == null:
+			continue
+		var is_owned: bool = (not active_path.is_empty() and weapon.resource_path == active_path)
+		if is_owned or PlayerState.is_floor_unlocked(maxi(1, weapon.required_floor)):
+			available.append(weapon)
+
+	available.sort_custom(func(a: WeaponData, b: WeaponData) -> bool:
+		if a.sp_cost == b.sp_cost:
+			return a.base_damage < b.base_damage
+		return a.sp_cost < b.sp_cost
+	)
+	return available
+
+
+func _get_current_weapon_tier_index(weapons: Array[WeaponData] = []) -> int:
+	if weapons.is_empty():
+		return -1
+	var active_weapon: WeaponData = _get_active_weapon()
 	if active_weapon == null:
 		return 0
 
 	var active_path: String = active_weapon.resource_path
-	for i: int in range(WEAPON_TIER_PATHS.size()):
-		if WEAPON_TIER_PATHS[i] == active_path:
+	for i: int in range(weapons.size()):
+		if weapons[i].resource_path == active_path:
 			return i
 	return 0
 
 
 func _get_next_weapon_tier() -> WeaponData:
-	var next_index: int = _get_current_weapon_tier_index() + 1
-	if next_index >= WEAPON_TIER_PATHS.size():
+	var available: Array[WeaponData] = _get_available_weapons()
+	var current_index: int = _get_current_weapon_tier_index(available)
+	if current_index < 0:
 		return null
-	var next_path: String = WEAPON_TIER_PATHS[next_index]
-	if not ResourceLoader.exists(next_path):
+	var next_index: int = current_index + 1
+	if next_index >= available.size():
 		return null
-	return load(next_path) as WeaponData
+	return available[next_index]
 
 
 func _resolve_weapon_manager() -> void:
@@ -192,6 +227,10 @@ func _on_player_hp_changed(_current: int, _max_val: int) -> void:
 	_refresh_label()
 
 
+func _on_floor_unlocked(_floor_index: int) -> void:
+	_refresh_label()
+
+
 func _refresh_label() -> void:
 	if _label_3d == null:
 		return
@@ -206,8 +245,12 @@ func _refresh_label() -> void:
 	var armor_cost: int = PlayerState.get_armor_upgrade_cost()
 	var ore: int = InventoryManager.get_resource("minerai")
 	var gold: int = InventoryManager.get_gold()
-	var next_weapon: WeaponData = _get_next_weapon_tier()
-	var next_tier_num: int = _get_current_weapon_tier_index() + 2
+	var available: Array[WeaponData] = _get_available_weapons()
+	var current_index: int = _get_current_weapon_tier_index(available)
+	var next_weapon: WeaponData = null
+	if current_index >= 0 and current_index + 1 < available.size():
+		next_weapon = available[current_index + 1]
+	var next_tier_num: int = current_index + 2
 
 	if _player_in_zone:
 		var weapon_shop_line: String = "\nArme Palier max atteinte"

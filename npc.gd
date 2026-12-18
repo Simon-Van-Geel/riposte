@@ -8,11 +8,17 @@ const FLOOR1_QUEST_CHAIN_PATHS: PackedStringArray = [
 	"res://data/quests/quest_f1_orc.tres",
 	"res://data/quests/quest_f1_boss.tres",
 ]
+const FLOOR2_QUEST_CHAIN_PATHS: PackedStringArray = [
+	"res://data/quests/quest_f2_warrior.tres",
+	"res://data/quests/quest_f2_mage.tres",
+	"res://data/quests/quest_f2_boss.tres",
+]
 
 # ── Inspector configuration ──────────────────────────────
 @export var npc_name: String = "Maître des Quêtes"
 @export var quest_to_give: QuestData
 @export var quest_chain: Array[QuestData] = []
+@export var assigned_quest_ids: Array[String] = []
 
 @export_group("Animations")
 @export var anim_idle: StringName = &"Idle_A"
@@ -45,6 +51,8 @@ func _ready() -> void:
 		QuestManager.quest_completed.connect(_on_quest_state_changed)
 	if not QuestManager.quests_restored.is_connected(_on_quests_restored):
 		QuestManager.quests_restored.connect(_on_quests_restored)
+	if not PlayerState.floor_unlocked.is_connected(_on_floor_unlocked):
+		PlayerState.floor_unlocked.connect(_on_floor_unlocked)
 
 	await get_tree().physics_frame
 	if _interaction_zone != null:
@@ -124,6 +132,23 @@ func _get_quest_pool() -> Array[QuestData]:
 	var pool: Array[QuestData] = []
 	var seen_ids: Dictionary = {}
 
+	if not assigned_quest_ids.is_empty():
+		var game_data: Node = get_node_or_null("/root/GameData")
+		for raw_id: String in assigned_quest_ids:
+			var quest_id: String = raw_id.strip_edges()
+			if quest_id.is_empty() or seen_ids.has(quest_id):
+				continue
+			var quest: QuestData = null
+			if game_data != null and game_data.has_method(&"get_quest"):
+				quest = game_data.call(&"get_quest", quest_id) as QuestData
+			if quest == null:
+				quest = QuestManager.get_quest_data(quest_id)
+			if quest == null or quest.quest_id.is_empty():
+				continue
+			seen_ids[quest.quest_id] = true
+			pool.append(quest)
+		return pool
+
 	if not quest_chain.is_empty():
 		for quest: QuestData in quest_chain:
 			if quest == null or quest.quest_id.is_empty() or seen_ids.has(quest.quest_id):
@@ -132,7 +157,7 @@ func _get_quest_pool() -> Array[QuestData]:
 			pool.append(quest)
 		return pool
 
-	for chain_quest: QuestData in _get_default_floor1_chain():
+	for chain_quest: QuestData in _get_default_progression_chain():
 		if chain_quest == null or chain_quest.quest_id.is_empty() or seen_ids.has(chain_quest.quest_id):
 			continue
 		seen_ids[chain_quest.quest_id] = true
@@ -148,10 +173,10 @@ func _get_quest_pool() -> Array[QuestData]:
 	return pool
 
 
-func _get_default_floor1_chain() -> Array[QuestData]:
+func _get_default_progression_chain() -> Array[QuestData]:
 	var game_data: Node = get_node_or_null("/root/GameData")
-	if game_data != null and game_data.has_method(&"get_floor1_quest_chain"):
-		var gd_chain: Variant = game_data.call(&"get_floor1_quest_chain")
+	if game_data != null and game_data.has_method(&"get_progression_quests"):
+		var gd_chain: Variant = game_data.call(&"get_progression_quests")
 		if gd_chain is Array:
 			var typed_chain: Array[QuestData] = []
 			for entry: Variant in gd_chain as Array:
@@ -160,13 +185,34 @@ func _get_default_floor1_chain() -> Array[QuestData]:
 			if not typed_chain.is_empty():
 				return typed_chain
 
+	var combined: Array[QuestData] = []
+	var seen_ids: Dictionary = {}
+	if game_data != null:
+		for method_name: StringName in [&"get_floor1_quest_chain", &"get_floor2_quest_chain"]:
+			if not game_data.has_method(method_name):
+				continue
+			var gd_floor_chain: Variant = game_data.call(method_name)
+			if gd_floor_chain is Array:
+				for entry: Variant in gd_floor_chain as Array:
+					var q: QuestData = entry as QuestData
+					if q == null or q.quest_id.is_empty() or seen_ids.has(q.quest_id):
+						continue
+					seen_ids[q.quest_id] = true
+					combined.append(q)
+	if not combined.is_empty():
+		return combined
+
 	var fallback: Array[QuestData] = []
-	for path: String in FLOOR1_QUEST_CHAIN_PATHS:
+	var all_paths: PackedStringArray = PackedStringArray()
+	all_paths.append_array(FLOOR1_QUEST_CHAIN_PATHS)
+	all_paths.append_array(FLOOR2_QUEST_CHAIN_PATHS)
+	for path: String in all_paths:
 		var quest_id: String = path.get_file().get_basename()
 		var quest: QuestData = QuestManager.get_quest_data(quest_id)
 		if quest == null and ResourceLoader.exists(path):
 			quest = load(path) as QuestData
-		if quest != null:
+		if quest != null and not quest.quest_id.is_empty() and not seen_ids.has(quest.quest_id):
+			seen_ids[quest.quest_id] = true
 			fallback.append(quest)
 	return fallback
 
@@ -182,6 +228,11 @@ func _on_quest_progress_changed(_quest: QuestData, _current: int, _required: int
 
 
 func _on_quests_restored() -> void:
+	_refresh_label()
+	_refresh_quest_indicator()
+
+
+func _on_floor_unlocked(_floor_index: int) -> void:
 	_refresh_label()
 	_refresh_quest_indicator()
 
@@ -202,10 +253,11 @@ func _compute_quest_indicator_state() -> StringName:
 		QuestManager.register_quest(quest)
 
 	for quest: QuestData in pool:
+		if QuestManager.is_quest_ready_to_turn_in(quest.quest_id):
+			return &"ready"
+
+	for quest: QuestData in pool:
 		if QuestManager.is_quest_active(quest.quest_id):
-			var progress: int = QuestManager.get_quest_progress(quest.quest_id)
-			if progress >= quest.required_amount:
-				return &"ready"
 			return &"in_progress"
 
 	if QuestManager.get_next_available_quest(pool) != null:

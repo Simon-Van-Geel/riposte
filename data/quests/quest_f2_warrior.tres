@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" uid="uid://csn3a4lowl46c" path="res://resources/quest_data.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+quest_id = "quest_f2_warrior"
+title = "[TODO: Quete F2-1 - Guerriers Squelettes]"
+description = "[TODO: Description Quete F2-1]"
+required_floor = 2
+target_id = "skeleton_warrior"
+required_amount = 5
+reward_gold = 110
+reward_xp = 220
+metadata/_custom_type_script = "uid://csn3a4lowl46c"

@@ -44,16 +44,16 @@ anim_hit = &"Hit_A"
 anim_death = &"Death_A"
 anim_attack_speed = 1.2
 attack_hit_delay = 0.22
-max_hp = 95
+max_hp = 130
 aggro_range = 7.5
 move_speed = 4.4
 attack_range = 1.9
-attack_damage = 18
+attack_damage = 20
 attack_cooldown = 1.0
 drop_amount = 2
 loot_drop_chance = 0.7
-gold_reward = 25
-xp_reward = 35
+gold_reward = 110
+xp_reward = 45
 show_telegraph = true
 telegraph_radius = 1.5
 telegraph_forward_offset = 0.75
@@ -72,7 +72,7 @@ libraries/ = SubResource("AnimationLibrary_skeleton_warrior")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 95
+max_health = 130
 
 [node name="FloatingHealth" type="Node3D" parent="." node_paths=PackedStringArray("health_component", "viewport", "health_bar", "health_sprite", "health_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
@@ -95,8 +95,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
-max_value = 95.0
-value = 95.0
+max_value = 130.0
+value = 130.0
 show_percentage = false
 
 [node name="HealthLabel" type="Label" parent="FloatingHealth/HealthViewport/HealthBar"]
@@ -106,7 +106,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "95 / 95"
+text = "130 / 130"
 horizontal_alignment = 1
 vertical_alignment = 1
 

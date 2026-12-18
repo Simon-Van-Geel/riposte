@@ -40,15 +40,15 @@ collision_layer = 4
 script = ExtResource("1_ranged")
 visual_root = NodePath("VisualRoot")
 enemy_id = "skeleton_mage"
-max_hp = 75.0
-attack_damage = 16.0
+max_hp = 100.0
+attack_damage = 24.0
 move_speed = 3.2
 preferred_range = 9.5
 retreat_range = 4.5
 aggro_range = 12.0
 projectile_scene = ExtResource("4_projectile")
-xp_reward = 40
-gold_reward = 30
+xp_reward = 60
+gold_reward = 120
 drop_amount = 2
 loot_drop_chance = 0.7
 
@@ -66,7 +66,7 @@ libraries/ = SubResource("AnimationLibrary_skeleton_mage")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 75
+max_health = 100
 
 [node name="FloatingHealth" type="Node3D" parent="." node_paths=PackedStringArray("health_component", "viewport", "health_bar", "health_sprite", "health_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
@@ -89,8 +89,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
-max_value = 75.0
-value = 75.0
+max_value = 100.0
+value = 100.0
 show_percentage = false
 
 [node name="HealthLabel" type="Label" parent="FloatingHealth/HealthViewport/HealthBar"]
@@ -100,7 +100,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "75 / 75"
+text = "100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
 

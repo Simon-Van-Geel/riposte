@@ -40,14 +40,14 @@ collision_layer = 4
 script = ExtResource("1_boss")
 visual_root = NodePath("VisualRoot")
 enemy_id = "skeleton_lord"
-max_hp = 380.0
-melee_damage = 28.0
-ranged_damage = 18.0
+max_hp = 720.0
+melee_damage = 38.0
+ranged_damage = 24.0
 aggro_range = 14.0
 melee_range = 3.8
 projectile_scene = ExtResource("4_projectile")
-xp_reward = 180
-gold_reward = 140
+xp_reward = 300
+gold_reward = 300
 unlocks_floor_index = 3
 drop_amount = 10
 loot_drop_chance = 1.0
@@ -66,7 +66,7 @@ libraries/ = SubResource("AnimationLibrary_boss_skeleton_lord")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 380
+max_health = 720
 
 [node name="FloatingHealth" type="Node3D" parent="." node_paths=PackedStringArray("health_component", "viewport", "health_bar", "health_sprite", "health_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
@@ -89,8 +89,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
-max_value = 380.0
-value = 380.0
+max_value = 720.0
+value = 720.0
 show_percentage = false
 
 [node name="HealthLabel" type="Label" parent="FloatingHealth/HealthViewport/HealthBar"]
@@ -100,7 +100,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "380 / 380"
+text = "720 / 720"
 horizontal_alignment = 1
 vertical_alignment = 1
 

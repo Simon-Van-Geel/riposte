@@ -14,6 +14,8 @@ const WEAPON_PATHS: PackedStringArray = [
 	"res://data/weapons/epee_basique.tres",
 	"res://data/weapons/sword_floor1_mid.tres",
 	"res://data/weapons/sword_floor1_boss.tres",
+	"res://data/weapons/sword_floor2_mid.tres",
+	"res://data/weapons/sword_floor2_boss.tres",
 ]
 const QUEST_PATHS: PackedStringArray = [
 	"res://data/quests/test_mannequin.tres",
@@ -21,11 +23,19 @@ const QUEST_PATHS: PackedStringArray = [
 	"res://data/quests/quest_f1_mushnub.tres",
 	"res://data/quests/quest_f1_orc.tres",
 	"res://data/quests/quest_f1_boss.tres",
+	"res://data/quests/quest_f2_warrior.tres",
+	"res://data/quests/quest_f2_mage.tres",
+	"res://data/quests/quest_f2_boss.tres",
 ]
 const FLOOR1_QUEST_CHAIN_PATHS: PackedStringArray = [
 	"res://data/quests/quest_f1_mushnub.tres",
 	"res://data/quests/quest_f1_orc.tres",
 	"res://data/quests/quest_f1_boss.tres",
+]
+const FLOOR2_QUEST_CHAIN_PATHS: PackedStringArray = [
+	"res://data/quests/quest_f2_warrior.tres",
+	"res://data/quests/quest_f2_mage.tres",
+	"res://data/quests/quest_f2_boss.tres",
 ]
 const FLOOR_DEFINITIONS: Array = [
 	{
@@ -52,6 +62,7 @@ var weapons_by_id: Dictionary = {}
 var quests: Array[QuestData] = []
 var quests_by_id: Dictionary = {}
 var floor1_quest_chain: Array[QuestData] = []
+var floor2_quest_chain: Array[QuestData] = []
 var equipped_weapon: WeaponData = null
 var floors: Array[Dictionary] = []
 var _floors_by_index: Dictionary = {}
@@ -99,6 +110,28 @@ func get_all_quests() -> Array[QuestData]:
 ## Returns the ordered Floor 1 quest chain ([QuestData] array).
 func get_floor1_quest_chain() -> Array[QuestData]:
 	return floor1_quest_chain.duplicate()
+
+
+## Returns the ordered Floor 2 quest chain ([QuestData] array).
+func get_floor2_quest_chain() -> Array[QuestData]:
+	return floor2_quest_chain.duplicate()
+
+
+## Returns the combined Floor 1 -> Floor 2 progression quest chain without duplicates.
+func get_progression_quests() -> Array[QuestData]:
+	var result: Array[QuestData] = []
+	var seen_ids: Dictionary = {}
+	for quest: QuestData in floor1_quest_chain:
+		if quest == null or quest.quest_id.is_empty() or seen_ids.has(quest.quest_id):
+			continue
+		seen_ids[quest.quest_id] = true
+		result.append(quest)
+	for quest: QuestData in floor2_quest_chain:
+		if quest == null or quest.quest_id.is_empty() or seen_ids.has(quest.quest_id):
+			continue
+		seen_ids[quest.quest_id] = true
+		result.append(quest)
+	return result
 
 
 ## Returns all registered floors sorted by ascending [code]index[/code].
@@ -167,6 +200,7 @@ func _load_quests() -> void:
 	quests.clear()
 	quests_by_id.clear()
 	floor1_quest_chain.clear()
+	floor2_quest_chain.clear()
 
 	var quests_by_path: Dictionary = {}
 	for path: String in QUEST_PATHS:
@@ -188,3 +222,10 @@ func _load_quests() -> void:
 			chain_quest = load(chain_path) as QuestData
 		if chain_quest != null:
 			floor1_quest_chain.append(chain_quest)
+
+	for chain_path: String in FLOOR2_QUEST_CHAIN_PATHS:
+		var chain_quest: QuestData = quests_by_path.get(chain_path, null) as QuestData
+		if chain_quest == null and ResourceLoader.exists(chain_path):
+			chain_quest = load(chain_path) as QuestData
+		if chain_quest != null:
+			floor2_quest_chain.append(chain_quest)

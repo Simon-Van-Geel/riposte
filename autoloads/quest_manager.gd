@@ -19,6 +19,9 @@ const DEFAULT_QUEST_PATHS: PackedStringArray = [
 	"res://data/quests/quest_f1_mushnub.tres",
 	"res://data/quests/quest_f1_orc.tres",
 	"res://data/quests/quest_f1_boss.tres",
+	"res://data/quests/quest_f2_warrior.tres",
+	"res://data/quests/quest_f2_mage.tres",
+	"res://data/quests/quest_f2_boss.tres",
 ]
 
 # ── Internal state ───────────────────────────────────────
@@ -75,8 +78,9 @@ func start_quest(quest: QuestData) -> void:
 		return
 
 	if not is_quest_unlocked(quest.quest_id):
-		push_warning("[QuestManager] Quête '%s' verrouillée : prérequis '%s' non terminé." % [
+		push_warning("[QuestManager] Quête '%s' verrouillée : étage requis %d ou prérequis '%s' non terminé." % [
 			quest.title,
+			quest.required_floor,
 			quest.prerequisite_quest_id,
 		])
 		return
@@ -153,12 +157,14 @@ func turn_in_quest(quest_id: String) -> bool:
 	return true
 
 
-## Returns [code]true[/code] if [param quest_id] has no prerequisite or its prerequisite is completed.
+## Returns [code]true[/code] if [param quest_id]'s required floor is unlocked and its prerequisite (if any) is completed.
 func is_quest_unlocked(quest_id: String) -> bool:
 	if quest_id.is_empty():
 		return false
 	var quest: QuestData = get_quest_data(quest_id)
 	if quest == null:
+		return false
+	if not PlayerState.is_floor_unlocked(quest.required_floor):
 		return false
 	if quest.prerequisite_quest_id.is_empty():
 		return true

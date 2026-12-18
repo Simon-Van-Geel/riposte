@@ -28,9 +28,9 @@ extends Resource
 ## SP cost to purchase or craft this weapon in the hub shop.
 @export_range(0, 99999, 1, "suffix:SP") var sp_cost: int = 0
 
-## Dungeon floor the player must have cleared to unlock this weapon.
-## 0 = available from the start.
-@export_range(0, 100, 1, "suffix:F") var required_floor: int = 0
+## Dungeon floor the player must have unlocked to access this weapon.
+## 1 = available from the start (Floor 1).
+@export_range(1, 100, 1, "suffix:F") var required_floor: int = 1
 
 
 # ── Derived helpers ──────────────────────────────────────

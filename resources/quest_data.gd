@@ -15,6 +15,9 @@ extends Resource
 @export_multiline var description: String = ""
 
 # ── Progression ──────────────────────────────────────────
+## Minimum dungeon floor that must be unlocked before this quest is available.
+@export var required_floor: int = 1
+
 ## Optional quest_id that must be completed before this quest is unlocked.
 @export var prerequisite_quest_id: String = ""
 
