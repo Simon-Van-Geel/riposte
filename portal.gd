@@ -127,7 +127,7 @@ func _open_floor_selector(body: Node3D) -> void:
 		floors.append({
 			"index": 1,
 			"id": "floor_1",
-			"title": "[TODO: Etage 1]",
+			"title": "Etage 1",
 			"scene_path": target_scene_path,
 		})
 

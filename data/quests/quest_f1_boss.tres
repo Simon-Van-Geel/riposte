@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_quest")
 quest_id = "quest_f1_boss"
-title = "Tuez le boss : Quete 3 - Boss]"
+title = "TUEZ LE GRAND MECHANT SHROOM"
 description = "TERASSER LE BOSS"
 prerequisite_quest_id = "quest_f1_orc"
 target_id = "boss_guardian"

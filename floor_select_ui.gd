@@ -70,13 +70,13 @@ func open(floors: Array[Dictionary], max_unlocked_floor: int) -> void:
 		_previous_paused = get_tree().paused if get_tree() != null else false
 		_is_open = true
 
-	_title_label.text = "[TODO: Selection d'etage]"
+	_title_label.text = "Selection d'etage"
 	_clear_floor_buttons()
 
 	var first_unlocked_button: Button = null
 	if floors.is_empty():
 		var empty_label := Label.new()
-		empty_label.text = "[TODO: Aucun etage disponible]"
+		empty_label.text = "Aucun etage disponible"
 		empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		empty_label.add_theme_color_override(&"font_color", Color(0.7, 0.74, 0.82, 0.9))
 		_floors_vbox.add_child(empty_label)
@@ -84,7 +84,7 @@ func open(floors: Array[Dictionary], max_unlocked_floor: int) -> void:
 		for i: int in range(floors.size()):
 			var floor_data: Dictionary = floors[i]
 			var floor_index: int = int(floor_data.get("index", floor_data.get("floor_index", i + 1)))
-			var title: String = str(floor_data.get("title", "[TODO: Etage %d]" % floor_index))
+			var title: String = str(floor_data.get("title", "Etage %d" % floor_index))
 			var rec_level: int = int(floor_data.get("recommended_level", floor_data.get("rec_level", 0)))
 			var scene_path: String = str(floor_data.get("scene_path", ""))
 

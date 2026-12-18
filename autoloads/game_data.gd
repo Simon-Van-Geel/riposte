@@ -41,14 +41,14 @@ const FLOOR_DEFINITIONS: Array = [
 	{
 		"index": 1,
 		"id": "floor_1",
-		"title": "[TODO: Etage 1 - Clairiere]",
+		"title": "Etage 1 - Clairiere",
 		"scene_path": "res://floor_1.tscn",
 		"recommended_level": 1,
 	},
 	{
 		"index": 2,
 		"id": "floor_2",
-		"title": "[TODO: Etage 2 - Ruines]",
+		"title": "Etage 2 - Ruines",
 		"scene_path": "res://floor_2.tscn",
 		"recommended_level": 4,
 	},

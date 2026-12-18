@@ -11,6 +11,7 @@
 [ext_resource type="AudioStream" uid="uid://hjorcg81habg" path="res://assets/audio/skills/cloth2.ogg" id="7_skill_dash"]
 [ext_resource type="AudioStream" uid="uid://dwwwk366qjy5p" path="res://assets/audio/music/music_floor_1.ogg" id="8_doa36"]
 [ext_resource type="AudioStream" uid="uid://bgxnrwvyr4pvy" path="res://assets/audio/skills/laserLarge_000.ogg" id="8_skill_projectile"]
+[ext_resource type="AudioStream" uid="uid://s120loyvm6iy" path="res://assets/audio/music/music_floor_2.ogg" id="9_doa36"]
 [ext_resource type="AudioStream" uid="uid://c6col6plbamd4" path="res://assets/audio/music/music_menu.ogg" id="9_ooe8d"]
 [ext_resource type="AudioStream" uid="uid://dndxor831ppu2" path="res://assets/audio/skills/forceField_000.ogg" id="9_skill_teleport"]
 [ext_resource type="AudioStream" uid="uid://d2etaor1hvgou" path="res://assets/audio/music/music_village.ogg" id="10_axpk2"]
@@ -39,4 +40,5 @@ ui_click = ExtResource("14_ui_click")
 music_menu = ExtResource("9_ooe8d")
 music_village = ExtResource("10_axpk2")
 music_floor_1 = ExtResource("8_doa36")
+music_floor_2 = ExtResource("9_doa36")
 music_boss = ExtResource("7_kdrvg")

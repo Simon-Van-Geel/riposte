@@ -8,7 +8,7 @@ const HOLD_DURATION: float = 1.8
 const FADE_OUT_DURATION: float = 0.45
 const BANNER_LAYER: int = 15
 
-@export var zone_name: String = "[TODO: Nom Zone]"
+@export var zone_name: String = "Nom Zone"
 @export var accent_color: Color = Color(0.95, 0.92, 0.82)
 @export var retrigger_cooldown: float = 12.0
 

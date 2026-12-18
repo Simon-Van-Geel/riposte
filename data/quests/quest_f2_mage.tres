@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="QuestData" format=3]
+[gd_resource type="Resource" script_class="QuestData" format=3 uid="uid://dlhi1hom4u7v0"]
 
 [ext_resource type="Script" uid="uid://csn3a4lowl46c" path="res://resources/quest_data.gd" id="1_quest"]
 
 [resource]
 script = ExtResource("1_quest")
 quest_id = "quest_f2_mage"
-title = "[TODO: Quete F2-2 - Mages Squelettes]"
-description = "[TODO: Description Quete F2-2]"
+title = "Tuez des mages"
+description = "Gaffe aux boules"
 required_floor = 2
 prerequisite_quest_id = "quest_f2_warrior"
 target_id = "skeleton_mage"

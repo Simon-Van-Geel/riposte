@@ -17,7 +17,7 @@ enum AttackPattern { NONE, MELEE_SLAM, ARCANE_VOLLEY }
 # ── Inspector configuration ──────────────────────────────
 @export_group("Identity")
 @export var enemy_id: String = "skeleton_lord"
-@export var boss_display_name: String = "[TODO: Seigneur Squelette]"
+@export var boss_display_name: String = "Seigneur Squelette]"
 
 @export_group("Combat & Stats")
 @export var max_hp: float = 360.0
@@ -977,7 +977,7 @@ func _show_floor_unlocked_banner() -> void:
 	center.add_child(panel)
 
 	var label := Label.new()
-	label.text = "[TODO: Etage suivant debloque !]"
+	label.text = "Etage suivant debloque !"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override(&"font_size", 18)

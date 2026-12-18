@@ -1,16 +1,15 @@
-[gd_resource type="Resource" script_class="QuestData" format=3]
+[gd_resource type="Resource" script_class="QuestData" format=3 uid="uid://c1h3hp8gr8fye"]
 
 [ext_resource type="Script" uid="uid://csn3a4lowl46c" path="res://resources/quest_data.gd" id="1_quest"]
 
 [resource]
 script = ExtResource("1_quest")
 quest_id = "quest_f2_boss"
-title = "[TODO: Quete F2-3 - Seigneur Squelette]"
-description = "[TODO: Description Quete F2-3]"
+title = "ATTENTION  GRAND  SQUELETTE"
+description = "IL FAUT LE BUTER"
 required_floor = 2
 prerequisite_quest_id = "quest_f2_mage"
 target_id = "skeleton_lord"
-required_amount = 1
 reward_gold = 300
 reward_xp = 1250
 metadata/_custom_type_script = "uid://csn3a4lowl46c"
