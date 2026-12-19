@@ -184,7 +184,8 @@ func _destroy() -> void:
 	if _is_destroyed:
 		return
 	_is_destroyed = true
-	monitoring = false
+	set_deferred("monitoring", false)
+	set_deferred("monitorable", false)
 	set_physics_process(false)
 	if not is_queued_for_deletion():
 		queue_free()

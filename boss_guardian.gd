@@ -925,7 +925,7 @@ func _handle_floor_unlock() -> void:
 	_show_floor_unlocked_banner(unlocks_floor_index)
 
 
-func _show_floor_unlocked_banner(floor_index: int) -> void:
+func _show_floor_unlocked_banner(_floor_index: int) -> void:
 	var tree: SceneTree = get_tree()
 	if tree == null:
 		return
@@ -962,7 +962,7 @@ func _show_floor_unlocked_banner(floor_index: int) -> void:
 	center.add_child(panel)
 
 	var label := Label.new()
-	label.text = "Etage 2 débloqué" % floor_index
+	label.text = "Etage 2 débloqué"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override(&"font_size", 18)
