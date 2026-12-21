@@ -13,6 +13,12 @@ const SAVE_PATH: String = "user://savegame.save"
 const SceneFaderScript := preload("res://ui/scene_fader.gd")
 const SAVE_VERSION: int = 2
 const DEFAULT_SCENE_PATH: String = "res://scenes/village.tscn"
+## Scene paths written by v0.1 saves, mapped to their current location.
+const LEGACY_SCENE_PATHS: Dictionary = {
+	"res://village.tscn": "res://scenes/village.tscn",
+	"res://floor_1.tscn": "res://scenes/floor_1.tscn",
+	"res://floor_2.tscn": "res://scenes/floor_2.tscn",
+}
 const DEFAULT_WEAPON_ID: String = "epee_basique"
 const DEFAULT_WEAPON_PATH: String = "res://data/weapons/epee_basique.tres"
 const QUEST_FOLDER: String = "res://data/quests/"
@@ -43,6 +49,8 @@ func sanitize_scene_path(scene_path: String) -> String:
 	var cleaned: String = scene_path.strip_edges()
 	if cleaned.is_empty():
 		return DEFAULT_SCENE_PATH
+
+	cleaned = String(LEGACY_SCENE_PATHS.get(cleaned, cleaned))
 
 	if cleaned.to_lower().contains("world_test") or cleaned.to_lower().contains("main_menu"):
 		push_warning("[SaveManager] Scène obsolète '%s' rejetée — repli sur '%s'." % [
