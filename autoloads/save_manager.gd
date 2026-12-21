@@ -10,9 +10,9 @@ signal game_loaded()
 
 # ── Constants ────────────────────────────────────────────
 const SAVE_PATH: String = "user://savegame.save"
-const SceneFaderScript := preload("res://scene_fader.gd")
+const SceneFaderScript := preload("res://ui/scene_fader.gd")
 const SAVE_VERSION: int = 2
-const DEFAULT_SCENE_PATH: String = "res://village.tscn"
+const DEFAULT_SCENE_PATH: String = "res://scenes/village.tscn"
 const DEFAULT_WEAPON_ID: String = "epee_basique"
 const DEFAULT_WEAPON_PATH: String = "res://data/weapons/epee_basique.tres"
 const QUEST_FOLDER: String = "res://data/quests/"
