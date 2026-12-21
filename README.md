@@ -17,7 +17,7 @@ Télécharge la dernière version Windows dans les [releases](https://github.com
 | Touche | Action |
 | --- | --- |
 | Clic gauche ou droit | Se déplacer, attaquer un ennemi |
-| Flèches | Se déplacer |
+| Flèches | Orienter l'esquive |
 | Espace | Esquiver |
 | 1, 2 | Compétences |
 | 3 | Boire une potion |
