@@ -2,11 +2,13 @@
 
 > **À lire en premier** pour reprendre le projet.
 > **À mettre à jour dans chaque pull request** qui change l'avancement, l'architecture ou une façon de travailler.
-> Les règles du jeu sont dans [GDD.md](GDD.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
+> Les règles du jeu sont dans [GDD.md](GDD.md), le jeu terminé visé dans [VISION.md](VISION.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 22/12/2026** (spécialisation Assassin).
+**Dernière mise à jour : 22/12/2026** (vision du jeu terminé).
 
 ## 1. Où en est le projet
+
+La version actuelle est un test technique. Les lots « à choisir » et « prévus » ci-dessous datent d'avant la [vision](VISION.md) : ils sont à revoir d'après ses [étapes](VISION.md#7-étapes) avant d'en commencer un.
 
 | Lot | État | Contenu |
 |---|---|---|

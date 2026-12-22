@@ -4,9 +4,11 @@
 
 Les valeurs marquées *(à régler)* sont des points de départ. En cas d'écart de chiffre, c'est le fichier du jeu qui a raison ; corrige alors ce document.
 
-L'avancement et la carte du code sont dans [ETAT.md](ETAT.md).
+Le jeu terminé tel qu'il est visé est décrit dans [VISION.md](VISION.md). L'avancement et la carte du code sont dans [ETAT.md](ETAT.md).
 
-## 1. Vision
+## 1. Le jeu actuel
+
+La version actuelle est un test technique des mécaniques de base.
 
 - Action-RPG 3D solo, vu du dessus, sur PC.
 - Un village principal hors du donjon. Chaque étage du donjon est un petit monde avec sa ville, ses PNJ, ses quêtes et son boss.
@@ -172,13 +174,9 @@ Ville des Ruines, Cour des Sentinelles, Nef des Mages, puis Sanctuaire. Niveau c
 
 ## 9. À décider
 
-Une réponse se reporte dans la section concernée, puis la question disparaît d'ici.
+Une réponse se reporte dans la section concernée, puis la question disparaît d'ici. Les questions sur le jeu terminé (histoire, voies, SP, nombre d'étages, coût de la mort, nom) sont dans [VISION.md](VISION.md#8-à-décider).
 
 1. **Étage 3** : le biome, le boss, la ville et le nouveau type d'ennemi (bouclier, invocateur ou pièges au sol).
-2. **Nombre d'étages** visé pour une version complète, et fin du jeu.
-3. **Difficulté** : la mort doit-elle coûter quelque chose ? Faut-il une limite aux améliorations ?
-4. **Spécialisations** : combien en tout, et peuvent-elles s'améliorer ?
-5. **Quête des shrooms** : la description en annonce 7, le jeu en demande 5. Quel est le bon nombre ?
-6. **Histoire** : le jeu en a-t-il une, et qui la raconte ?
-7. **Potions et Vitalité** : réinitialiser ses points, boire une potion, puis les replacer soigne plus que la potion. Faut-il soigner en pourcentage des PV, interdire la réinitialisation en combat, ou l'accepter ?
-8. **Nom définitif** du jeu.
+2. **Améliorations d'arme et d'armure** : faut-il une limite ?
+3. **Quête des shrooms** : la description en annonce 7, le jeu en demande 5. Quel est le bon nombre ?
+4. **Potions et Vitalité** : réinitialiser ses points, boire une potion, puis les replacer soigne plus que la potion. Faut-il soigner en pourcentage des PV, interdire la réinitialisation en combat, ou l'accepter ?

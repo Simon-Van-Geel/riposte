@@ -6,13 +6,16 @@ Règles communes à tous les agents (Claude Code, Antigravity). Le [README](READ
 
 - [docs/ETAT.md](docs/ETAT.md) : avancement, carte du code, recettes et pièges. À lire en premier.
 - [docs/GDD.md](docs/GDD.md) : règles du jeu validées. À lire avant de toucher au jeu. Si le GDD ne répond pas à une question de règle, demande au lieu d'inventer.
+- [docs/VISION.md](docs/VISION.md) : le jeu terminé tel qu'il est visé. À lire avant de concevoir du nouveau contenu. Ses propositions et ses questions ouvertes ne sont pas des règles.
 
 ## Vision
 
 - Action-RPG 3D solo, vue du dessus, Godot 4.7.2 et GDScript.
-- Un village principal hors du donjon. Chaque étage du donjon est un petit monde avec sa ville, ses PNJ, ses quêtes et son boss.
+- Une ville construite autour d'un donjon où les aventuriers passent pour des idiots. Chaque étage du donjon est un petit monde avec son refuge, ses PNJ, ses quêtes et son boss.
+- Le joueur rejoint une guilde qui fixe sa voie pour toute la partie, puis débloque plusieurs SP propres à cette voie.
+- La version actuelle est un test technique des mécaniques de base.
 - Priorités, dans l'ordre : sensations de jeu, fluidité, clarté visuelle.
-- Une publication sur Steam reste possible.
+- Un projet fait d'abord pour le plaisir. Une publication sur Steam reste possible.
 
 ## Assets
 
