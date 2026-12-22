@@ -1,7 +1,6 @@
 ## Data model for a weapon in the Action-RPG.
 ##
-## Stores base stats exposed in the Inspector and provides
-## helper methods for derived values (DPS, unlock checks…).
+## Stores base stats exposed in the Inspector.
 ## Usage: create .tres files via the Inspector by choosing
 ## "New Resource → WeaponData".
 class_name WeaponData
@@ -34,16 +33,3 @@ extends Resource
 ## Dungeon floor the player must have unlocked to access this weapon.
 ## 1 = available from the start (Floor 1).
 @export_range(1, 100, 1, "suffix:F") var required_floor: int = 1
-
-
-# ── Derived helpers ──────────────────────────────────────
-
-## Returns the theoretical damage per second (base_damage × attack_speed).
-func get_dps() -> float:
-	return base_damage * attack_speed
-
-
-## Returns [code]true[/code] when the player has reached [param cleared_floor]
-## and owns enough SP ([param current_sp]) to buy this weapon.
-func is_available(cleared_floor: int, current_sp: int) -> bool:
-	return cleared_floor >= required_floor and current_sp >= sp_cost

@@ -119,8 +119,6 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 
 @export_group("Debug")
 @export var debug_log: bool = false
-## SP basculée par la touche T pour les tests.
-@export var test_sp_id: String = "sp_guerrier"
 
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var weapon_manager: WeaponManager = $WeaponManager
@@ -128,10 +126,6 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var held_sword: HeldSword = $HeldSword
 
-
-var is_moving: bool:
-	get:
-		return _state == State.MOVING or _state == State.CHASING
 
 var current_target: Node3D:
 	get:
@@ -1527,15 +1521,6 @@ func _ensure_dodge_input_action() -> void:
 	key_event.keycode = KEY_SPACE
 	key_event.physical_keycode = KEY_SPACE
 	InputMap.action_add_event(&"dodge", key_event)
-
-
-func _is_key_used_in_input_map(target_key: Key) -> bool:
-	for action_name: StringName in InputMap.get_actions():
-		for ev: InputEvent in InputMap.action_get_events(action_name):
-			var key_ev := ev as InputEventKey
-			if key_ev != null and (key_ev.keycode == target_key or key_ev.physical_keycode == target_key):
-				return true
-	return false
 
 
 func _set_invulnerable(enabled: bool) -> void:

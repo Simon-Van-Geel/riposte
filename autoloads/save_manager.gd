@@ -10,7 +10,6 @@ signal game_loaded()
 
 # ── Constants ────────────────────────────────────────────
 const SAVE_PATH: String = "user://savegame.save"
-const SceneFaderScript := preload("res://ui/scene_fader.gd")
 const SAVE_VERSION: int = 2
 const DEFAULT_SCENE_PATH: String = "res://scenes/village.tscn"
 ## Scene paths written by v0.1 saves, mapped to their current location.
@@ -76,54 +75,14 @@ func sanitize_scene_path(scene_path: String) -> String:
 	return cleaned
 
 
-## Updates the persisted scene path after sanitization.
-func set_last_scene_path(scene_path: String) -> void:
-	last_scene_path = sanitize_scene_path(scene_path)
-
-
 ## Returns the sanitized scene path to resume from (defaults to village.tscn).
 func get_last_scene_path() -> String:
 	return sanitize_scene_path(last_scene_path)
 
 
-## Transitions safely to the last valid saved scene (or village.tscn on fallback).
-func load_last_scene() -> void:
-	var target: String = get_last_scene_path()
-	var tree: SceneTree = get_tree()
-	if tree == null:
-		return
-	SceneFaderScript.change_scene(tree, target)
-
-
 ## Returns [code]true[/code] if a local save file currently exists on disk.
 func has_save() -> bool:
 	return FileAccess.file_exists(SAVE_PATH)
-
-
-## Returns a snapshot list of owned weapon IDs (normalized .tres stems).
-func get_owned_weapon_ids() -> Array[String]:
-	return owned_weapon_ids.duplicate()
-
-
-## Returns [code]true[/code] if [param weapon_id] is owned by the player.
-func has_owned_weapon(weapon_id: String) -> bool:
-	var normalized: String = _normalize_weapon_id(weapon_id)
-	if normalized.is_empty():
-		return false
-	return owned_weapon_ids.has(normalized)
-
-
-## Registers [param weapon_id] as owned if it resolves to a valid [WeaponData].
-func add_owned_weapon(weapon_id: String) -> void:
-	var weapon: WeaponData = _resolve_weapon_entry(weapon_id, "")
-	if weapon == null:
-		push_warning("[SaveManager] Arme inconnue ignorée lors de l'ajout : '%s'." % weapon_id)
-		return
-
-	var stem: String = _weapon_stem(weapon)
-	if not stem.is_empty() and not owned_weapon_ids.has(stem):
-		owned_weapon_ids.append(stem)
-		_sync_inventory_owned_weapons()
 
 
 ## Sets the Music bus linear volume clamped between 0.0 and 1.0.
@@ -315,7 +274,6 @@ func reset_save() -> void:
 	else:
 		InventoryManager.equip_weapon(null)
 		owned_weapon_ids.clear()
-	_sync_inventory_owned_weapons()
 
 	InventoryManager.resource_changed.emit("minerai", 0)
 	InventoryManager.resource_changed.emit("gold", 0)
@@ -522,7 +480,6 @@ func _restore_inventory(inv_data: Dictionary) -> void:
 		var equipped_stem: String = _weapon_stem(restored_weapon)
 		if not equipped_stem.is_empty() and not owned_weapon_ids.has(equipped_stem):
 			owned_weapon_ids.append(equipped_stem)
-	_sync_inventory_owned_weapons()
 
 	for key_var: Variant in known_keys.keys():
 		var res_id: String = _as_string(key_var)
@@ -884,17 +841,6 @@ func _apply_restored_weapon(weapon: WeaponData) -> void:
 				elif _has_property(wm, &"equipped_weapon"):
 					wm.set(&"equipped_weapon", weapon)
 			break
-
-
-func _sync_inventory_owned_weapons() -> void:
-	if not _has_property(InventoryManager, &"owned_weapons"):
-		return
-	var target: Variant = InventoryManager.get(&"owned_weapons")
-	if target is Array:
-		var arr: Array = target as Array
-		arr.clear()
-		for id: String in owned_weapon_ids:
-			arr.append(id)
 
 
 func _get_current_scene_path() -> String:

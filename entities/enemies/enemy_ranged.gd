@@ -205,17 +205,6 @@ func _physics_process(delta: float) -> void:
 
 # ── Public Combat API ────────────────────────────────────
 
-## Applies damage through HealthComponent (or directly if absent).
-func take_damage(amount: float, attacker: Node3D = null) -> void:
-	if _state == State.DEAD:
-		return
-	var dmg: int = maxi(1, roundi(amount))
-	if health_component != null:
-		health_component.take_damage(dmg, attacker)
-	else:
-		_on_damage_taken(dmg, attacker)
-
-
 ## Marks the next received hit as heavy for FloatingDamage styling.
 func mark_next_hit_heavy() -> void:
 	_next_hit_is_heavy = true

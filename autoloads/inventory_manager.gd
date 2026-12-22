@@ -76,8 +76,3 @@ func consume_gold(amount: int) -> bool:
 func equip_weapon(weapon: WeaponData) -> void:
 	equipped_weapon = weapon
 	equipped_weapon_changed.emit(weapon)
-
-
-## Returns the currently persisted [WeaponData] (or [code]null[/code]).
-func get_equipped_weapon() -> WeaponData:
-	return equipped_weapon

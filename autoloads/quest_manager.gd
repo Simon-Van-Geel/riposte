@@ -193,25 +193,6 @@ func get_next_available_quest(quest_pool: Array[QuestData]) -> QuestData:
 	return available[0]
 
 
-## Returns all unlocked quests from [param quest_pool], or from all known quests if [param quest_pool] is empty.
-func get_unlocked_quests(quest_pool: Array[QuestData] = []) -> Array[QuestData]:
-	var result: Array[QuestData] = []
-	if quest_pool.is_empty():
-		for quest_variant: Variant in _known_quests.values():
-			var quest: QuestData = quest_variant as QuestData
-			if quest != null and is_quest_unlocked(quest.quest_id):
-				result.append(quest)
-		return result
-
-	for quest: QuestData in quest_pool:
-		if quest == null or quest.quest_id.is_empty():
-			continue
-		register_quest(quest)
-		if is_quest_unlocked(quest.quest_id):
-			result.append(quest)
-	return result
-
-
 ## Returns the current kill count for an active quest, or 0 if not active.
 func get_quest_progress(quest_id: String) -> int:
 	if _quest_progress.has(quest_id):
@@ -239,65 +220,11 @@ func get_completed_quests() -> Array[QuestData]:
 	return result
 
 
-## Returns a snapshot array of active quest IDs (useful for SaveManager).
-func get_active_quest_ids() -> Array[String]:
-	var result: Array[String] = []
-	for id_variant: Variant in _active_quests.keys():
-		result.append(id_variant as String)
-	return result
-
-
-## Returns a snapshot array of completed quest IDs (useful for SaveManager).
-func get_completed_quest_ids() -> Array[String]:
-	var result: Array[String] = []
-	for id_variant: Variant in _completed_quests.keys():
-		result.append(id_variant as String)
-	return result
-
-
-## Returns a copy of quest_id -> progress dictionary (useful for SaveManager).
-func get_quest_progress_map() -> Dictionary:
-	return _quest_progress.duplicate()
-
-
 ## Clears all active and completed quest states.
 func clear_all_quests() -> void:
 	_active_quests.clear()
 	_quest_progress.clear()
 	_completed_quests.clear()
-
-
-## Restores active and completed quests from saved data without re-granting completion rewards.
-## [param active_list] accepts entries as Dictionary ({"quest_id": String, "progress": int, ...}),
-## String (quest_id), or QuestData.
-## [param completed_ids] accepts entries as String (quest_id), Dictionary, or QuestData.
-func restore_quest_state(active_list: Array, completed_ids: Array) -> void:
-	clear_all_quests()
-
-	for entry: Variant in completed_ids:
-		var quest: QuestData = _resolve_quest_entry(entry)
-		if quest != null and not quest.quest_id.is_empty():
-			_completed_quests[quest.quest_id] = quest
-
-	for entry: Variant in active_list:
-		var quest: QuestData = _resolve_quest_entry(entry)
-		if quest == null or quest.quest_id.is_empty():
-			continue
-		if _completed_quests.has(quest.quest_id):
-			continue
-
-		var progress: int = 0
-		if entry is Dictionary:
-			var entry_dict: Dictionary = entry as Dictionary
-			progress = int(entry_dict.get("progress", 0))
-		progress = clampi(progress, 0, quest.required_amount)
-
-		_active_quests[quest.quest_id] = quest
-		_quest_progress[quest.quest_id] = progress
-		quest_started.emit(quest)
-		quest_updated.emit(quest, progress, quest.required_amount)
-
-	quests_restored.emit()
 
 
 # ── Internals ────────────────────────────────────────────
@@ -349,33 +276,6 @@ func _complete_quest(quest: QuestData) -> void:
 			])
 
 	quest_completed.emit(quest)
-
-
-func _resolve_quest_entry(entry: Variant) -> QuestData:
-	if entry is QuestData:
-		var q: QuestData = entry as QuestData
-		register_quest(q)
-		return q
-
-	if entry is String or entry is StringName:
-		var q_id: String = String(entry)
-		return get_quest_data(q_id)
-
-	if entry is Dictionary:
-		var dict: Dictionary = entry as Dictionary
-		var q_id: String = String(dict.get("quest_id", dict.get("id", "")))
-		var res_path: String = String(dict.get("resource_path", dict.get("path", "")))
-		if not q_id.is_empty():
-			var known: QuestData = get_quest_data(q_id)
-			if known != null:
-				return known
-		if not res_path.is_empty() and ResourceLoader.exists(res_path):
-			var loaded: QuestData = load(res_path) as QuestData
-			if loaded != null:
-				register_quest(loaded)
-				return loaded
-
-	return null
 
 
 func _load_known_quests() -> void:

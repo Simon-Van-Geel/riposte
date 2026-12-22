@@ -4,7 +4,7 @@
 ## Weapons come from data/weapon_database.tres, quests and floors from the lists below.
 ##
 ## Usage anywhere in the project:
-##   var swords := GameData.weapon_db.get_weapons_for_floor(3)
+##   var weapon := GameData.get_weapon("epee_basique")
 extends Node
 
 ## Weapon catalogue, editable in the Inspector: add new weapons there.
@@ -57,7 +57,6 @@ var floor1_quest_chain: Array[QuestData] = []
 var floor2_quest_chain: Array[QuestData] = []
 var equipped_weapon: WeaponData = null
 var floors: Array[Dictionary] = []
-var _floors_by_index: Dictionary = {}
 
 
 func _ready() -> void:
@@ -136,18 +135,8 @@ func get_floors() -> Array[Dictionary]:
 	return result
 
 
-## Returns the floor definition matching [param floor_index], or an empty [Dictionary] if not found.
-func get_floor_by_index(floor_index: int) -> Dictionary:
-	if _floors_by_index.is_empty():
-		_load_floors()
-	if _floors_by_index.has(floor_index):
-		return (_floors_by_index[floor_index] as Dictionary).duplicate(true)
-	return {}
-
-
 func _load_floors() -> void:
 	floors.clear()
-	_floors_by_index.clear()
 
 	for raw_entry: Variant in FLOOR_DEFINITIONS:
 		if not (raw_entry is Dictionary):
@@ -157,7 +146,6 @@ func _load_floors() -> void:
 		if floor_index <= 0:
 			continue
 		floors.append(entry)
-		_floors_by_index[floor_index] = entry
 
 	floors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a.get("index", 0)) < int(b.get("index", 0))

@@ -69,18 +69,6 @@ func take_damage(amount: int, attacker: Node3D = null) -> void:
 			PlayerState.trigger_death()
 
 
-func heal(amount: int) -> void:
-	if current_health <= 0 or (_is_player and PlayerState.is_dead):
-		return
-
-	current_health += amount
-	current_health = mini(current_health, max_health) # Ne dépasse pas le maximum
-
-	if _is_player:
-		PlayerState.set_hp(current_health)
-	health_changed.emit(current_health, max_health)
-
-
 func _clear_mark() -> void:
 	_mark_bonus = 0.0
 	_mark_time_left = 0.0

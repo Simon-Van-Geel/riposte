@@ -175,38 +175,6 @@ func play_music(track_id: StringName, fade_duration: float = 1.0) -> void:
 		tween.chain().tween_callback(_stop_player_if_inactive.bind(old_player))
 
 
-## Stops the active music with a fade out over [param fade_duration] seconds.
-func stop_music(fade_duration: float = 0.8) -> void:
-	if _music_fade_tween != null and _music_fade_tween.is_valid():
-		_music_fade_tween.kill()
-	_music_fade_tween = null
-
-	_current_music_id = &""
-	_active_music_index = -1
-
-	if fade_duration <= 0.0:
-		for player: AudioStreamPlayer in _music_players:
-			player.stop()
-			player.volume_db = MUSIC_SILENT_DB
-		return
-
-	var playing_players: Array[AudioStreamPlayer] = []
-	for player: AudioStreamPlayer in _music_players:
-		if player.playing:
-			playing_players.append(player)
-
-	if playing_players.is_empty():
-		return
-
-	var tween: Tween = create_tween()
-	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tween.set_parallel(true)
-	_music_fade_tween = tween
-	for player: AudioStreamPlayer in playing_players:
-		tween.tween_property(player, "volume_db", MUSIC_SILENT_DB, fade_duration)
-	tween.chain().tween_callback(_stop_all_inactive_music_players)
-
-
 ## Returns the currently playing music track ID, or &"" if no music is active.
 func get_current_music_id() -> StringName:
 	return _current_music_id
@@ -376,11 +344,6 @@ func _stop_player_if_inactive(player: AudioStreamPlayer) -> void:
 	):
 		player.stop()
 		player.volume_db = MUSIC_SILENT_DB
-
-
-func _stop_all_inactive_music_players() -> void:
-	for player: AudioStreamPlayer in _music_players:
-		_stop_player_if_inactive(player)
 
 
 func _is_headless_audio() -> bool:
