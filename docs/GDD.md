@@ -56,17 +56,36 @@ Un enchaînement automatique de trois coups d'épée, qui recommence ensuite *(�
 
 ## 4. Personnage
 
-- **Points de vie** : 100, plus 25 par niveau d'armure *(à régler)*.
+- **Points de vie** : 100, plus 25 par niveau d'armure et 5 par point de Vitalité *(à régler)*.
 - **Potions** : 3 au maximum, 40 PV chacune, recharge de 2 s *(à régler)*. Elles se remplissent à la fontaine.
 - **Fontaine** : rend tous les PV et toutes les potions, et sauvegarde la partie.
-- **Mort** : retour au village après 1,5 s, PV et potions pleins, spécialisation désactivée. Le joueur ne perd ni or, ni minerai, ni équipement.
+- **Mort** : retour au village après 1,5 s, PV et potions pleins, spécialisation désactivée. Le joueur ne perd ni or, ni minerai, ni équipement, ni expérience.
 
-### 4.1 Niveaux et fiche personnage (validé, pas encore en jeu)
+### 4.1 Niveaux
 
-- L'expérience gagnée sur les ennemis et par les quêtes fait monter de niveau.
-- Monter de niveau rend tous les PV, avec un effet visuel et un son.
-- Une fiche personnage s'ouvre avec la touche **C** et montre quatre statistiques : Force, Vitalité, Esprit et Agilité.
-- Niveau et statistiques sont sauvegardés. Une ancienne partie se charge toujours.
+- L'expérience vient des ennemis vaincus et des quêtes rendues. Le joueur commence au niveau 1.
+- Passer du niveau N au suivant demande 100 × N points d'expérience. Le surplus compte pour la suite *(à régler)*.
+- Le niveau maximum est 20 *(à régler)*.
+- Monter de niveau rend tous les PV, mais pas les potions, avec un éclat doré, un son et un message.
+
+### 4.2 Statistiques
+
+Chaque niveau gagné donne 3 points à répartir dans la fiche personnage (touche **C**), sans limite par statistique :
+
+| Statistique | Effet d'un point |
+|---|---|
+| Force | +2 % de dégâts des coups d'épée |
+| Vitalité | +5 PV |
+| Esprit | +2 % de dégâts des compétences |
+| Agilité | +1 % de vitesse d'attaque et de recharge de l'esquive |
+
+Ces valeurs sont *(à régler)*.
+
+- Les bonus se multiplient avec ceux de l'arme et de la spécialisation.
+- Les points se reprennent gratuitement, partout et sans limite.
+- Changer la Vitalité garde la proportion de PV : cela ne soigne pas.
+- La fiche met le jeu en pause.
+- Une partie d'avant les niveaux reçoit l'expérience de ses quêtes déjà rendues.
 
 ## 5. Spécialisations (SP)
 
@@ -147,11 +166,11 @@ Ville des Ruines, Cour des Sentinelles, Nef des Mages, puis Sanctuaire. Niveau c
 
 Une réponse se reporte dans la section concernée, puis la question disparaît d'ici.
 
-1. **Niveaux et statistiques** : effet exact de chaque statistique, points à répartir ou hausse automatique, expérience demandée par niveau, niveau maximum.
-2. **Étage 3** : le biome, le boss, la ville et le nouveau type d'ennemi (bouclier, invocateur ou pièges au sol).
-3. **Nombre d'étages** visé pour une version complète, et fin du jeu.
-4. **Difficulté** : la mort doit-elle coûter quelque chose ? Faut-il une limite aux améliorations ?
-5. **Spécialisations** : combien en tout, peuvent-elles s'améliorer, et la troisième est-elle un Assassin ou un Archer ?
-6. **Quête des shrooms** : la description en annonce 7, le jeu en demande 5. Quel est le bon nombre ?
-7. **Histoire** : le jeu en a-t-il une, et qui la raconte ?
+1. **Étage 3** : le biome, le boss, la ville et le nouveau type d'ennemi (bouclier, invocateur ou pièges au sol).
+2. **Nombre d'étages** visé pour une version complète, et fin du jeu.
+3. **Difficulté** : la mort doit-elle coûter quelque chose ? Faut-il une limite aux améliorations ?
+4. **Spécialisations** : combien en tout, peuvent-elles s'améliorer, et la troisième est-elle un Assassin ou un Archer ?
+5. **Quête des shrooms** : la description en annonce 7, le jeu en demande 5. Quel est le bon nombre ?
+6. **Histoire** : le jeu en a-t-il une, et qui la raconte ?
+7. **Potions et Vitalité** : réinitialiser ses points, boire une potion, puis les replacer soigne plus que la potion. Faut-il soigner en pourcentage des PV, interdire la réinitialisation en combat, ou l'accepter ?
 8. **Nom définitif** du jeu.

@@ -68,9 +68,10 @@ Conventions :
 godot --headless --path . --import
 godot --headless --path . --script res://tools/check_project.gd
 godot --headless --fixed-fps 60 --path . --script res://tools/test_combat.gd
+godot --headless --fixed-fps 60 --path . --script res://tools/test_progression.gd
 ```
 
-`godot` désigne l'exécutable de Godot 4.7.2 ; sous Windows, utilise la version `_console.exe`. Les deux scripts doivent finir par `0 échec(s)`. `test_combat.gd` refuse de démarrer s'il trouve une sauvegarde : lance-le avec un `APPDATA` temporaire. Lance aussi les scènes modifiées.
+`godot` désigne l'exécutable de Godot 4.7.2 ; sous Windows, utilise la version `_console.exe`. Les trois scripts doivent finir par `0 échec(s)`, sans `SCRIPT ERROR`. Les deux tests refusent de démarrer s'ils trouvent une sauvegarde : lance-les avec un `APPDATA` temporaire, un dossier différent pour chacun. Lance aussi les scènes modifiées.
 
 ## État actuel
 

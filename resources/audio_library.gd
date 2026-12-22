@@ -23,6 +23,7 @@ extends Resource
 @export var potion_drink: AudioStream = null
 @export var fountain_heal: AudioStream = null
 @export var ui_click: AudioStream = null
+@export var level_up: AudioStream = null
 
 @export_group("Music")
 @export var music_menu: AudioStream = null
@@ -63,6 +64,8 @@ func get_stream(sfx_id: String) -> AudioStream:
 			return dodge
 		"ui_click":
 			return ui_click
+		"level_up":
+			return level_up
 		_:
 			return null
 

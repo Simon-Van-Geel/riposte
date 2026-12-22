@@ -24,6 +24,7 @@ Télécharge la dernière version Windows dans les [releases](https://github.com
 | R | Changer de spécialisation (SP) |
 | T | Activer ou désactiver la spécialisation |
 | E | Interagir |
+| C | Fiche personnage : répartir ses points (Maj + clic : 5 à la fois) |
 | F, G | Chez le forgeron : améliorer l'armure, acheter l'arme suivante |
 | Échap | Pause |
 | F9 | Sauvegarder |
@@ -55,7 +56,7 @@ La même vérification tourne sur chaque pull request.
 | `ui/` | Menus, HUD et transitions |
 | `autoloads/` | Gestionnaires globaux : sauvegarde, quêtes, inventaire, audio |
 | `resources/` | Définition des types de données |
-| `data/` | Armes, quêtes, compétences et spécialisations |
+| `data/` | Armes, quêtes, compétences, spécialisations et niveaux |
 | `assets/` | Modèles 3D et sons |
 | `tools/` | Scripts de vérification et de CI |
 | `docs/` | [Règles du jeu](docs/GDD.md), [état du projet](docs/ETAT.md) et conceptions |

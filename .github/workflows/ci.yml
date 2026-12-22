@@ -27,4 +27,12 @@ jobs:
       - name: Vérifier scripts, scènes et ressources
         run: godot --headless --path . --script res://tools/check_project.gd
       - name: Tester le combat
-        run: godot --headless --fixed-fps 60 --path . --script res://tools/test_combat.gd
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 --path . --script res://tools/test_combat.gd 2>&1 | tee combat.log
+          ! grep 'SCRIPT ERROR' combat.log
+      - name: Tester la progression
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 --path . --script res://tools/test_progression.gd 2>&1 | tee progression.log
+          ! grep 'SCRIPT ERROR' progression.log

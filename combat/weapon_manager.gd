@@ -101,11 +101,20 @@ func get_current_damage() -> int:
 	return roundi(upgraded_base * SPManager.get_damage_multiplier())
 
 
-## Returns the effective attacks-per-second.
+## Dégâts d'un coup d'épée, Force comprise. L'arrondi se fait à l'impact.
+func get_melee_damage() -> float:
+	return get_current_damage() * PlayerState.get_melee_multiplier()
+
+
+## Dégâts de base d'une compétence, Esprit compris. L'arrondi se fait à l'impact.
+func get_skill_damage() -> float:
+	return get_current_damage() * PlayerState.get_skill_multiplier()
+
+
+## Returns the effective attacks-per-second (including Agility).
 func get_current_attack_speed() -> float:
-	if current_weapon != null:
-		return current_weapon.attack_speed
-	return unarmed_attack_speed
+	var speed: float = current_weapon.attack_speed if current_weapon != null else unarmed_attack_speed
+	return speed * PlayerState.get_attack_speed_multiplier()
 
 
 ## Returns the theoretical DPS of the current loadout (including upgrades & SP bonus).

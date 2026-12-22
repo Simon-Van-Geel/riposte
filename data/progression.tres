@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ProgressionData" format=3]
+
+[ext_resource type="Script" path="res://resources/progression_data.gd" id="1_progression"]
+
+[resource]
+script = ExtResource("1_progression")
+max_level = 20
+xp_per_level = 100
+points_per_level = 3
+strength_melee_bonus = 0.02
+vitality_hp = 5
+spirit_skill_bonus = 0.02
+agility_speed_bonus = 0.01
