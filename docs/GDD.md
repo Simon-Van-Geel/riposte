@@ -1,0 +1,157 @@
+# JeuTest : document de conception (GDD)
+
+**Ce document est la référence pour les règles du jeu.** Il ne contient que ce qui est validé ou déjà en jeu. Une idée pas encore tranchée va dans [À décider](#9-à-décider), pas dans les règles.
+
+Les valeurs marquées *(à régler)* sont des points de départ. En cas d'écart de chiffre, c'est le fichier du jeu qui a raison ; corrige alors ce document.
+
+L'avancement et la carte du code sont dans [ETAT.md](ETAT.md).
+
+## 1. Vision
+
+- Action-RPG 3D solo, vu du dessus, sur PC.
+- Un village principal hors du donjon. Chaque étage du donjon est un petit monde avec sa ville, ses PNJ, ses quêtes et son boss.
+- Priorités, dans l'ordre : sensations de jeu, fluidité, clarté visuelle.
+- Une publication sur Steam reste possible. Tous les assets sont donc CC0 et créés par des humains.
+
+## 2. Boucle de jeu
+
+1. Prendre une quête au village ou dans la ville de l'étage.
+2. Combattre dans l'étage, gagner de l'or et du minerai.
+3. Rendre la quête, améliorer son équipement chez le forgeron, se soigner à la fontaine.
+4. Vaincre le boss de l'étage, ce qui débloque l'étage suivant.
+
+## 3. Combat
+
+### 3.1 Contrôles
+
+- Tout se joue à la souris : un clic au sol déplace, un clic sur un ennemi l'attaque. Le personnage s'approche seul, puis frappe tant que la cible est vivante.
+- Le clavier sert à l'esquive, aux compétences, à la potion et aux interactions. La liste des touches est dans le [README](../README.md#commandes).
+
+### 3.2 Attaque de base
+
+Un enchaînement automatique de trois coups d'épée, qui recommence ensuite *(à régler)* :
+
+| | Coup 1 | Coup 2 | Coup 3 |
+|---|---|---|---|
+| Dégâts | × 0,9 | × 0,9 | × 1,2 |
+| Délai avant le coup suivant, pour une arme à 1 coup/s | 0,8 s | 0,8 s | 1,4 s |
+| Recul | × 1 | × 1 | × 1,6 |
+
+- Les dégâts tombent au moment où l'épée touche l'ennemi.
+- Un coup touche un seul ennemi : celui visé au départ, s'il est encore à portée.
+- L'enchaînement passe d'un ennemi à l'autre. Il revient au premier coup après 0,6 s sans frapper, un changement d'arme, une mort ou un changement de scène.
+- Une arme plus rapide accélère les délais, les gestes et l'impact.
+
+### 3.3 Esquive
+
+- Une roulade rapide dans la direction des flèches, sinon dans celle du déplacement ou du regard.
+- Invulnérable pendant 0,22 s, recharge de 0,95 s *(à régler)*.
+- Elle annule le coup en cours. Un coup annulé avant l'impact ne fait pas de dégâts et ne fait pas avancer l'enchaînement.
+
+### 3.4 Lisibilité
+
+- Les attaques fortes des ennemis sont annoncées au sol avant de tomber : le joueur doit pouvoir les éviter.
+- Les dégâts reçus s'affichent en rouge.
+- La couleur de la lame indique l'arme équipée.
+
+## 4. Personnage
+
+- **Points de vie** : 100, plus 25 par niveau d'armure *(à régler)*.
+- **Potions** : 3 au maximum, 40 PV chacune, recharge de 2 s *(à régler)*. Elles se remplissent à la fontaine.
+- **Fontaine** : rend tous les PV et toutes les potions, et sauvegarde la partie.
+- **Mort** : retour au village après 1,5 s, PV et potions pleins, spécialisation désactivée. Le joueur ne perd ni or, ni minerai, ni équipement.
+
+### 4.1 Niveaux et fiche personnage (validé, pas encore en jeu)
+
+- L'expérience gagnée sur les ennemis et par les quêtes fait monter de niveau.
+- Monter de niveau rend tous les PV, avec un effet visuel et un son.
+- Une fiche personnage s'ouvre avec la touche **C** et montre quatre statistiques : Force, Vitalité, Esprit et Agilité.
+- Niveau et statistiques sont sauvegardés. Une ancienne partie se charge toujours.
+
+## 5. Spécialisations (SP)
+
+- Une spécialisation se débloque en récompense de quête. On l'active et la désactive librement ; une seule est active à la fois.
+- Active, elle change la couleur du personnage, augmente ses dégâts et sa vitesse, et donne deux compétences. Sans spécialisation active, il n'y a pas de compétence.
+- Les dégâts des compétences partent de ceux de l'arme.
+
+| Spécialisation | Dégâts | Vitesse | Compétence 1 | Compétence 2 |
+|---|---|---|---|---|
+| Guerrier | × 1,5 | × 1,2 | **Tourbillon** : zone de 4 m autour de soi, × 2, recharge 5 s | **Charge** : ruée de 5 m, × 1,5, recharge 4 s |
+| Mage | × 1,7 | × 1,15 | **Boule d'Arcane** : projectile, × 1,8, recharge 2,5 s | **Transfert** : téléportation de 6 m, × 1 autour de l'arrivée, recharge 4,5 s |
+
+Toutes ces valeurs sont *(à régler)*.
+
+## 6. Équipement et économie
+
+- **Or** : gagné sur les ennemis et par les quêtes. Il sert à acheter les armes.
+- **Minerai** : ramassé sur les ennemis vaincus. Il sert à améliorer l'arme et l'armure.
+- **Forgeron** : il vend l'arme suivante, dans l'ordre du tableau, si l'étage demandé est débloqué.
+- **Amélioration d'arme** : +5 dégâts par niveau. Le niveau est conservé en changeant d'arme.
+- **Amélioration d'armure** : +25 PV par niveau.
+- Passer du niveau N au suivant coûte N + 1 minerais, pour l'arme comme pour l'armure. Il n'y a pas de niveau maximum.
+
+| Arme (nom en jeu) | Dégâts | Coups/s | Prix | Étage demandé |
+|---|---|---|---|---|
+| Epee | 15 | 1 | départ | 1 |
+| Epée débutante | 22,5 | 1,05 | 150 or | 1 |
+| Epée décente | 32 | 1,1 | 400 or | 1 |
+| Epee tranchante | 45 | 1,15 | 750 or | 2 |
+| Epée de chevalier | 58 | 1,2 | 1 200 or | 2 |
+
+Prix, dégâts et coûts sont *(à régler)*.
+
+## 7. Monde
+
+### 7.1 Règles communes
+
+- Le **village** relie tout : maître des quêtes, forgeron, fontaine et portail avec choix de l'étage.
+- Chaque **étage** a son refuge (portail, fontaine, maître des quêtes, forgeron), des zones de combat, puis l'arène du boss.
+- Vaincre le boss débloque l'étage suivant pour de bon.
+- Un ennemi trop éloigné de sa zone abandonne la poursuite, rentre et se soigne.
+
+### 7.2 Étage 1, la Clairière
+
+Avant-poste, clairière, camp, puis arène. Niveau conseillé : 1.
+
+| Ennemi | PV | Dégâts | Comportement |
+|---|---|---|---|
+| Shroom | 45 | 15 | Corps à corps |
+| Orc | 105 | 30 | Lent, frappe au sol annoncée |
+| **Boss** : Gardien de l'Étage 1 | 360 | 38 | Frappe en cercle et frappe en ligne, annoncées |
+
+### 7.3 Étage 2, les Ruines
+
+Ville des Ruines, Cour des Sentinelles, Nef des Mages, puis Sanctuaire. Niveau conseillé : 4.
+
+| Ennemi | PV | Dégâts | Comportement |
+|---|---|---|---|
+| Squelette guerrier | 130 | 20 | Rapide, corps à corps à l'épée |
+| Squelette mage | 100 | 24 | Garde ses distances et tire des projectiles |
+| **Boss** : Seigneur Squelette | 720 | 38 au corps à corps, 24 à distance | Alterne frappe annoncée et salve de 5 projectiles ; attaque plus vite sous 50 % de PV |
+
+## 8. Quêtes
+
+- Une quête demande de vaincre un nombre d'ennemis d'un type. On la prend et on la rend auprès d'un maître des quêtes.
+- Une seule chaîne par étage, dans l'ordre : ennemi de base, ennemi plus fort, boss.
+
+| Étage | Objectif | Récompense |
+|---|---|---|
+| 1 | 5 shrooms | 50 or |
+| 1 | 3 orcs | 80 or, spécialisation Guerrier |
+| 1 | Le boss | 140 or, spécialisation Mage |
+| 2 | 5 squelettes guerriers | 110 or |
+| 2 | 4 squelettes mages | 160 or |
+| 2 | Le boss | 300 or |
+
+## 9. À décider
+
+Une réponse se reporte dans la section concernée, puis la question disparaît d'ici.
+
+1. **Niveaux et statistiques** : effet exact de chaque statistique, points à répartir ou hausse automatique, expérience demandée par niveau, niveau maximum.
+2. **Étage 3** : le biome, le boss, la ville et le nouveau type d'ennemi (bouclier, invocateur ou pièges au sol).
+3. **Nombre d'étages** visé pour une version complète, et fin du jeu.
+4. **Difficulté** : la mort doit-elle coûter quelque chose ? Faut-il une limite aux améliorations ?
+5. **Spécialisations** : combien en tout, peuvent-elles s'améliorer, et la troisième est-elle un Assassin ou un Archer ?
+6. **Quête des shrooms** : la description en annonce 7, le jeu en demande 5. Quel est le bon nombre ?
+7. **Histoire** : le jeu en a-t-il une, et qui la raconte ?
+8. **Nom définitif** du jeu.

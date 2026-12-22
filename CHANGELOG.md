@@ -21,6 +21,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Reprise des sauvegardes v0.1 malgré le déplacement des scènes.
 - Documentation, crédits, modèles GitHub, vérification et export automatiques.
 - Règles communes aux agents dans `AGENTS.md`.
+- Règles du jeu dans `docs/GDD.md` et état du projet dans `docs/ETAT.md`.
 
 ## [0.1] - 2026-12-19
 
