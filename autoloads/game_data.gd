@@ -1,22 +1,14 @@
 ## Global singleton that exposes the weapon catalogue to every script.
 ##
-## Register this node as an Autoload named "GameData" in
-## Project → Project Settings → Globals → Autoload.
-## Path: res://autoloads/game_data.gd
+## Registered as the first Autoload, so every other manager can rely on it.
+## Weapons come from data/weapon_database.tres, quests and floors from the lists below.
 ##
 ## Usage anywhere in the project:
 ##   var swords := GameData.weapon_db.get_weapons_for_floor(3)
 extends Node
 
-## Path to the .tres asset created in the Inspector.
+## Weapon catalogue, editable in the Inspector: add new weapons there.
 const WEAPON_DB_PATH: String = "res://data/weapon_database.tres"
-const WEAPON_PATHS: PackedStringArray = [
-	"res://data/weapons/epee_basique.tres",
-	"res://data/weapons/sword_floor1_mid.tres",
-	"res://data/weapons/sword_floor1_boss.tres",
-	"res://data/weapons/sword_floor2_mid.tres",
-	"res://data/weapons/sword_floor2_boss.tres",
-]
 const QUEST_PATHS: PackedStringArray = [
 	"res://data/quests/test_mannequin.tres",
 	"res://data/quests/quest_brutes.tres",
@@ -176,14 +168,14 @@ func _load_weapons() -> void:
 	weapons.clear()
 	weapons_by_id.clear()
 
-	for path: String in WEAPON_PATHS:
-		if not ResourceLoader.exists(path):
-			push_warning("GameData: missing weapon resource at '%s'" % path)
-			continue
-		var weapon: WeaponData = load(path) as WeaponData
+	if weapon_db == null:
+		return
+
+	for weapon: WeaponData in weapon_db.weapons:
 		if weapon == null:
-			push_warning("GameData: failed to load WeaponData at '%s'" % path)
+			push_warning("GameData: empty weapon slot in '%s'" % WEAPON_DB_PATH)
 			continue
+		var path: String = weapon.resource_path
 		weapons.append(weapon)
 		var stem: String = path.get_file().get_basename()
 		weapons_by_id[stem] = weapon
