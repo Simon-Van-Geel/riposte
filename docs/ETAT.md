@@ -23,6 +23,22 @@ La version actuelle est un test technique. Les lots « à choisir » et « prév
 | Habillage | ⬜ prévu | Remplacer les formes géométriques des donjons par des décors 3D cohérents avec KayKit |
 | Sortie | ⬜ prévu | `.pck` séparé, icône et informations de l'exécutable, signature si la sortie est publique |
 
+### Prochaine étape proposée
+
+Rien n'est commencé. Chaque point demande un plan validé par l'auteur du projet avant de toucher au code.
+
+1. **Sortir les compétences de `player.gd`**, sans rien changer en jeu. Elles y sont toutes codées, dans un script de plus de 1 700 lignes, ce qui ne tiendra pas avec 12 SP. Commencer par tester les quatre compétences du Guerrier et du Mage : seules les deux de l'Assassin le sont aujourd'hui.
+2. **Construire une voie complète**, de préférence l'Assassin : il a déjà sa dague, deux compétences et son test. Les rôles de ses 3 SP restent à définir par l'auteur du projet.
+
+### Ce que la vision demande de retravailler
+
+Analyse du code faite le 22/12/2026. Conclusion : garder cette base, ne pas repartir de zéro.
+
+- **Barre de compétences** : deux emplacements seulement, et aucune compétence sans SP active. Il faudra aussi celles de la voie.
+- **Ennemis et boss** : quatre scripts séparés. Environ la moitié du code des deux boss est identique. Prévoir une base commune avant d'en ajouter.
+- **Quêtes** : uniquement « vaincre X ennemis », avec une chaîne écrite à la main pour chacun des deux étages. Il manque d'autres objectifs et les dialogues.
+- **Sauvegardes** : conseil, à valider : repartir de zéro quand les voies arriveront, au lieu de convertir les parties du test technique. Il faudra alors adapter la règle d'[AGENTS.md](../AGENTS.md#sauvegardes).
+
 ### Petits travaux en attente
 
 - Animation de sort du mage.
