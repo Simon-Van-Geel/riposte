@@ -1,6 +1,6 @@
 # Conception : enchaînement de mêlée
 
-Statut : à valider. Option B choisie par Simon le 22 décembre 2026.
+Statut : validée par Simon le 22 décembre 2026 (option B).
 
 ## But
 
