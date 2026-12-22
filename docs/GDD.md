@@ -61,6 +61,13 @@ Un enchaînement automatique de trois coups d'épée, qui recommence ensuite *(�
 - **Fontaine** : rend tous les PV et toutes les potions, et sauvegarde la partie.
 - **Mort** : retour au village après 1,5 s, PV et potions pleins, spécialisation désactivée. Le joueur ne perd ni or, ni minerai, ni équipement.
 
+### 4.1 Niveaux et fiche personnage (validé, pas encore en jeu)
+
+- L'expérience gagnée sur les ennemis et par les quêtes fait monter de niveau.
+- Monter de niveau rend tous les PV, avec un effet visuel et un son.
+- Une fiche personnage s'ouvre avec la touche **C** et montre quatre statistiques : Force, Vitalité, Esprit et Agilité.
+- Niveau et statistiques sont sauvegardés. Une ancienne partie se charge toujours.
+
 ## 5. Spécialisations (SP)
 
 - Une spécialisation se débloque en récompense de quête. On l'active et la désactive librement ; une seule est active à la fois.
@@ -140,11 +147,11 @@ Ville des Ruines, Cour des Sentinelles, Nef des Mages, puis Sanctuaire. Niveau c
 
 Une réponse se reporte dans la section concernée, puis la question disparaît d'ici.
 
-1. **Expérience et niveaux** : ennemis et quêtes annoncent de l'expérience et les étages un niveau conseillé, mais le personnage n'a pas de niveau. Ajouter des niveaux, ou retirer l'expérience ?
-2. **Étage 3** : thème, ennemis, boss et ville.
+1. **Niveaux et statistiques** : effet exact de chaque statistique, points à répartir ou hausse automatique, expérience demandée par niveau, niveau maximum.
+2. **Étage 3** : le biome, le boss, la ville et le nouveau type d'ennemi (bouclier, invocateur ou pièges au sol).
 3. **Nombre d'étages** visé pour une version complète, et fin du jeu.
 4. **Difficulté** : la mort doit-elle coûter quelque chose ? Faut-il une limite aux améliorations ?
-5. **Spécialisations** : combien en tout, et peuvent-elles s'améliorer ?
+5. **Spécialisations** : combien en tout, peuvent-elles s'améliorer, et la troisième est-elle un Assassin ou un Archer ?
 6. **Quête des shrooms** : la description en annonce 7, le jeu en demande 5. Quel est le bon nombre ?
 7. **Histoire** : le jeu en a-t-il une, et qui la raconte ?
 8. **Nom définitif** du jeu.

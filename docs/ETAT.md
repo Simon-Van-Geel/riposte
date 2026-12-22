@@ -4,7 +4,7 @@
 > **À mettre à jour dans chaque pull request** qui change l'avancement, l'architecture ou une façon de travailler.
 > Les règles du jeu sont dans [GDD.md](GDD.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 22/12/2026** (combat fusionné).
+**Dernière mise à jour : 22/12/2026** (combat fusionné, feuille de route).
 
 ## 1. Où en est le projet
 
@@ -13,21 +13,23 @@
 | 1 à 5. Version 0.1 | ✅ fait | Village, étages 1 et 2, deux boss, quêtes, forgeron, spécialisations, sauvegarde, audio, menus |
 | Mise en place | ✅ fait | Dossiers rangés par domaine, licences vérifiées, vérification et export automatiques, règles des agents |
 | 6. Combat | ✅ fait | Enchaînement de trois coups, épée en main, esquive animée, attaque des squelettes, test automatique du combat |
-| 7. Étage 3 | ⬜ à cadrer | Thème, ennemis, boss et ville à décider (GDD, section 9) |
+| 6.1 Niveaux et fiche personnage | ⬜ prochain | L'expérience fait monter de niveau : soin complet, effet visuel et son. Fiche personnage sur la touche C (Force, Vitalité, Esprit, Agilité), sauvegardée sans casser les anciennes parties |
+| 6.2 et suivants. Mécaniques | ⬜ à choisir | Inventaire et consommables variés, mini-carte ou boussole, ou troisième spécialisation (Assassin ou Archer, par exemple) |
+| Étage 3 | ⬜ prévu | Nouveau biome très contrasté, sa ville, ses quêtes et un nouveau type d'ennemi |
+| Équilibrage global | ⬜ prévu | Or, PV des boss, cumul améliorations + spécialisation + statistiques. À faire une fois les mécaniques fixées |
+| Habillage | ⬜ prévu | Remplacer les formes géométriques des donjons par des décors 3D CC0 cohérents avec KayKit |
+| Sortie | ⬜ prévu | `.pck` séparé, icône et informations de l'exécutable, signature si la sortie est publique |
 
-### Pistes pour la suite
+### Petits travaux en attente
 
-À valider avant de commencer :
-
-- trancher l'expérience et les niveaux, avant d'équilibrer un troisième étage ;
-- animations de blessure et de mort du joueur, animation de sort du mage ;
-- sons de pas et de mort.
+- Animations de blessure et de mort du joueur, animation de sort du mage.
+- Sons de pas, de mort et de montée de niveau.
 
 ### Défauts connus
 
 - Le nom du deuxième boss s'affiche « Seigneur Squelette] », avec un crochet en trop (`entities/bosses/boss_skeleton_lord.gd`, `boss_display_name`).
 - La description de la quête des shrooms annonce 7 ennemis, le jeu en demande 5.
-- L'expérience gagnée n'est enregistrée nulle part : `PlayerState` n'a ni `add_xp` ni `gain_xp`.
+- L'expérience gagnée n'est enregistrée nulle part : `PlayerState` n'a ni `add_xp` ni `gain_xp`. Le jalon 6.1 règle ce point ; `save_manager.gd` prévoit déjà les champs `level` et `xp`.
 - Vaincre le Seigneur Squelette débloque l'étage 3, qui n'existe pas encore. Son portail ramène au village.
 - La spécialisation active n'est pas rétablie au chargement : `save_manager.gd` écrit `active_sp_id`, mais ne le relit pas. Le joueur doit appuyer de nouveau sur T.
 
