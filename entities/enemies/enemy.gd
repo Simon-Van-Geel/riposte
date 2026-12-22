@@ -427,7 +427,7 @@ func _perform_attack() -> void:
 		_active_telegraph = AttackTelegraph.spawn(parent_node, spawn_pos, telegraph_radius, effective_delay, telegraph_color)
 
 	if effective_delay > 0.0:
-		await get_tree().create_timer(effective_delay).timeout
+		await get_tree().create_timer(effective_delay, false).timeout
 		if not is_inside_tree() or _state == State.DEAD or _state == State.RETURNING:
 			return
 		if health_component != null and health_component.current_health <= 0:

@@ -172,4 +172,5 @@ Une réponse se reporte dans la section concernée, puis la question disparaît 
 4. **Spécialisations** : combien en tout, peuvent-elles s'améliorer, et la troisième est-elle un Assassin ou un Archer ?
 5. **Quête des shrooms** : la description en annonce 7, le jeu en demande 5. Quel est le bon nombre ?
 6. **Histoire** : le jeu en a-t-il une, et qui la raconte ?
-7. **Nom définitif** du jeu.
+7. **Potions et Vitalité** : réinitialiser ses points, boire une potion, puis les replacer soigne plus que la potion. Faut-il soigner en pourcentage des PV, interdire la réinitialisation en combat, ou l'accepter ?
+8. **Nom définitif** du jeu.

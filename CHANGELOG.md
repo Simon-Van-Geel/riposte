@@ -28,6 +28,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Règles communes aux agents dans `AGENTS.md`.
 - Règles du jeu dans `docs/GDD.md` et état du projet dans `docs/ETAT.md`.
 
+### Corrigé
+- Un ennemi en train de frapper ne touche plus le joueur pendant la pause.
+- Le projectile du Mage ne disparaît plus pendant la pause.
+
 ## [0.1] - 2026-12-19
 
 ### Ajouté

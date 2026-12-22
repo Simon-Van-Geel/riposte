@@ -41,6 +41,8 @@ func _run_tests() -> void:
 	await _test_sheet_spends_points()
 	await _test_sheet_saves_once()
 	await _test_sheet_stops_combat()
+	await _test_sheet_stops_enemy_hit()
+	await _test_sheet_keeps_projectile()
 	_save.call(&"reset_save")
 
 
@@ -414,6 +416,32 @@ func _test_sheet_stops_combat() -> void:
 	await _press(KEY_C)
 	await _wait_until(func() -> bool: return _losses.size() >= 2, 1.0)
 	_check(_losses.size() == 2, "le coup reprend à la fermeture de la fiche")
+	hud.queue_free()
+
+
+func _test_sheet_stops_enemy_hit() -> void:
+	var hud: Node = await _spawn_hud()
+	var player: Node3D = get_first_node_in_group(&"player")
+	var enemy: Node3D = _spawn_enemy(player, 1000)
+	enemy.set(&"_target", player)
+	enemy.call(&"_perform_attack")
+	await _press(KEY_C)
+	await create_timer(1.0).timeout
+	_check(paused and _hp() == 100, "un ennemi en plein élan ne touche pas pendant la fiche (%d PV)" % _hp())
+	await _press(KEY_C)
+	await _wait_until(func() -> bool: return _hp() < 100, 1.0)
+	_check(_hp() < 100, "le coup de l'ennemi reprend à la fermeture de la fiche")
+	hud.queue_free()
+
+
+func _test_sheet_keeps_projectile() -> void:
+	var hud: Node = await _spawn_hud()
+	var projectile: Node3D = (load("res://combat/skill_projectile.tscn") as PackedScene).instantiate()
+	_world.add_child(projectile)
+	await _press(KEY_C)
+	await create_timer(projectile.get(&"lifetime") + 0.3).timeout
+	_check(is_instance_valid(projectile), "le projectile du joueur attend la fermeture de la fiche")
+	await _press(KEY_C)
 	hud.queue_free()
 
 

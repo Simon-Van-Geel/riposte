@@ -27,7 +27,7 @@ func setup(p_direction: Vector3, p_speed: float, p_damage: int, p_attacker: Node
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
-	var timer: SceneTreeTimer = get_tree().create_timer(lifetime)
+	var timer: SceneTreeTimer = get_tree().create_timer(lifetime, false)
 	timer.timeout.connect(_on_lifetime_expired)
 
 
