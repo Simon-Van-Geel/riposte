@@ -26,6 +26,15 @@ func _run_tests() -> void:
 	await _test_mark_ends_with_death()
 	await _test_mark_needs_target()
 	await _test_cursor_targeting()
+	await _test_shadow_step_behind()
+	await _test_shadow_step_keeps_fighting()
+	await _test_shadow_step_wall()
+	await _test_shadow_step_unreachable()
+	await _test_shadow_step_kills()
+	await _test_shadow_step_no_target()
+	await _test_dagger_shown()
+	await _test_dagger_survives_flash()
+	await _test_dagger_on_spawn()
 	_save.call(&"reset_save")
 
 
@@ -163,6 +172,135 @@ func _test_cursor_targeting() -> void:
 	_check(player.call(&"_find_skill_target", 3.0, on_enemy) == null, "viser trop loin ne touche pas un autre ennemi")
 
 
+# ── Pas de l'ombre ───────────────────────────────────────
+
+func _test_shadow_step_behind() -> void:
+	var player: Node3D = await _spawn_player()
+	_activate(ASSASSIN)
+	_equip(BOSS_SWORD)
+	var enemy: Node3D = _spawn_enemy(player, 100000)
+	enemy.position.z = -5.0
+	_engage(player, enemy)
+	player.call(&"_try_use_skill", 0)
+	var pos: Vector3 = player.global_position
+	_check(absf(pos.z + 6.4) < 0.1 and absf(pos.x) < 0.1, "arrivée derrière l'ennemi (%s)" % pos)
+	var facing: Vector3 = player.call(&"_get_facing_direction")
+	_check(facing.dot(Vector3.BACK) > 0.99, "le joueur regarde l'ennemi")
+	# 58 × 1,4 = 81, puis × 1,6.
+	_check(_losses == [130], "dégâts du Pas de l'ombre (%s)" % [_losses])
+	_check(_cooldown(player, 0) == 4.0, "recharge de 4 s")
+	_check(player.get(&"_target") == enemy, "l'ennemi reste ciblé")
+
+
+func _test_shadow_step_keeps_fighting() -> void:
+	var player: Node3D = await _spawn_player()
+	_activate(ASSASSIN)
+	var enemy: Node3D = _spawn_enemy(player, 100000)
+	enemy.position.z = -5.0
+	_engage(player, enemy)
+	player.call(&"_try_use_skill", 0)
+	var anim_player: AnimationPlayer = player.get(&"anim_player")
+	await create_timer(0.2).timeout
+	_check(anim_player.current_animation == "Melee_1H_Attack_Stab", "le geste d'estoc reste visible")
+	await _wait_until(func() -> bool: return _losses.size() >= 2, 2.0)
+	_check(_losses.size() == 2, "l'enchaînement reprend tout seul")
+
+
+func _test_shadow_step_wall() -> void:
+	var player: Node3D = await _spawn_player()
+	_activate(ASSASSIN)
+	player.global_position = Vector3(0.0, 1.0, -14.5)
+	var enemy: Node3D = _spawn_enemy(player, 100000)
+	enemy.position.z = -19.5
+	_engage(player, enemy)
+	player.call(&"_try_use_skill", 0)
+	var pos: Vector3 = player.global_position
+	_check(_losses.size() == 1 and pos.z >= -20.0 and pos.distance_to(enemy.global_position) < 1.6,
+		"arrivée sur un côté libre au bord du sol (%s)" % pos)
+
+
+func _test_shadow_step_unreachable() -> void:
+	var player: Node3D = await _spawn_player()
+	_activate(ASSASSIN)
+	var island := NavigationMesh.new()
+	island.vertices = PackedVector3Array([
+		Vector3(22.0, 0.0, -4.0), Vector3(22.0, 0.0, 4.0), Vector3(30.0, 0.0, 4.0), Vector3(30.0, 0.0, -4.0),
+	])
+	island.add_polygon(PackedInt32Array([0, 1, 2, 3]))
+	var region := NavigationRegion3D.new()
+	region.navigation_mesh = island
+	_world.add_child(region)
+	player.global_position = Vector3(18.5, 1.0, 0.0)
+	var enemy: Node3D = _spawn_enemy(player, 100000)
+	enemy.position = Vector3(25.0, 1.0, 0.0)
+	for i: int in 4:
+		await physics_frame
+	_engage(player, enemy)
+	player.call(&"_try_use_skill", 0)
+	_check(player.global_position.x < 19.0 and _losses.is_empty() and _cooldown(player, 0) == 0.0,
+		"un ennemi inatteignable à pied n'est pas visé")
+
+
+func _test_shadow_step_kills() -> void:
+	var player: Node3D = await _spawn_player()
+	_activate(ASSASSIN)
+	var enemy: Node3D = _spawn_enemy(player, 1)
+	enemy.position.z = -5.0
+	_engage(player, enemy)
+	player.call(&"_try_use_skill", 0)
+	_check(player.get(&"current_target") == null and player.get(&"_state") == 0, "retour au repos si l'ennemi meurt")
+	await create_timer(1.0).timeout
+	_check(player.get(&"_state") == 0, "toujours au repos ensuite")
+
+
+func _test_shadow_step_no_target() -> void:
+	var player: Node3D = await _spawn_player()
+	_activate(ASSASSIN)
+	var before: Vector3 = player.global_position
+	player.call(&"_try_use_skill", 0)
+	_check(player.global_position == before and _cooldown(player, 0) == 0.0, "sans cible, le Pas de l'ombre reste prêt")
+
+
+# ── Dague ────────────────────────────────────────────────
+
+func _test_dagger_shown() -> void:
+	var player: Node3D = await _spawn_player()
+	_check(_held(player) == "sword", "épée sans spécialisation (%s)" % _held(player))
+	_activate(ASSASSIN)
+	_check(_held(player) == "dagger", "dague avec l'Assassin (%s)" % _held(player))
+	_activate("sp_guerrier")
+	_check(_held(player) == "sword", "épée avec le Guerrier")
+	_activate(ASSASSIN)
+	_sps.call(&"deactivate_sp")
+	_check(_held(player) == "sword", "épée après désactivation")
+	_activate(ASSASSIN)
+	_sps.call(&"deactivate_sp")
+	player.call(&"_on_player_died")
+	_check(_held(player) == "sword", "épée après la mort")
+
+
+func _test_dagger_survives_flash() -> void:
+	var player: Node3D = await _spawn_player()
+	_equip(BOSS_SWORD)
+	_activate(ASSASSIN)
+	player.call(&"_trigger_hit_flash")
+	await create_timer(0.3).timeout
+	_check(_held(player) == "dagger", "la dague reste après un coup reçu")
+	_sps.call(&"deactivate_sp")
+	_check(_held(player) == "sword" and _blade_color(player).is_equal_approx(GOLD),
+		"l'épée retrouve sa couleur")
+
+
+func _test_dagger_on_spawn() -> void:
+	var player: Node3D = await _spawn_player()
+	_activate(ASSASSIN)
+	var second: Node3D = (load(PLAYER_SCENE) as PackedScene).instantiate()
+	second.position = Vector3(5.0, 1.0, 0.0)
+	_world.add_child(second)
+	await physics_frame
+	_check(_held(player) == "dagger" and _held(second) == "dagger", "dague dès l'arrivée dans une scène")
+
+
 # ── Outils ───────────────────────────────────────────────
 
 func _activate(sp_id: String) -> void:
@@ -190,3 +328,8 @@ func _cooldown(player: Node, slot: int) -> float:
 
 func _rings(enemy: Node) -> int:
 	return enemy.find_children("MarkIndicator*", "", false, false).size()
+
+
+## « dagger » ou « sword », d'après la longueur du modèle tenu.
+func _held(player: Node) -> String:
+	return "dagger" if _sword_mesh(player).mesh.get_aabb().size.y < 1.4 else "sword"

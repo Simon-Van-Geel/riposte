@@ -30,6 +30,10 @@ signal dodge_cooldown_updated(remaining: float, total: float)
 enum State { IDLE, MOVING, CHASING, ATTACKING, DASHING, DODGING }
 
 const DASH_DURATION: float = 0.15
+## Écart toléré entre la place voulue derrière un ennemi et le sol navigable.
+const SHADOW_STEP_SNAP: float = 0.3
+## Places essayées autour de l'ennemi, en degrés depuis son dos.
+const SHADOW_STEP_ANGLES: Array[float] = [0.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0]
 const SKILL_VFX_DURATION: float = 0.25
 const HIT_FLASH_DURATION: float = 0.12
 ## Distingue les dégâts reçus des dégâts infligés.
@@ -77,6 +81,10 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 @export var skill_knockback_force: float = 8.5
 ## Un ennemi à cette distance du curseur compte comme visé par une compétence.
 @export var skill_aim_radius: float = 1.5
+## Geste du Pas de l'ombre, joué à partir de l'impact.
+@export var shadow_step_attack: AttackStep
+## Temps avant le coup suivant, en part du délai de l'arme : laisse voir le geste.
+@export var shadow_step_recovery: float = 0.5
 @export var skill_hit_shake: float = 0.40
 @export var skill_hitstop_duration: float = 0.055
 @export var player_hurt_shake: float = 0.35
@@ -1022,11 +1030,17 @@ func _try_use_skill(slot_index: int) -> void:
 
 	# Une compétence qui vise un ennemi ne part pas, et ne se recharge pas, sans cible.
 	var target_health: HealthComponent = null
-	if skill.skill_type == SkillData.SkillType.MARK:
+	var destination: Variant = null
+	if skill.skill_type == SkillData.SkillType.MARK or skill.skill_type == SkillData.SkillType.SHADOW_STEP:
 		target_health = _find_skill_target(skill.dash_distance, get_viewport().get_mouse_position())
 		if target_health == null:
 			print("[Skill] %s : aucune cible à portée" % skill.skill_name)
 			return
+		if skill.skill_type == SkillData.SkillType.SHADOW_STEP:
+			destination = _find_shadow_step_position(target_health.get_parent() as Node3D)
+			if destination == null:
+				print("[Skill] %s : cible inatteignable" % skill.skill_name)
+				return
 
 	_skill_cooldowns[cd_key] = skill.cooldown
 
@@ -1039,6 +1053,8 @@ func _try_use_skill(slot_index: int) -> void:
 			_execute_projectile_skill(skill)
 		SkillData.SkillType.TELEPORT:
 			_execute_teleport_skill(skill)
+		SkillData.SkillType.SHADOW_STEP:
+			_execute_shadow_step_skill(skill, target_health, destination as Vector3)
 		SkillData.SkillType.MARK:
 			_execute_mark_skill(skill, target_health)
 
@@ -1082,6 +1098,72 @@ func _find_enemy_at_cursor(screen_pos: Vector2) -> HealthComponent:
 			nearest = health
 			nearest_distance = distance
 	return nearest
+
+
+## Place libre à portée d'épée, derrière [param enemy] si possible, que le joueur pourrait
+## rejoindre à pied. [code]null[/code] s'il n'y en a pas.
+func _find_shadow_step_position(enemy: Node3D) -> Variant:
+	var nav_map: RID = get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(nav_map) == 0:
+		return null
+	var center: Vector3 = enemy.global_position
+	var behind: Vector3 = center - global_position
+	behind.y = 0.0
+	behind = behind.normalized() if behind.length_squared() > 0.001 else _get_facing_direction()
+
+	for angle: float in SHADOW_STEP_ANGLES:
+		var wanted: Vector3 = center + behind.rotated(Vector3.UP, deg_to_rad(angle)) * (attack_range - 0.1)
+		var ground: Vector3 = NavigationServer3D.map_get_closest_point(nav_map, wanted)
+		if _flat_distance(ground, wanted) > SHADOW_STEP_SNAP:
+			continue
+		var path: PackedVector3Array = NavigationServer3D.map_get_path(nav_map, global_position, ground, true)
+		if not path.is_empty() and _flat_distance(path[path.size() - 1], ground) <= SHADOW_STEP_SNAP:
+			return Vector3(ground.x, global_position.y, ground.z)
+	return null
+
+
+func _execute_shadow_step_skill(skill: SkillData, target_health: HealthComponent, destination: Vector3) -> void:
+	var enemy := target_health.get_parent() as Node3D
+	var damage: int = roundi(weapon_manager.get_skill_damage() * skill.damage_multiplier)
+	stop()
+	_has_pending_click = false
+
+	_spawn_teleport_vfx(global_position)
+	global_position = destination
+	_spawn_teleport_vfx(destination)
+	AudioManager.play_sfx("skill_teleport")
+
+	var dir: Vector3 = enemy.global_position - destination
+	dir.y = 0.0
+	dir = dir.normalized()
+	if visual_root != null:
+		visual_root.rotation.y = atan2(-dir.x, -dir.z)
+	_play_shadow_step_attack()
+
+	var recovery: float = weapon_manager.get_cooldown_duration() * shadow_step_recovery
+	if weapon_manager.get_cooldown_remaining() < recovery:
+		weapon_manager.start_cooldown(shadow_step_recovery)
+	_set_target(enemy, target_health)
+
+	HitVFX.spawn(get_tree().current_scene, enemy.global_position + Vector3(0.0, 1.0, 0.0), Color(0.75, 0.5, 1.0), 1.25)
+	if enemy.has_method("mark_next_hit_heavy"):
+		enemy.mark_next_hit_heavy()
+	# Peut émettre `died` -> _on_target_died() nettoie la cible.
+	target_health.take_damage(damage, self)
+	if is_instance_valid(enemy) and enemy.has_method("apply_knockback"):
+		enemy.apply_knockback(dir, melee_knockback_force)
+	CombatJuice.shake(skill_hit_shake * 0.75)
+	CombatJuice.hitstop(skill_hitstop_duration)
+	print("[Skill] %s ! (%d dégâts)" % [skill.skill_name, damage])
+
+
+func _play_shadow_step_attack() -> void:
+	if shadow_step_attack == null or anim_player == null \
+			or not anim_player.has_animation(shadow_step_attack.animation):
+		return
+	_is_playing_action_anim = true
+	play_anim(shadow_step_attack.animation, true, 1.0, 0.0)
+	anim_player.seek(shadow_step_attack.anim_hit_time, true)
 
 
 func _execute_mark_skill(skill: SkillData, target_health: HealthComponent) -> void:
