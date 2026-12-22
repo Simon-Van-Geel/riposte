@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://cavs7wn8kvip3" path="res://combat/combat_juice.gd" id="6_cjuice"]
 [ext_resource type="Script" path="res://combat/held_sword.gd" id="7_sword"]
 [ext_resource type="Script" path="res://resources/attack_step.gd" id="8_step"]
+[ext_resource type="Script" path="res://entities/player/player_skills.gd" id="18_skills"]
 [ext_resource type="Resource" path="res://data/attacks/player_slash.tres" id="9_slash"]
 [ext_resource type="Resource" path="res://data/attacks/player_stab.tres" id="10_stab"]
 [ext_resource type="Resource" path="res://data/attacks/player_finisher.tres" id="11_finisher"]
@@ -42,7 +43,6 @@ collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_hqtel")
 attack_steps = Array[ExtResource("8_step")]([ExtResource("9_slash"), ExtResource("10_stab"), ExtResource("11_finisher")])
-shadow_step_attack = ExtResource("10_stab")
 visual_root = NodePath("VisualRoot")
 anim_hurt = &"Hit_A"
 anim_death = &"Death_A"
@@ -74,6 +74,10 @@ current = true
 [node name="WeaponManager" type="Node" parent="." unique_id=1209322694]
 script = ExtResource("2_sweqy")
 starting_weapon = ExtResource("3_2hs0m")
+
+[node name="Skills" type="Node" parent="."]
+script = ExtResource("18_skills")
+shadow_step_attack = ExtResource("10_stab")
 
 [node name="HealthComponent" type="Node" parent="." unique_id=1140912090]
 script = ExtResource("4_1jxqw")

@@ -41,7 +41,7 @@ func _on_body_entered(body: Node3D) -> void:
 	if _has_hit or not body.is_in_group(&"enemy"):
 		return
 
-	var health: HealthComponent = _find_health_component(body)
+	var health: HealthComponent = HealthComponent.find_on(body)
 	if health == null or health.current_health <= 0:
 		return
 
@@ -67,13 +67,3 @@ func _on_body_entered(body: Node3D) -> void:
 func _on_lifetime_expired() -> void:
 	if is_instance_valid(self) and not is_queued_for_deletion():
 		queue_free()
-
-
-func _find_health_component(node: Node) -> HealthComponent:
-	for candidate: Node in [node, node.get_parent()]:
-		if candidate == null:
-			continue
-		for child: Node in candidate.get_children():
-			if child is HealthComponent:
-				return child as HealthComponent
-	return null

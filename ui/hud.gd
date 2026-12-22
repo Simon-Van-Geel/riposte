@@ -208,8 +208,8 @@ func _bind_player(player_controller: PlayerController) -> void:
 		_disconnect_player_signals()
 		_player_controller = player_controller
 
-	if not player_controller.skill_used.is_connected(_on_skill_used):
-		player_controller.skill_used.connect(_on_skill_used)
+	if not player_controller.skills.skill_used.is_connected(_on_skill_used):
+		player_controller.skills.skill_used.connect(_on_skill_used)
 	if not player_controller.dodge_cooldown_updated.is_connected(update_dodge_cooldown):
 		player_controller.dodge_cooldown_updated.connect(update_dodge_cooldown)
 
@@ -230,8 +230,8 @@ func _bind_player(player_controller: PlayerController) -> void:
 
 func _disconnect_player_signals() -> void:
 	if _player_controller != null and is_instance_valid(_player_controller):
-		if _player_controller.skill_used.is_connected(_on_skill_used):
-			_player_controller.skill_used.disconnect(_on_skill_used)
+		if _player_controller.skills.skill_used.is_connected(_on_skill_used):
+			_player_controller.skills.skill_used.disconnect(_on_skill_used)
 		if _player_controller.dodge_cooldown_updated.is_connected(update_dodge_cooldown):
 			_player_controller.dodge_cooldown_updated.disconnect(update_dodge_cooldown)
 	_player_controller = null
@@ -308,7 +308,7 @@ func _refresh_sp_display() -> void:
 func _sync_skill_cooldowns_from_player() -> void:
 	for i: int in range(_slot_cooldowns.size()):
 		if _player_controller != null and is_instance_valid(_player_controller):
-			_slot_cooldowns[i] = _player_controller.get_skill_cooldown_left(i)
+			_slot_cooldowns[i] = _player_controller.skills.get_cooldown_left(i)
 		else:
 			_slot_cooldowns[i] = 0.0
 

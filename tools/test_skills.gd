@@ -148,7 +148,7 @@ func _test_arcane_follows_cursor() -> void:
 	var wanted: Vector3 = Vector3(-1.0, 0.0, 1.0).normalized()
 	_check((projectile.get(&"direction") as Vector3).dot(wanted) > 0.99 and projectile.get(&"speed") == 18.0,
 		"la Boule d'Arcane part vers le curseur (%s)" % projectile.get(&"direction"))
-	_check((player.call(&"_get_facing_direction") as Vector3).dot(wanted) > 0.99, "le joueur regarde le curseur")
+	_check((player.call(&"get_facing_direction") as Vector3).dot(wanted) > 0.99, "le joueur regarde le curseur")
 
 
 # ── Transfert ────────────────────────────────────────────
@@ -268,12 +268,7 @@ func _spawn_fighter(sp_id: String) -> Node3D:
 
 func _watch(player: Node) -> void:
 	_used.clear()
-	_skill_source(player).connect(&"skill_used", func(slot: int, cooldown: float) -> void: _used.append([slot, cooldown]))
-
-
-## Nœud qui annonce les compétences lancées.
-func _skill_source(player: Node) -> Node:
-	return player
+	_skills(player).connect(&"skill_used", func(slot: int, cooldown: float) -> void: _used.append([slot, cooldown]))
 
 
 func _place_enemy(player: Node3D, at: Vector3) -> Node3D:

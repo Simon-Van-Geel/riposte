@@ -13,6 +13,7 @@ extends CharacterBody3D
 ##   ├── CollisionShape3D (capsule)
 ##   ├── NavigationAgent3D   (utilisé pour récupérer la carte de navigation)
 ##   ├── Camera3D
+##   ├── Skills (PlayerSkills : compétences de la spécialisation active)
 ##   └── VisualRoot (Node3D, optionnel : meshes/modèle à faire pivoter)
 ##
 ## Un ennemi = un corps physique sur le Layer 3 qui possède un enfant
@@ -24,22 +25,14 @@ extends CharacterBody3D
 signal destination_reached
 signal destination_set(position: Vector3)
 signal attacked(target: Node3D)
-signal skill_used(slot_index: int, cooldown: float)
 signal dodge_cooldown_updated(remaining: float, total: float)
 
 enum State { IDLE, MOVING, CHASING, ATTACKING, DASHING, DODGING }
 
-const DASH_DURATION: float = 0.15
-## Écart toléré entre la place voulue derrière un ennemi et le sol navigable.
-const SHADOW_STEP_SNAP: float = 0.3
-## Places essayées autour de l'ennemi, en degrés depuis son dos.
-const SHADOW_STEP_ANGLES: Array[float] = [0.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0]
-const SKILL_VFX_DURATION: float = 0.25
 const HIT_FLASH_DURATION: float = 0.12
 ## Distingue les dégâts reçus des dégâts infligés.
 const DAMAGE_TAKEN_COLOR: Color = Color("#ff5a4d")
 const LEVEL_UP_COLOR: Color = Color("#ffd65c")
-const SKILL_PROJECTILE_SCENE: PackedScene = preload("res://combat/skill_projectile.tscn")
 const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage.tscn")
 
 @export_group("Movement")
@@ -78,15 +71,6 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 
 @export_group("Combat Feel")
 @export var melee_knockback_force: float = 6.0
-@export var skill_knockback_force: float = 8.5
-## Un ennemi à cette distance du curseur compte comme visé par une compétence.
-@export var skill_aim_radius: float = 1.5
-## Geste du Pas de l'ombre, joué à partir de l'impact.
-@export var shadow_step_attack: AttackStep
-## Temps avant le coup suivant, en part du délai de l'arme : laisse voir le geste.
-@export var shadow_step_recovery: float = 0.5
-@export var skill_hit_shake: float = 0.40
-@export var skill_hitstop_duration: float = 0.055
 @export var player_hurt_shake: float = 0.35
 
 @export_group("Anti-blocage")
@@ -125,6 +109,7 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 @onready var camera: Camera3D = $Camera3D
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var held_sword: HeldSword = $HeldSword
+@onready var skills: PlayerSkills = $Skills
 
 
 var current_target: Node3D:
@@ -152,14 +137,6 @@ var _mesh_instances: Array[MeshInstance3D] = []
 var _original_materials: Array[Material] = []
 var _flash_material: StandardMaterial3D
 var _flash_tween: Tween = null
-## skill_id (String) -> cooldown remaining (float)
-var _skill_cooldowns: Dictionary = {}
-var _dash_time_left: float = 0.0
-var _dash_velocity: Vector3 = Vector3.ZERO
-var _dash_damage: int = 0
-var _dash_hit_radius: float = 1.6
-var _dash_direction: Vector3 = Vector3.FORWARD
-var _dash_hit_targets: Array[HealthComponent] = []
 var _attack_sequence_id: int = 0
 var _combo: ComboTracker = null
 var _is_attack_in_progress: bool = false
@@ -239,10 +216,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			SPManager.cycle_selected_sp()
 			return
 		if _is_slot_key(key_event, KEY_1, KEY_KP_1):
-			_try_use_skill(0)
+			skills.try_use(0)
 			return
 		if _is_slot_key(key_event, KEY_2, KEY_KP_2):
-			_try_use_skill(1)
+			skills.try_use(1)
 			return
 		if _is_slot_key(key_event, KEY_3, KEY_KP_3):
 			PlayerState.use_potion()
@@ -257,14 +234,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	for skill_id_variant: Variant in _skill_cooldowns.keys():
-		var skill_id: String = skill_id_variant as String
-		var remaining: float = (_skill_cooldowns[skill_id] as float) - delta
-		if remaining > 0.0:
-			_skill_cooldowns[skill_id] = remaining
-		else:
-			_skill_cooldowns.erase(skill_id)
-
 	if _dodge_cooldown_timer > 0.0:
 		_dodge_cooldown_timer = maxf(0.0, _dodge_cooldown_timer - delta)
 		dodge_cooldown_updated.emit(_dodge_cooldown_timer, _dodge_cooldown_total)
@@ -298,7 +267,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
-	if _state == State.DASHING or _state == State.DODGING:
+	if is_dashing_or_dodging():
 		if _has_pending_click:
 			_has_pending_click = false
 			_buffer_attack_from_click(_pending_click_pos)
@@ -323,7 +292,8 @@ func _physics_process(delta: float) -> void:
 		State.ATTACKING:
 			_update_attack(delta)
 		State.DASHING:
-			_update_dash(delta)
+			if skills.update_active(delta):
+				_go_idle()
 		State.DODGING:
 			_update_dodge(delta)
 
@@ -354,11 +324,11 @@ func _process_click(screen_pos: Vector2) -> void:
 		return
 
 	# 1. Raycast physique, uniquement sur le calque des ennemis.
-	var health := _pick_enemy(cam, screen_pos)
+	var health := pick_enemy(cam, screen_pos)
 	if health != null:
 		var body := health.get_parent() as Node3D
 		if body != null:
-			_set_target(body, health)
+			set_target(body, health)
 			return
 
 	# 2. Aucun ennemi : intersection avec le plan du sol (annule le ciblage).
@@ -372,7 +342,8 @@ func _process_click(screen_pos: Vector2) -> void:
 	move_to(hit)
 
 
-func _pick_enemy(cam: Camera3D, screen_pos: Vector2) -> HealthComponent:
+## Ennemi vivant touché par le rayon qui part de l'écran, ou [code]null[/code].
+func pick_enemy(cam: Camera3D, screen_pos: Vector2) -> HealthComponent:
 	var from := cam.project_ray_origin(screen_pos)
 	var to := from + cam.project_ray_normal(screen_pos) * pick_ray_length
 	var query := PhysicsRayQueryParameters3D.create(from, to, enemy_mask)
@@ -384,21 +355,10 @@ func _pick_enemy(cam: Camera3D, screen_pos: Vector2) -> HealthComponent:
 	if collider == null:
 		return null
 
-	var health := _find_health_component(collider)
+	var health := HealthComponent.find_on(collider)
 	if health == null or health.current_health <= 0:
 		return null  # pas d'HP, ou cible déjà morte : on traite comme un clic sol
 	return health
-
-
-func _find_health_component(node: Node) -> HealthComponent:
-	# On cherche sur le corps touché, puis sur son parent (cas d'une hitbox enfant).
-	for candidate: Node in [node, node.get_parent()]:
-		if candidate == null:
-			continue
-		for child: Node in candidate.get_children():
-			if child is HealthComponent:
-				return child as HealthComponent
-	return null
 
 
 # --------------------------------------------------------------------------
@@ -428,6 +388,41 @@ func stop() -> void:
 	_cancel_dodge()
 	_cancel_target()
 	_go_idle()
+
+
+## Arrête tout et oublie le clic en attente, pour laisser la place à une compétence.
+func interrupt() -> void:
+	stop()
+	_has_pending_click = false
+
+
+## Passe la main à la compétence en cours, qui déplace le joueur jusqu'à sa fin.
+func begin_dash() -> void:
+	_state = State.DASHING
+
+
+func is_dashing_or_dodging() -> bool:
+	return _state == State.DASHING or _state == State.DODGING
+
+
+## Points de vie de l'ennemi verrouillé, ou [code]null[/code] s'il n'y en a pas de vivant.
+func get_target_health() -> HealthComponent:
+	return _target_health if _is_target_valid() else null
+
+
+## Tourne aussitôt le modèle vers [param direction].
+func face_now(direction: Vector3) -> void:
+	if visual_root != null:
+		visual_root.rotation.y = atan2(-direction.x, -direction.z)
+
+
+## Joue un coup à partir de son impact, sans élan.
+func play_strike(step: AttackStep) -> void:
+	if step == null or anim_player == null or not anim_player.has_animation(step.animation):
+		return
+	_is_playing_action_anim = true
+	play_anim(step.animation, true, 1.0, 0.0)
+	anim_player.seek(step.anim_hit_time, true)
 
 
 func is_invulnerable() -> bool:
@@ -460,7 +455,8 @@ func get_dodge_action_label() -> String:
 # --------------------------------------------------------------------------
 # Ciblage
 # --------------------------------------------------------------------------
-func _set_target(body: Node3D, health: HealthComponent) -> void:
+## Verrouille un ennemi : le joueur s'approche, puis l'attaque.
+func set_target(body: Node3D, health: HealthComponent) -> void:
 	if not _nav_ready:
 		return
 
@@ -766,11 +762,7 @@ func _face_direction(direction: Vector3, delta: float) -> void:
 
 
 func _flat_distance_to(point: Vector3) -> float:
-	return _flat_distance(point, global_position)
-
-
-func _flat_distance(a: Vector3, b: Vector3) -> float:
-	return Vector2(a.x - b.x, a.z - b.z).length()
+	return Vector2(point.x - global_position.x, point.z - global_position.z).length()
 
 
 ## Filet de sécurité : coupe net si on pousse sans avancer.
@@ -898,10 +890,7 @@ func reset_transient_state() -> void:
 	_set_invulnerable(false)
 	_has_pending_click = false
 	_is_playing_action_anim = false
-	_dash_time_left = 0.0
-	_dash_velocity = Vector3.ZERO
-	_dash_damage = 0
-	_dash_hit_targets.clear()
+	skills.cancel_active()
 	_dodge_time_left = 0.0
 	_dodge_invuln_left = 0.0
 	Engine.time_scale = 1.0
@@ -925,11 +914,6 @@ func _on_leveled_up(_new_level: int) -> void:
 	AudioManager.play_sfx("level_up", 0.0)
 	for height: float in [0.3, 1.0, 1.8]:
 		HitVFX.spawn(get_tree().current_scene, global_position + Vector3(0.0, height, 0.0), LEVEL_UP_COLOR, 1.8)
-
-
-func shake_camera(intensity: float = 0.15, _duration: float = 0.18) -> void:
-	if intensity > 0.0:
-		CombatJuice.shake(intensity)
 
 
 func _on_player_damage_taken(amount: int, _attacker: Node3D) -> void:
@@ -984,509 +968,7 @@ func _spawn_floating_damage(amount: int) -> void:
 	dmg.setup(amount, false, false, DAMAGE_TAKEN_COLOR)
 
 
-# --------------------------------------------------------------------------
-# Compétences actives de SP
-# --------------------------------------------------------------------------
-func get_skill_cooldown_left(slot_index: int) -> float:
-	if SPManager.active_sp == null:
-		return 0.0
-	var sp_skills: Array[SkillData] = SPManager.active_sp.skills
-	if slot_index < 0 or slot_index >= sp_skills.size():
-		return 0.0
-	var skill: SkillData = sp_skills[slot_index]
-	if skill == null:
-		return 0.0
-	var cd_key: String = _get_skill_cooldown_key(skill, slot_index)
-	if _skill_cooldowns.has(cd_key):
-		return _skill_cooldowns[cd_key] as float
-	return 0.0
-
-
-func _get_skill_cooldown_key(skill: SkillData, slot_index: int) -> String:
-	if not skill.skill_id.is_empty():
-		return skill.skill_id
-	return "%s_%d" % [SPManager.active_sp.sp_id, slot_index]
-
-
-func _is_slot_key(key_event: InputEventKey, main_key: Key, keypad_key: Key) -> bool:
-	return key_event.keycode == main_key \
-		or key_event.physical_keycode == main_key \
-		or key_event.keycode == keypad_key
-
-
-func _try_use_skill(slot_index: int) -> void:
-	if PlayerState.is_dead or SPManager.active_sp == null:
-		return
-
-	var sp_skills: Array[SkillData] = SPManager.active_sp.skills
-	if slot_index < 0 or slot_index >= sp_skills.size():
-		return
-
-	var skill: SkillData = sp_skills[slot_index]
-	if skill == null:
-		return
-
-	var cd_key: String = _get_skill_cooldown_key(skill, slot_index)
-	var cd_left: float = _skill_cooldowns[cd_key] as float if _skill_cooldowns.has(cd_key) else 0.0
-	if cd_left > 0.0:
-		print("[Skill] %s en recharge (%.1fs)" % [skill.skill_name, cd_left])
-		return
-
-	if _state == State.DASHING or _state == State.DODGING:
-		return
-
-	# Une compétence qui vise un ennemi ne part pas, et ne se recharge pas, sans cible.
-	var target_health: HealthComponent = null
-	var destination: Variant = null
-	if skill.skill_type == SkillData.SkillType.MARK or skill.skill_type == SkillData.SkillType.SHADOW_STEP:
-		target_health = _find_skill_target(skill.dash_distance, get_viewport().get_mouse_position())
-		if target_health == null:
-			print("[Skill] %s : aucune cible à portée" % skill.skill_name)
-			return
-		if skill.skill_type == SkillData.SkillType.SHADOW_STEP:
-			destination = _find_shadow_step_position(target_health.get_parent() as Node3D)
-			if destination == null:
-				print("[Skill] %s : cible inatteignable" % skill.skill_name)
-				return
-
-	_skill_cooldowns[cd_key] = skill.cooldown
-
-	match skill.skill_type:
-		SkillData.SkillType.AOE:
-			_execute_aoe_skill(skill)
-		SkillData.SkillType.DASH:
-			_execute_dash_skill(skill)
-		SkillData.SkillType.PROJECTILE:
-			_execute_projectile_skill(skill)
-		SkillData.SkillType.TELEPORT:
-			_execute_teleport_skill(skill)
-		SkillData.SkillType.SHADOW_STEP:
-			_execute_shadow_step_skill(skill, target_health, destination as Vector3)
-		SkillData.SkillType.MARK:
-			_execute_mark_skill(skill, target_health)
-
-	skill_used.emit(slot_index, skill.cooldown)
-
-
-## Ennemi visé : sous le curseur, sinon près de lui, sinon celui que le joueur attaque déjà.
-## Renvoie [code]null[/code] si cet ennemi est à plus de [param max_range] mètres.
-func _find_skill_target(max_range: float, screen_pos: Vector2) -> HealthComponent:
-	var health: HealthComponent = _find_enemy_at_cursor(screen_pos)
-	if health == null and _is_target_valid():
-		health = _target_health
-	if health == null:
-		return null
-	var enemy := health.get_parent() as Node3D
-	if enemy == null or _flat_distance_to(enemy.global_position) > max_range:
-		return null
-	return health
-
-
-func _find_enemy_at_cursor(screen_pos: Vector2) -> HealthComponent:
-	var cam := get_viewport().get_camera_3d()
-	if cam == null:
-		return null
-	var picked: HealthComponent = _pick_enemy(cam, screen_pos)
-	if picked != null:
-		return picked
-
-	var hit: Variant = _get_cursor_plane_hit(screen_pos)
-	if hit == null:
-		return null
-	var cursor: Vector3 = hit as Vector3
-	var nearest: HealthComponent = null
-	var nearest_distance: float = INF
-	for health: HealthComponent in _collect_enemies_in_radius(skill_aim_radius, cursor):
-		var enemy := health.get_parent() as Node3D
-		if enemy == null:
-			continue
-		var distance: float = _flat_distance(enemy.global_position, cursor)
-		if distance <= skill_aim_radius and distance < nearest_distance:
-			nearest = health
-			nearest_distance = distance
-	return nearest
-
-
-## Place libre à portée d'épée, derrière [param enemy] si possible, que le joueur pourrait
-## rejoindre à pied. [code]null[/code] s'il n'y en a pas.
-func _find_shadow_step_position(enemy: Node3D) -> Variant:
-	var nav_map: RID = get_world_3d().navigation_map
-	if NavigationServer3D.map_get_iteration_id(nav_map) == 0:
-		return null
-	var center: Vector3 = enemy.global_position
-	var behind: Vector3 = center - global_position
-	behind.y = 0.0
-	behind = behind.normalized() if behind.length_squared() > 0.001 else _get_facing_direction()
-
-	for angle: float in SHADOW_STEP_ANGLES:
-		var wanted: Vector3 = center + behind.rotated(Vector3.UP, deg_to_rad(angle)) * (attack_range - 0.1)
-		var ground: Vector3 = NavigationServer3D.map_get_closest_point(nav_map, wanted)
-		if _flat_distance(ground, wanted) > SHADOW_STEP_SNAP:
-			continue
-		var path: PackedVector3Array = NavigationServer3D.map_get_path(nav_map, global_position, ground, true)
-		if not path.is_empty() and _flat_distance(path[path.size() - 1], ground) <= SHADOW_STEP_SNAP:
-			return Vector3(ground.x, global_position.y, ground.z)
-	return null
-
-
-func _execute_shadow_step_skill(skill: SkillData, target_health: HealthComponent, destination: Vector3) -> void:
-	var enemy := target_health.get_parent() as Node3D
-	var damage: int = roundi(weapon_manager.get_skill_damage() * skill.damage_multiplier)
-	stop()
-	_has_pending_click = false
-
-	_spawn_teleport_vfx(global_position)
-	global_position = destination
-	_spawn_teleport_vfx(destination)
-	AudioManager.play_sfx("skill_teleport")
-
-	var dir: Vector3 = enemy.global_position - destination
-	dir.y = 0.0
-	dir = dir.normalized()
-	if visual_root != null:
-		visual_root.rotation.y = atan2(-dir.x, -dir.z)
-	_play_shadow_step_attack()
-
-	var recovery: float = weapon_manager.get_cooldown_duration() * shadow_step_recovery
-	if weapon_manager.get_cooldown_remaining() < recovery:
-		weapon_manager.start_cooldown(shadow_step_recovery)
-	_set_target(enemy, target_health)
-
-	HitVFX.spawn(get_tree().current_scene, enemy.global_position + Vector3(0.0, 1.0, 0.0), Color(0.75, 0.5, 1.0), 1.25)
-	if enemy.has_method("mark_next_hit_heavy"):
-		enemy.mark_next_hit_heavy()
-	# Peut émettre `died` -> _on_target_died() nettoie la cible.
-	target_health.take_damage(damage, self)
-	if is_instance_valid(enemy) and enemy.has_method("apply_knockback"):
-		enemy.apply_knockback(dir, melee_knockback_force)
-	CombatJuice.shake(skill_hit_shake * 0.75)
-	CombatJuice.hitstop(skill_hitstop_duration)
-	print("[Skill] %s ! (%d dégâts)" % [skill.skill_name, damage])
-
-
-func _play_shadow_step_attack() -> void:
-	if shadow_step_attack == null or anim_player == null \
-			or not anim_player.has_animation(shadow_step_attack.animation):
-		return
-	_is_playing_action_anim = true
-	play_anim(shadow_step_attack.animation, true, 1.0, 0.0)
-	anim_player.seek(shadow_step_attack.anim_hit_time, true)
-
-
-func _execute_mark_skill(skill: SkillData, target_health: HealthComponent) -> void:
-	var enemy := target_health.get_parent() as Node3D
-	var color: Color = SPManager.active_sp.sp_color if SPManager.active_sp != null else Color.WHITE
-	target_health.apply_mark(skill.mark_bonus, skill.mark_duration)
-	MarkIndicator.attach(enemy, target_health, color, ground_height)
-	HitVFX.spawn(get_tree().current_scene, enemy.global_position + Vector3(0.0, 1.0, 0.0), color, 1.2)
-	AudioManager.play_sfx("skill_projectile")
-	print("[Skill] %s sur %s ! (+%d %% de dégâts pendant %.1fs)" % [
-		skill.skill_name,
-		enemy.name,
-		roundi(skill.mark_bonus * 100.0),
-		skill.mark_duration,
-	])
-
-
-func _execute_aoe_skill(skill: SkillData) -> void:
-	var damage: int = roundi(weapon_manager.get_skill_damage() * skill.damage_multiplier)
-	var hit_healths: Array[HealthComponent] = _collect_enemies_in_radius(skill.radius)
-	var hit_count: int = 0
-
-	for health: HealthComponent in hit_healths:
-		if is_instance_valid(health) and health.current_health > 0:
-			var enemy_node: Node3D = health.get_parent() as Node3D
-			var hit_pos: Vector3 = (enemy_node.global_position if is_instance_valid(enemy_node) else global_position) + Vector3(0.0, 1.0, 0.0)
-			if is_instance_valid(enemy_node) and enemy_node.has_method("mark_next_hit_heavy"):
-				enemy_node.mark_next_hit_heavy()
-			HitVFX.spawn(get_tree().current_scene, hit_pos, Color(0.45, 0.85, 1.0), 1.4)
-			health.take_damage(damage, self)
-			hit_count += 1
-			if is_instance_valid(enemy_node) and enemy_node.has_method("apply_knockback"):
-				var dir: Vector3 = enemy_node.global_position - global_position
-				dir.y = 0.0
-				enemy_node.apply_knockback(dir, skill_knockback_force)
-
-	AudioManager.play_sfx("skill_aoe")
-	_spawn_aoe_vfx(skill.radius)
-	if hit_count > 0:
-		CombatJuice.shake(skill_hit_shake)
-		CombatJuice.hitstop(skill_hitstop_duration)
-	print("[Skill] %s ! (%d dégâts sur %d ennemi(s), rayon %.1fm)" % [
-		skill.skill_name,
-		damage,
-		hit_healths.size(),
-		skill.radius,
-	])
-
-
-func _collect_enemies_in_radius(radius: float, center: Vector3 = global_position) -> Array[HealthComponent]:
-	var result: Array[HealthComponent] = []
-
-	# 1. Requête physique sur le layer des ennemis (enemy_mask)
-	var shape := CylinderShape3D.new()
-	shape.radius = radius
-	shape.height = 4.0
-
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = shape
-	query.transform = Transform3D(Basis.IDENTITY, center)
-	query.collision_mask = enemy_mask
-
-	var hits: Array[Dictionary] = get_world_3d().direct_space_state.intersect_shape(query)
-	for hit_dict: Dictionary in hits:
-		var collider := hit_dict.get("collider") as Node
-		if collider == null:
-			continue
-		var health := _find_health_component(collider)
-		if health != null and health.current_health > 0 and not result.has(health):
-			result.append(health)
-
-	# 2. Sécurité via groupe "enemy" (si un ennemi est sur un autre calque physique)
-	for enemy_node: Node in get_tree().get_nodes_in_group(&"enemy"):
-		var enemy_3d := enemy_node as Node3D
-		if enemy_3d == null or _flat_distance(enemy_3d.global_position, center) > radius:
-			continue
-		var health := _find_health_component(enemy_3d)
-		if health != null and health.current_health > 0 and not result.has(health):
-			result.append(health)
-
-	return result
-
-
-func _spawn_aoe_vfx(radius: float) -> void:
-	var vfx := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = radius
-	cyl.bottom_radius = radius
-	cyl.height = 0.08
-	cyl.radial_segments = 32
-
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var base_color: Color = SPManager.active_sp.sp_color if SPManager.active_sp != null else Color.GOLD
-	mat.albedo_color = Color(base_color.r, base_color.g, base_color.b, 0.55)
-
-	vfx.mesh = cyl
-	vfx.material_override = mat
-	vfx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-	var parent_node: Node = get_tree().current_scene
-	if parent_node == null:
-		parent_node = get_parent()
-	parent_node.add_child(vfx)
-	vfx.global_position = Vector3(global_position.x, ground_height + 0.05, global_position.z)
-	vfx.scale = Vector3(0.15, 1.0, 0.15)
-
-	var tween: Tween = vfx.create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(vfx, "scale", Vector3.ONE, SKILL_VFX_DURATION) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(mat, "albedo_color:a", 0.0, SKILL_VFX_DURATION)
-	tween.chain().tween_callback(vfx.queue_free)
-
-
-func _execute_dash_skill(skill: SkillData) -> void:
-	var dir: Vector3 = _get_cursor_direction()
-	stop()
-	_has_pending_click = false
-
-	_dash_time_left = DASH_DURATION
-	_dash_velocity = dir * (skill.dash_distance / DASH_DURATION)
-	_dash_damage = roundi(weapon_manager.get_skill_damage() * skill.damage_multiplier) if skill.damage_multiplier > 0.0 else 0
-	_dash_hit_radius = skill.radius if skill.radius > 0.0 else 1.6
-	_dash_direction = dir
-	_dash_hit_targets.clear()
-	_state = State.DASHING
-
-	if visual_root != null:
-		visual_root.rotation.y = atan2(-dir.x, -dir.z)
-
-	AudioManager.play_sfx("skill_dash")
-	shake_camera(0.1, 0.14)
-	_apply_dash_impact()
-	print("[Skill] %s ! (Dash %.1fm, %d dégâts d'impact)" % [skill.skill_name, skill.dash_distance, _dash_damage])
-
-
-func _update_dash(delta: float) -> void:
-	_dash_time_left -= delta
-	velocity.x = _dash_velocity.x
-	velocity.z = _dash_velocity.z
-	_apply_dash_impact()
-	if _dash_time_left <= 0.0:
-		_dash_damage = 0
-		_dash_hit_targets.clear()
-		_dash_velocity = Vector3.ZERO
-		_go_idle()
-
-
-func _apply_dash_impact() -> void:
-	if _dash_damage <= 0:
-		return
-
-	var hit_healths: Array[HealthComponent] = _collect_enemies_in_radius(_dash_hit_radius)
-	var hit_count: int = 0
-
-	for health: HealthComponent in hit_healths:
-		if not is_instance_valid(health) or health.current_health <= 0 or _dash_hit_targets.has(health):
-			continue
-		_dash_hit_targets.append(health)
-		var enemy_node: Node3D = health.get_parent() as Node3D
-		var hit_pos: Vector3 = (enemy_node.global_position if is_instance_valid(enemy_node) else global_position) + Vector3(0.0, 1.0, 0.0)
-		if is_instance_valid(enemy_node) and enemy_node.has_method("mark_next_hit_heavy"):
-			enemy_node.mark_next_hit_heavy()
-		HitVFX.spawn(get_tree().current_scene, hit_pos, Color(1.0, 0.55, 0.25), 1.25)
-		health.take_damage(_dash_damage, self)
-		hit_count += 1
-		if is_instance_valid(enemy_node) and enemy_node.has_method("apply_knockback"):
-			var kb_dir: Vector3 = _dash_direction
-			if kb_dir.length_squared() <= 0.0001:
-				kb_dir = enemy_node.global_position - global_position
-				kb_dir.y = 0.0
-			enemy_node.apply_knockback(kb_dir, skill_knockback_force)
-
-	if hit_count > 0:
-		CombatJuice.shake(skill_hit_shake * 0.85)
-		CombatJuice.hitstop(skill_hitstop_duration * 0.75)
-
-
-func _execute_projectile_skill(skill: SkillData) -> void:
-	var dir: Vector3 = _get_cursor_direction()
-	var damage: int = roundi(weapon_manager.get_skill_damage() * skill.damage_multiplier)
-
-	var projectile_node: Node = SKILL_PROJECTILE_SCENE.instantiate()
-	var projectile := projectile_node as SkillProjectile
-	if projectile == null:
-		projectile_node.queue_free()
-		return
-
-	var parent_node: Node = get_tree().current_scene
-	if parent_node == null:
-		parent_node = get_parent()
-	parent_node.add_child(projectile)
-
-	projectile.global_position = Vector3(global_position.x, global_position.y, global_position.z) + dir * 0.8
-	projectile.setup(dir, skill.projectile_speed, damage, self)
-
-	if visual_root != null:
-		visual_root.rotation.y = atan2(-dir.x, -dir.z)
-
-	AudioManager.play_sfx("skill_projectile")
-	shake_camera(0.1, 0.12)
-	print("[Skill] %s ! (Projectile %d dégâts)" % [skill.skill_name, damage])
-
-
-func _execute_teleport_skill(skill: SkillData) -> void:
-	var start_pos: Vector3 = global_position
-	var raw_target: Vector3 = _get_teleport_target(skill.dash_distance)
-	var safe_pos: Vector3 = raw_target
-
-	var nav_map: RID = get_world_3d().navigation_map
-	if NavigationServer3D.map_get_iteration_id(nav_map) != 0:
-		var snapped_point: Vector3 = NavigationServer3D.map_get_closest_point(nav_map, raw_target)
-		safe_pos = Vector3(snapped_point.x, start_pos.y, snapped_point.z)
-
-	var move_dir: Vector3 = safe_pos - start_pos
-	move_dir.y = 0.0
-
-	stop()
-	_has_pending_click = false
-
-	_spawn_teleport_vfx(start_pos)
-	global_position = safe_pos
-	_spawn_teleport_vfx(safe_pos)
-	AudioManager.play_sfx("skill_teleport")
-
-	if move_dir.length_squared() > 0.001 and visual_root != null:
-		move_dir = move_dir.normalized()
-		visual_root.rotation.y = atan2(-move_dir.x, -move_dir.z)
-
-	var aoe_damage: int = 0
-	var hit_count: int = 0
-	if skill.damage_multiplier > 0.0:
-		var aoe_radius: float = skill.radius if skill.radius > 0.0 else 2.2
-		aoe_damage = roundi(weapon_manager.get_skill_damage() * skill.damage_multiplier)
-		var hit_healths: Array[HealthComponent] = _collect_enemies_in_radius(aoe_radius)
-		for health: HealthComponent in hit_healths:
-			if is_instance_valid(health) and health.current_health > 0:
-				var enemy_node: Node3D = health.get_parent() as Node3D
-				var hit_pos: Vector3 = (enemy_node.global_position if is_instance_valid(enemy_node) else global_position) + Vector3(0.0, 1.0, 0.0)
-				HitVFX.spawn(get_tree().current_scene, hit_pos, Color(0.35, 0.75, 1.0), 1.15)
-				health.take_damage(aoe_damage, self)
-				hit_count += 1
-				if is_instance_valid(enemy_node) and enemy_node.has_method("apply_knockback"):
-					var kb_dir: Vector3 = enemy_node.global_position - global_position
-					kb_dir.y = 0.0
-					enemy_node.apply_knockback(kb_dir, skill_knockback_force * 0.7)
-		_spawn_aoe_vfx(aoe_radius)
-		if hit_count > 0:
-			CombatJuice.shake(skill_hit_shake * 0.65)
-
-	print("[Skill] %s ! (Téléportation %.1fm, AoE %d dégâts sur %d ennemi(s))" % [
-		skill.skill_name,
-		start_pos.distance_to(safe_pos),
-		aoe_damage,
-		hit_count,
-	])
-
-
-func _get_teleport_target(max_distance: float) -> Vector3:
-	var hit: Variant = _get_cursor_plane_hit()
-	if hit != null:
-		var delta_pos: Vector3 = (hit as Vector3) - global_position
-		delta_pos.y = 0.0
-		var dist: float = delta_pos.length()
-		if dist > 0.001:
-			var clamped_dist: float = minf(dist, max_distance)
-			return global_position + (delta_pos / dist) * clamped_dist
-
-	return global_position + _get_facing_direction() * max_distance
-
-
-func _spawn_teleport_vfx(world_pos: Vector3) -> void:
-	var vfx := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.65
-	cyl.bottom_radius = 0.65
-	cyl.height = 2.4
-	cyl.radial_segments = 24
-
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var base_color: Color = SPManager.active_sp.sp_color if SPManager.active_sp != null else Color(0.2, 0.65, 1.0, 1.0)
-	mat.albedo_color = Color(base_color.r, base_color.g, base_color.b, 0.65)
-
-	vfx.mesh = cyl
-	vfx.material_override = mat
-	vfx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-	var parent_node: Node = get_tree().current_scene
-	if parent_node == null:
-		parent_node = get_parent()
-	parent_node.add_child(vfx)
-	vfx.global_position = Vector3(world_pos.x, ground_height + 1.2, world_pos.z)
-
-	var tween: Tween = vfx.create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(vfx, "scale", Vector3(0.2, 1.2, 0.2), SKILL_VFX_DURATION) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(mat, "albedo_color:a", 0.0, SKILL_VFX_DURATION)
-	tween.chain().tween_callback(vfx.queue_free)
-
-
-func _get_cursor_plane_hit(mouse_pos: Vector2 = get_viewport().get_mouse_position()) -> Variant:
-	var cam := get_viewport().get_camera_3d()
-	if cam == null:
-		return null
-	var ray_origin: Vector3 = cam.project_ray_origin(mouse_pos)
-	var ray_dir: Vector3 = cam.project_ray_normal(mouse_pos)
-	var player_plane := Plane(Vector3.UP, global_position.y)
-	return player_plane.intersects_ray(ray_origin, ray_dir)
-
-
-func _get_facing_direction() -> Vector3:
+func get_facing_direction() -> Vector3:
 	var facing: Vector3 = -visual_root.global_transform.basis.z if visual_root != null else -global_transform.basis.z
 	facing.y = 0.0
 	if facing.length_squared() > 0.001:
@@ -1494,15 +976,10 @@ func _get_facing_direction() -> Vector3:
 	return Vector3.FORWARD
 
 
-func _get_cursor_direction() -> Vector3:
-	var hit: Variant = _get_cursor_plane_hit()
-	if hit != null:
-		var to_cursor: Vector3 = (hit as Vector3) - global_position
-		to_cursor.y = 0.0
-		if to_cursor.length_squared() > 0.001:
-			return to_cursor.normalized()
-
-	return _get_facing_direction()
+func _is_slot_key(key_event: InputEventKey, main_key: Key, keypad_key: Key) -> bool:
+	return key_event.keycode == main_key \
+		or key_event.physical_keycode == main_key \
+		or key_event.keycode == keypad_key
 
 
 func _log(msg: String) -> void:
@@ -1643,7 +1120,7 @@ func _get_dodge_direction() -> Vector3:
 	if flat_vel.length_squared() > 0.04:
 		return flat_vel.normalized()
 
-	return _get_facing_direction()
+	return get_facing_direction()
 
 
 func _get_directional_input() -> Vector2:
@@ -1666,7 +1143,7 @@ func _buffer_attack_from_click(screen_pos: Vector2) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	var health := _pick_enemy(cam, screen_pos)
+	var health := pick_enemy(cam, screen_pos)
 	if health == null:
 		return
 	var body := health.get_parent() as Node3D
@@ -1701,6 +1178,6 @@ func _consume_buffered_attack() -> void:
 		else:
 			return
 
-	_set_target(target, target_health)
+	set_target(target, target_health)
 	if _state == State.ATTACKING and _is_target_valid() and weapon_manager.can_attack and not _is_attack_in_progress:
 		_perform_attack()
