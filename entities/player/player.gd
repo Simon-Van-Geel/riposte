@@ -162,6 +162,7 @@ var _dodge_buffer_timer: float = 0.0
 var _dodge_time_left: float = 0.0
 var _dodge_invuln_left: float = 0.0
 var _dodge_cooldown_timer: float = 0.0
+var _dodge_cooldown_total: float = 0.0
 var _dodge_direction: Vector3 = Vector3.FORWARD
 var _is_invulnerable: bool = false
 var _visual_root_base_rotation_x: float = 0.0
@@ -257,7 +258,7 @@ func _physics_process(delta: float) -> void:
 
 	if _dodge_cooldown_timer > 0.0:
 		_dodge_cooldown_timer = maxf(0.0, _dodge_cooldown_timer - delta)
-		dodge_cooldown_updated.emit(_dodge_cooldown_timer, dodge_cooldown)
+		dodge_cooldown_updated.emit(_dodge_cooldown_timer, _dodge_cooldown_total)
 
 	if _dodge_invuln_left > 0.0:
 		_dodge_invuln_left = maxf(0.0, _dodge_invuln_left - delta)
@@ -636,7 +637,7 @@ func _execute_attack_hit(step: AttackStep, target: Node3D, target_health: Health
 	# Avant les dégâts : la mort de la cible annule l'attaque en cours.
 	_combo.land_hit(time_until_next)
 	var hit_pos: Vector3 = target.global_position + Vector3(0.0, 1.0, 0.0)
-	var damage: int = roundi(weapon_manager.get_current_damage() * step.damage_mult)
+	var damage: int = roundi(weapon_manager.get_melee_damage() * step.damage_mult)
 	_log("Coup sur %s (%d dégâts)" % [target.name, damage])
 	attacked.emit(target)  # point d'accroche pour animation / sons / VFX
 	HitVFX.spawn(get_tree().current_scene, hit_pos, Color(1.0, 0.92, 0.6), 1.0)
@@ -1023,7 +1024,7 @@ func _try_use_skill(slot_index: int) -> void:
 
 
 func _execute_aoe_skill(skill: SkillData) -> void:
-	var damage: int = roundi(float(weapon_manager.get_current_damage()) * skill.damage_multiplier)
+	var damage: int = roundi(weapon_manager.get_skill_damage() * skill.damage_multiplier)
 	var hit_healths: Array[HealthComponent] = _collect_enemies_in_radius(skill.radius)
 	var hit_count: int = 0
 
@@ -1128,7 +1129,7 @@ func _execute_dash_skill(skill: SkillData) -> void:
 
 	_dash_time_left = DASH_DURATION
 	_dash_velocity = dir * (skill.dash_distance / DASH_DURATION)
-	_dash_damage = roundi(float(weapon_manager.get_current_damage()) * skill.damage_multiplier) if skill.damage_multiplier > 0.0 else 0
+	_dash_damage = roundi(weapon_manager.get_skill_damage() * skill.damage_multiplier) if skill.damage_multiplier > 0.0 else 0
 	_dash_hit_radius = skill.radius if skill.radius > 0.0 else 1.6
 	_dash_direction = dir
 	_dash_hit_targets.clear()
@@ -1187,7 +1188,7 @@ func _apply_dash_impact() -> void:
 
 func _execute_projectile_skill(skill: SkillData) -> void:
 	var dir: Vector3 = _get_cursor_direction()
-	var damage: int = roundi(float(weapon_manager.get_current_damage()) * skill.damage_multiplier)
+	var damage: int = roundi(weapon_manager.get_skill_damage() * skill.damage_multiplier)
 
 	var projectile_node: Node = SKILL_PROJECTILE_SCENE.instantiate()
 	var projectile := projectile_node as SkillProjectile
@@ -1240,7 +1241,7 @@ func _execute_teleport_skill(skill: SkillData) -> void:
 	var hit_count: int = 0
 	if skill.damage_multiplier > 0.0:
 		var aoe_radius: float = skill.radius if skill.radius > 0.0 else 2.2
-		aoe_damage = roundi(float(weapon_manager.get_current_damage()) * skill.damage_multiplier)
+		aoe_damage = roundi(weapon_manager.get_skill_damage() * skill.damage_multiplier)
 		var hit_healths: Array[HealthComponent] = _collect_enemies_in_radius(aoe_radius)
 		for health: HealthComponent in hit_healths:
 			if is_instance_valid(health) and health.current_health > 0:
@@ -1397,8 +1398,9 @@ func _start_dodge() -> void:
 	_dodge_invuln_left = maxf(0.0, dodge_invuln_duration)
 	_set_invulnerable(_dodge_invuln_left > 0.0)
 
-	_dodge_cooldown_timer = maxf(0.0, dodge_cooldown)
-	dodge_cooldown_updated.emit(_dodge_cooldown_timer, dodge_cooldown)
+	_dodge_cooldown_total = maxf(0.0, dodge_cooldown * PlayerState.get_dodge_cooldown_multiplier())
+	_dodge_cooldown_timer = _dodge_cooldown_total
+	dodge_cooldown_updated.emit(_dodge_cooldown_timer, _dodge_cooldown_total)
 	AudioManager.play_sfx("dodge")
 
 	if visual_root != null:

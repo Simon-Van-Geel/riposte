@@ -136,6 +136,26 @@ func get_stat_points(stat: StringName) -> int:
 	return stat_points.get(stat, 0)
 
 
+## Multiplicateur de dégâts des coups d'épée (Force).
+func get_melee_multiplier() -> float:
+	return 1.0 + get_stat_points(&"strength") * PROGRESSION.strength_melee_bonus
+
+
+## Multiplicateur de dégâts des compétences (Esprit).
+func get_skill_multiplier() -> float:
+	return 1.0 + get_stat_points(&"spirit") * PROGRESSION.spirit_skill_bonus
+
+
+## Multiplicateur de vitesse d'attaque (Agilité).
+func get_attack_speed_multiplier() -> float:
+	return 1.0 + get_stat_points(&"agility") * PROGRESSION.agility_speed_bonus
+
+
+## Multiplicateur du temps de recharge de l'esquive (Agilité) : plus petit, donc plus rapide.
+func get_dodge_cooldown_multiplier() -> float:
+	return 1.0 / get_attack_speed_multiplier()
+
+
 func get_unspent_points() -> int:
 	var spent: int = 0
 	for stat: StringName in ProgressionData.STATS:

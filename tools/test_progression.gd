@@ -26,6 +26,11 @@ func _run_tests() -> void:
 	_test_old_save()
 	_test_broken_save()
 	_test_new_game()
+	_test_multipliers()
+	await _test_strength_and_spirit()
+	await _test_agility_attack()
+	await _test_agility_dodge()
+	await _test_level_up_during_windup()
 	_save.call(&"reset_save")
 
 
@@ -114,6 +119,87 @@ func _test_vitality_keeps_hp_ratio() -> void:
 				_spend(&"vitality", 5)
 			_state.call(&"reset_points")
 		_check(_hp() == start, "répartir en boucle ne soigne pas et ne tue pas (%d PV)" % start)
+
+
+func _test_multipliers() -> void:
+	_new_game()
+	_state.call(&"add_xp", 1000000)
+	for stat: StringName in [&"strength", &"spirit", &"agility"]:
+		_spend(stat, 10)
+	_check(is_equal_approx(_state.call(&"get_melee_multiplier"), 1.2), "10 en Force : +20 % sur les coups")
+	_check(is_equal_approx(_state.call(&"get_skill_multiplier"), 1.2), "10 en Esprit : +20 % sur les compétences")
+	_check(is_equal_approx(_state.call(&"get_attack_speed_multiplier"), 1.1), "10 en Agilité : +10 % de vitesse")
+	_check(is_equal_approx(_state.call(&"get_dodge_cooldown_multiplier"), 1.0 / 1.1),
+		"10 en Agilité : esquive divisée par 1,1")
+
+
+func _test_strength_and_spirit() -> void:
+	var player: Node3D = await _spawn_player()
+	_equip(BOSS_SWORD)
+	_state.call(&"add_xp", 1000000)
+	var tourbillon: Resource = load("res://data/skills/skill_tourbillon.tres")
+
+	_spend(&"strength", 25)
+	_spawn_enemy(player, 100000)
+	player.call(&"_execute_aoe_skill", tourbillon)
+	_check(_losses == [116], "la Force ne change pas les compétences (%s)" % [_losses])
+	var enemy: Node3D = _spawn_enemy(player, 100000)
+	_engage(player, enemy)
+	await _wait_until(func() -> bool: return not _losses.is_empty(), 1.5)
+	_check(_losses == [78], "25 en Force : 58 × 1,5 × 0,9 (%s)" % [_losses])
+
+	player = await _spawn_player()
+	_equip(BOSS_SWORD)
+	_state.call(&"add_xp", 1000000)
+	_spend(&"spirit", 25)
+	_spawn_enemy(player, 100000)
+	player.call(&"_execute_aoe_skill", tourbillon)
+	_check(_losses == [174], "25 en Esprit : 58 × 1,5 × 2 (%s)" % [_losses])
+	enemy = _spawn_enemy(player, 100000)
+	_engage(player, enemy)
+	await _wait_until(func() -> bool: return not _losses.is_empty(), 1.5)
+	_check(_losses == [52], "l'Esprit ne change pas les coups (%s)" % [_losses])
+
+
+func _test_agility_attack() -> void:
+	var player: Node3D = await _spawn_player()
+	var weapon_manager: Node = player.get(&"weapon_manager")
+	_state.call(&"add_xp", 1000000)
+	_spend(&"agility", 50)
+	_check(is_equal_approx(weapon_manager.call(&"get_current_attack_speed"), 1.5), "50 en Agilité : 1,5 coup par seconde")
+	_engage(player, _spawn_enemy(player, 100000))
+	await _wait_until(func() -> bool: return _losses.size() >= 3, 4.0)
+	_check(_impacts.size() == 3, "trois coups portés avec l'Agilité")
+	for i: int in _impacts.size():
+		var step: Resource = _load_steps()[i]
+		_check(absf(_impacts[i]["position"] - step.get(&"anim_hit_time")) < 0.06,
+			"impact %d synchronisé avec l'Agilité (%.2f)" % [i + 1, _impacts[i]["position"]])
+
+
+func _test_agility_dodge() -> void:
+	var player: Node3D = await _spawn_player()
+	_state.call(&"add_xp", 1000000)
+	_spend(&"agility", 50)
+	var cooldowns: Array[Vector2] = []
+	player.connect(&"dodge_cooldown_updated", func(remaining: float, total: float) -> void:
+		cooldowns.append(Vector2(remaining, total)))
+	player.call(&"_start_dodge")
+	_check(cooldowns[0].is_equal_approx(Vector2(0.95 / 1.5, 0.95 / 1.5)),
+		"50 en Agilité : esquive rechargée en 0,63 s (%s)" % cooldowns[0])
+	await physics_frame
+	await physics_frame
+	_check(is_equal_approx(cooldowns[-1].y, 0.95 / 1.5), "la jauge d'esquive suit la même durée")
+
+
+func _test_level_up_during_windup() -> void:
+	var player: Node3D = await _spawn_player()
+	await _start_second_hit(player, _spawn_enemy(player, 1000))
+	_state.call(&"add_xp", 100)
+	_spend(&"agility", 3)
+	await _wait_until(func() -> bool: return _losses.size() >= 2, 1.0)
+	_check(_impacts.size() == 2 and _impacts[1]["animation"] == "Melee_1H_Attack_Stab",
+		"un niveau gagné pendant l'élan laisse finir le coup")
+	_check(player.get_node("HealthComponent").get(&"current_health") == 100, "les PV du joueur suivent le niveau")
 
 
 # ── Sauvegarde ───────────────────────────────────────────
