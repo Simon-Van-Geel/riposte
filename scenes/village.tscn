@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://d2txk8la6ymal"]
 
 [ext_resource type="PackedScene" path="res://entities/npcs/npc.tscn" id="1_wybox"]
-[ext_resource type="Resource" path="res://data/quests/test_mannequin.tres" id="2_6t5gs"]
 [ext_resource type="PackedScene" path="res://entities/npcs/blacksmith.tscn" id="3_6t5gs"]
 [ext_resource type="PackedScene" uid="uid://bgx663vcyftix" path="res://ui/hud.tscn" id="3_efnqa"]
 [ext_resource type="PackedScene" path="res://world/portal.tscn" id="4_xyni6"]
@@ -61,7 +60,6 @@ shape = SubResource("BoxShape3D_hngbl")
 
 [node name="NPC" parent="NavigationRegion3D" unique_id=698697318 instance=ExtResource("1_wybox")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52771616, -0.1417951, 0.455243)
-quest_to_give = ExtResource("2_6t5gs")
 
 [node name="Blacksmith" parent="NavigationRegion3D" unique_id=87364901 instance=ExtResource("3_6t5gs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.671623, -0.097046375, 2.9945514)
