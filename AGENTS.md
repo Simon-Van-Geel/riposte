@@ -64,6 +64,7 @@ Conventions :
 
 - Petit changement : commit direct sur `master`. Cela couvre la documentation, un texte du jeu ou le réglage d'une valeur dans un `.tres` ou une scène. Si un fichier du jeu change, lance d'abord les commandes de [Vérifier](#vérifier).
 - Tout le reste passe par une branche et une pull request vers `master` : code, nouvelle mécanique, sauvegardes, assets, nettoyage. Une branche par lot, un commit par palier. En cas de doute, fais une pull request.
+- Fusion en squash uniquement : chaque pull request devient un seul commit sur `master`. Son titre suit donc le format des messages de commit.
 - Messages de commit : `feat(lot6): …`, `fix(save): …`, `docs: …`.
 - Si plusieurs agents travaillent en parallèle, chacun a sa liste de fichiers. Deux agents ne modifient jamais le même fichier, et une phase d'intégration suit.
 - Mets `CHANGELOG.md` à jour pour tout changement visible.
