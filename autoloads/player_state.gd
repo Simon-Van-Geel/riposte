@@ -1,4 +1,4 @@
-## Global singleton managing persistent player HP, potions, and death/respawn flow.
+## Global singleton managing persistent player HP, potions, levels, stats, and death/respawn flow.
 ##
 ## Register as an Autoload named "PlayerState" in project.godot:
 ##   PlayerState="*res://autoloads/player_state.gd"
@@ -11,6 +11,10 @@ signal armor_upgraded(new_level: int, new_max_hp: int)
 signal player_died
 signal player_respawned
 signal floor_unlocked(floor_index: int)
+signal xp_changed(xp: int, xp_to_next: int)
+## Émis une seule fois par gain d'expérience, même si plusieurs niveaux passent d'un coup.
+signal leveled_up(new_level: int)
+signal stats_changed
 
 # ── Constants ────────────────────────────────────────────
 const VILLAGE_SCENE_PATH: String = "res://scenes/village.tscn"
@@ -18,6 +22,7 @@ const RESPAWN_DELAY: float = 1.5
 const BASE_MAX_HP: int = 100
 const ARMOR_HP_PER_LEVEL: int = 25
 const SceneFaderScript := preload("res://ui/scene_fader.gd")
+const PROGRESSION: ProgressionData = preload("res://data/progression.tres")
 
 # ── State ────────────────────────────────────────────────
 var armor_level: int = 0
@@ -32,7 +37,16 @@ var potion_cooldown: float = 2.0
 var is_dead: bool = false
 var max_unlocked_floor: int = 1
 
+var level: int = 1
+## Expérience accumulée depuis le début du niveau actuel.
+var xp: int = 0
+## Points placés, par identifiant de [constant ProgressionData.STATS].
+var stat_points: Dictionary = {}
+
 var _potion_cooldown_left: float = 0.0
+## Proportion exacte de PV avant arrondi, tant que ni les PV ni leur maximum n'ont changé.
+var _exact_hp_ratio: float = 1.0
+var _exact_hp_for: Vector2i = Vector2i(-1, -1)
 
 
 # ── Lifecycle ────────────────────────────────────────────
@@ -78,9 +92,10 @@ func upgrade_armor() -> bool:
 	return true
 
 
-## Recalculates max_hp from armor_level, clamps current_hp, and emits hp_changed.
+## Recalculates max_hp from armor_level and vitality, clamps current_hp, and emits hp_changed.
 func apply_armor_stats() -> void:
-	max_hp = BASE_MAX_HP + armor_level * ARMOR_HP_PER_LEVEL
+	max_hp = BASE_MAX_HP + armor_level * ARMOR_HP_PER_LEVEL \
+		+ get_stat_points(&"vitality") * PROGRESSION.vitality_hp
 	current_hp = mini(current_hp, max_hp)
 	hp_changed.emit(current_hp, max_hp)
 
@@ -89,6 +104,99 @@ func apply_armor_stats() -> void:
 func set_armor_level(level: int) -> void:
 	armor_level = maxi(0, level)
 	apply_armor_stats()
+
+
+# ── Expérience et statistiques ───────────────────────────
+
+## Ajoute de l'expérience et fait monter de niveau. Un niveau gagné rend tous les PV.
+func add_xp(amount: int) -> void:
+	if amount <= 0 or level >= PROGRESSION.max_level:
+		return
+
+	var previous_level: int = level
+	_set_progress(level, xp + amount)
+	if level > previous_level:
+		if not is_dead:
+			current_hp = max_hp
+			hp_changed.emit(current_hp, max_hp)
+		print("[PlayerState] Niveau %d ! Points à répartir : %d" % [level, get_unspent_points()])
+		leveled_up.emit(level)
+	xp_changed.emit(xp, get_xp_to_next())
+
+
+func get_xp_to_next() -> int:
+	return PROGRESSION.get_xp_to_next(level)
+
+
+func is_max_level() -> bool:
+	return level >= PROGRESSION.max_level
+
+
+func get_stat_points(stat: StringName) -> int:
+	return stat_points.get(stat, 0)
+
+
+func get_unspent_points() -> int:
+	var spent: int = 0
+	for stat: StringName in ProgressionData.STATS:
+		spent += get_stat_points(stat)
+	return PROGRESSION.get_total_points(level) - spent
+
+
+## Place jusqu'à [param amount] points dans [param stat]. Renvoie [code]false[/code] si rien n'a changé.
+func spend_points(stat: StringName, amount: int = 1) -> bool:
+	var spendable: int = mini(amount, get_unspent_points())
+	if spendable <= 0 or not ProgressionData.STATS.has(stat):
+		return false
+	var points: Dictionary = stat_points.duplicate()
+	points[stat] = get_stat_points(stat) + spendable
+	_change_stat_points(points)
+	return true
+
+
+## Rend tous les points placés.
+func reset_points() -> void:
+	_change_stat_points({})
+
+
+## Rétablit la progression sauvegardée, sans célébration ni soin. Les valeurs impossibles sont corrigées.
+func restore_progression(saved_level: int, saved_xp: int, saved_points: Dictionary) -> void:
+	_set_progress(clampi(saved_level, 1, PROGRESSION.max_level), maxi(0, saved_xp))
+	stat_points = {}
+	for stat: StringName in ProgressionData.STATS:
+		var points: int = maxi(0, int(saved_points.get(stat, 0)))
+		if points > 0:
+			stat_points[stat] = points
+	if get_unspent_points() < 0:
+		stat_points = {}
+	apply_armor_stats()
+	xp_changed.emit(xp, get_xp_to_next())
+	stats_changed.emit()
+
+
+func _set_progress(new_level: int, new_xp: int) -> void:
+	level = new_level
+	xp = new_xp
+	while not is_max_level() and xp >= get_xp_to_next():
+		xp -= get_xp_to_next()
+		level += 1
+	if is_max_level():
+		xp = 0
+
+
+## Change les points en gardant la proportion de PV : la Vitalité ne soigne pas et ne tue pas.
+func _change_stat_points(points: Dictionary) -> void:
+	if _exact_hp_for != Vector2i(current_hp, max_hp):
+		_exact_hp_ratio = float(current_hp) / float(maxi(1, max_hp))
+	var was_alive: bool = current_hp > 0
+
+	stat_points = points
+	apply_armor_stats()
+	if was_alive:
+		current_hp = clampi(roundi(_exact_hp_ratio * max_hp), 1, max_hp)
+		hp_changed.emit(current_hp, max_hp)
+	_exact_hp_for = Vector2i(current_hp, max_hp)
+	stats_changed.emit()
 
 
 ## Returns [code]true[/code] if [param floor_index] is currently unlocked.
