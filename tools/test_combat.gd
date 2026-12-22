@@ -37,6 +37,7 @@ func _initialize() -> void:
 
 	await _test_sword_follows_weapon()
 	await _test_sword_tint_survives_flash()
+	await _test_sword_tint_survives_specialisation()
 	_test_combo_order()
 	_test_combo_resets_after_grace()
 	_test_cancel_keeps_step()
@@ -50,6 +51,10 @@ func _initialize() -> void:
 	await _test_weapon_change_resets()
 	await _test_dodge_cancels_hit()
 	await _test_run_animation_after_hit()
+	await _test_weapon_change_during_windup()
+	await _test_retarget_during_windup()
+	await _test_target_leaves_during_windup()
+	await _test_no_hit_while_paused()
 	await _test_dodge_animation()
 	await _test_player_damage_is_red()
 	await _test_skeleton_sword_attack()
@@ -82,6 +87,17 @@ func _test_sword_tint_survives_flash() -> void:
 	await create_timer(0.3).timeout
 	_check(mesh != null and mesh.material_override == null, "flash retiré de l'épée")
 	_check(_blade_color(player).is_equal_approx(GOLD), "teinte conservée après le flash")
+
+
+func _test_sword_tint_survives_specialisation() -> void:
+	var player: Node3D = await _spawn_player()
+	_equip(BOSS_SWORD)
+	var specialisation: Resource = load("res://data/sps/sp_guerrier.tres")
+	player.call(&"_on_sp_activated", specialisation)
+	player.call(&"_on_sp_deactivated", specialisation)
+	var mesh: MeshInstance3D = _sword_mesh(player)
+	_check(mesh.material_override == null and _blade_color(player).is_equal_approx(GOLD),
+		"teinte conservée après une spécialisation")
 
 
 # ── Enchaînement : logique ───────────────────────────────
@@ -238,6 +254,53 @@ func _test_run_animation_after_hit() -> void:
 	var anim_player: AnimationPlayer = player.get(&"anim_player")
 	_check(anim_player.current_animation == "Running_A",
 		"course sans glisser après un coup : %s" % anim_player.current_animation)
+
+
+func _test_weapon_change_during_windup() -> void:
+	var player: Node3D = await _spawn_player()
+	await _start_second_hit(player, _spawn_enemy(player, 1000))
+	_equip(BOSS_SWORD)
+	await _wait_until(func() -> bool: return _losses.size() >= 2, 1.0)
+	_check(_impacts.size() == 2 and _impacts[1]["animation"] == "Melee_1H_Attack_Stab",
+		"le coup en cours finit après un changement d'arme")
+	_check(_next_step(player) == 0, "le coup suivant un changement d'arme est le premier")
+
+
+func _test_retarget_during_windup() -> void:
+	var player: Node3D = await _spawn_player()
+	var near: Node3D = _spawn_enemy(player, 1000)
+	var far: Node3D = await _spawn_idle(ENEMY_SCENE)
+	var far_health: Node = far.get_node("HealthComponent")
+	var far_start: int = far_health.get(&"current_health")
+	await _start_second_hit(player, near)
+	_engage(player, far)
+	await _wait_until(func() -> bool: return not player.get(&"_is_attack_in_progress"), 1.0)
+	_check(far_health.get(&"current_health") == far_start, "aucun dégât à distance en changeant de cible")
+	_check(_losses.size() == 2, "le coup touche l'ennemi visé au départ")
+
+
+func _test_target_leaves_during_windup() -> void:
+	var player: Node3D = await _spawn_player()
+	var enemy: Node3D = _spawn_enemy(player, 1000)
+	await _start_second_hit(player, enemy)
+	var start: Vector3 = player.global_position
+	enemy.global_position.z -= 7.0
+	await _wait_until(func() -> bool: return not player.get(&"_is_attack_in_progress"), 1.0)
+	var slide: float = start.distance_to(player.global_position)
+	_check(_losses.size() == 1, "aucun coup sur une cible partie hors de portée")
+	_check(slide < 0.1, "pas de glissade pendant l'élan (%.2f m)" % slide)
+	_check(_next_step(player) == 1, "enchaînement inchangé si la cible s'éloigne")
+
+
+func _test_no_hit_while_paused() -> void:
+	var player: Node3D = await _spawn_player()
+	await _start_second_hit(player, _spawn_enemy(player, 1000))
+	paused = true
+	await create_timer(0.6).timeout
+	_check(_losses.size() == 1, "aucun coup pendant la pause")
+	paused = false
+	await _wait_until(func() -> bool: return _losses.size() >= 2, 1.0)
+	_check(_losses.size() == 2, "le coup reprend après la pause")
 
 
 # ── Esquive et dégâts reçus ──────────────────────────────

@@ -61,6 +61,8 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 @export var attack_range: float = 1.5
 ## Marge avant de reprendre la poursuite si la cible s'éloigne (évite le yo-yo).
 @export var attack_range_leeway: float = 0.3
+## Portée supplémentaire à l'impact, pour une cible qui recule pendant l'élan.
+@export var hit_range_tolerance: float = 0.5
 ## Fréquence de recalcul du chemin pendant la poursuite (cible mobile).
 @export var repath_interval: float = 0.25
 
@@ -516,6 +518,10 @@ func _update_chase(delta: float) -> void:
 		_cancel_target()
 		return
 
+	if _is_attack_in_progress:
+		_hold_position()
+		return
+
 	# À portée : on arrête de courir et on frappe.
 	if _flat_distance_to(_target.global_position) <= attack_range:
 		_enter_attack()
@@ -543,18 +549,24 @@ func _update_attack(delta: float) -> void:
 	var dist := to_target.length()
 
 	# La cible s'est éloignée au-delà de la marge : on reprend la poursuite.
-	if dist > attack_range + attack_range_leeway:
+	if not _is_attack_in_progress and dist > attack_range + attack_range_leeway:
 		_state = State.CHASING
 		_repath_timer = 0.0
 		return
 
-	velocity.x = 0.0
-	velocity.z = 0.0
+	_hold_position()
 	if dist > 0.001:
 		_face_direction(to_target / dist, delta)
 
 	if weapon_manager.can_attack and not _is_attack_in_progress:
 		_perform_attack()
+
+
+## Reste sur place pendant l'élan, sinon le joueur glisse en position d'attaque.
+func _hold_position() -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
+	_stuck_timer = 0.0
 
 
 func _enter_attack() -> void:
@@ -570,6 +582,9 @@ func _perform_attack() -> void:
 	_attack_sequence_id += 1
 	var seq_id: int = _attack_sequence_id
 	_is_attack_in_progress = true
+	# Le coup vise l'ennemi de départ, même si le joueur en choisit un autre pendant l'élan.
+	var target: Node3D = _target
+	var target_health: HealthComponent = _target_health
 	var step: AttackStep = _next_attack_step()
 	var attack_speed: float = weapon_manager.get_current_attack_speed()
 	weapon_manager.start_cooldown(step.interval_mult)
@@ -583,11 +598,15 @@ func _perform_attack() -> void:
 		hit_delay = step.get_hit_delay(attack_speed)
 
 	if hit_delay > 0.0:
-		await get_tree().create_timer(hit_delay).timeout
+		await get_tree().create_timer(hit_delay, false).timeout
 		if seq_id != _attack_sequence_id or not is_inside_tree() or PlayerState.is_dead:
 			return
 
-	_execute_attack_hit(step)
+	# Références libérées pendant l'élan : à écarter avant de les passer en paramètres typés.
+	if is_instance_valid(target) and is_instance_valid(target_health):
+		_execute_attack_hit(step, target, target_health)
+	else:
+		_combo.cancel_hit(weapon_manager.get_cooldown_remaining())
 	if seq_id == _attack_sequence_id:
 		_is_attack_in_progress = false
 
@@ -606,17 +625,16 @@ func _cancel_attack() -> void:
 		_is_playing_action_anim = false
 
 
-func _execute_attack_hit(step: AttackStep) -> void:
+func _execute_attack_hit(step: AttackStep, target: Node3D, target_health: HealthComponent) -> void:
 	var time_until_next: float = weapon_manager.get_cooldown_remaining()
 	if PlayerState.is_dead or _state == State.DODGING or _state == State.DASHING \
 			or (health_component != null and health_component.current_health <= 0) \
-			or not _is_target_valid():
+			or not _is_target_valid() or target_health.current_health <= 0 \
+			or _flat_distance_to(target.global_position) > attack_range + attack_range_leeway + hit_range_tolerance:
 		_combo.cancel_hit(time_until_next)
 		return
 	# Avant les dégâts : la mort de la cible annule l'attaque en cours.
 	_combo.land_hit(time_until_next)
-	var target: Node3D = _target
-	var target_health: HealthComponent = _target_health
 	var hit_pos: Vector3 = target.global_position + Vector3(0.0, 1.0, 0.0)
 	var damage: int = roundi(weapon_manager.get_current_damage() * step.damage_mult)
 	_log("Coup sur %s (%d dégâts)" % [target.name, damage])
