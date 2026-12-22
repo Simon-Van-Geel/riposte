@@ -1,0 +1,643 @@
+[gd_scene format=3 uid="uid://cnhq8s6tliprq"]
+
+[ext_resource type="PackedScene" uid="uid://bgx663vcyftix" path="res://ui/hud.tscn" id="1_hud"]
+[ext_resource type="PackedScene" path="res://world/portal.tscn" id="2_portal"]
+[ext_resource type="PackedScene" uid="uid://beg5l5n0ssuhm" path="res://entities/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://world/healing_fountain.tscn" id="4_fountain"]
+[ext_resource type="PackedScene" path="res://entities/npcs/npc.tscn" id="5_npc"]
+[ext_resource type="PackedScene" path="res://entities/npcs/blacksmith.tscn" id="6_blacksmith"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy_skeleton.tscn" id="7_skeleton"]
+[ext_resource type="PackedScene" path="res://entities/enemies/enemy_skeleton_mage.tscn" id="8_skeleton_mage"]
+[ext_resource type="PackedScene" path="res://entities/bosses/boss_skeleton_lord.tscn" id="9_boss_skeleton"]
+[ext_resource type="PackedScene" path="res://scenes/props/floor_2/prop_broken_pillar.tscn" id="10_broken_pillar"]
+[ext_resource type="PackedScene" path="res://scenes/props/floor_2/prop_ruin_wall.tscn" id="11_ruin_wall"]
+[ext_resource type="PackedScene" path="res://scenes/props/floor_2/prop_ruin_arch.tscn" id="12_ruin_arch"]
+[ext_resource type="PackedScene" path="res://scenes/props/floor_2/prop_brazier.tscn" id="13_brazier"]
+[ext_resource type="PackedScene" path="res://scenes/props/floor_2/prop_town_shelter.tscn" id="14_town_shelter"]
+[ext_resource type="Script" uid="uid://bun60ik2copex" path="res://world/zone_trigger.gd" id="15_zone_trigger"]
+[ext_resource type="Script" uid="uid://dmw1d1lyaupw5" path="res://world/scene_music.gd" id="16_scene_music"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_floor2"]
+sky_top_color = Color(0.08, 0.09, 0.19, 1)
+sky_horizon_color = Color(0.2, 0.22, 0.36, 1)
+ground_bottom_color = Color(0.07, 0.08, 0.13, 1)
+ground_horizon_color = Color(0.15, 0.16, 0.26, 1)
+
+[sub_resource type="Sky" id="Sky_floor2"]
+sky_material = SubResource("ProceduralSkyMaterial_floor2")
+
+[sub_resource type="Environment" id="Environment_floor2"]
+background_mode = 2
+sky = SubResource("Sky_floor2")
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.48, 0.68, 1)
+ambient_light_energy = 0.75
+glow_enabled = true
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_floor2"]
+vertices = PackedVector3Array(-11.5, 0.5, 11.5, -2.6, 0.5, 11.5, 2.6, 0.5, 11.5, 11.5, 0.5, 11.5, -11.5, 0.5, -9.5, -2.6, 0.5, -9.5, 2.6, 0.5, -9.5, 11.5, 0.5, -9.5, -14.5, 0.5, -10.5, -2.6, 0.5, -10.5, 2.6, 0.5, -10.5, 14.5, 0.5, -10.5, -14.5, 0.5, -53.5, -2.6, 0.5, -53.5, 2.6, 0.5, -53.5, 14.5, 0.5, -53.5, -15.5, 0.5, -54.5, -2.6, 0.5, -54.5, 2.6, 0.5, -54.5, 15.5, 0.5, -54.5, -15.5, 0.5, -99.5, -2.6, 0.5, -99.5, 2.6, 0.5, -99.5, 15.5, 0.5, -99.5, -15.5, 0.5, -100.5, -2.6, 0.5, -100.5, 2.6, 0.5, -100.5, 15.5, 0.5, -100.5, -15.5, 0.5, -133.5, -2.6, 0.5, -133.5, 2.6, 0.5, -133.5, 15.5, 0.5, -133.5)
+polygons = [PackedInt32Array(4, 5, 1, 0), PackedInt32Array(5, 6, 2, 1), PackedInt32Array(6, 7, 3, 2), PackedInt32Array(9, 10, 6, 5), PackedInt32Array(12, 13, 9, 8), PackedInt32Array(13, 14, 10, 9), PackedInt32Array(14, 15, 11, 10), PackedInt32Array(17, 18, 14, 13), PackedInt32Array(20, 21, 17, 16), PackedInt32Array(21, 22, 18, 17), PackedInt32Array(22, 23, 19, 18), PackedInt32Array(25, 26, 22, 21), PackedInt32Array(28, 29, 25, 24), PackedInt32Array(29, 30, 26, 25), PackedInt32Array(30, 31, 27, 26)]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground_town"]
+albedo_color = Color(0.24, 0.25, 0.3, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground_town"]
+material = SubResource("StandardMaterial3D_ground_town")
+size = Vector3(24, 1, 22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground_town"]
+size = Vector3(24, 1, 22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground_courtyard"]
+albedo_color = Color(0.2, 0.22, 0.28, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground_courtyard"]
+material = SubResource("StandardMaterial3D_ground_courtyard")
+size = Vector3(30, 1, 44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground_courtyard"]
+size = Vector3(30, 1, 44)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground_nave"]
+albedo_color = Color(0.14, 0.16, 0.24, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground_nave"]
+material = SubResource("StandardMaterial3D_ground_nave")
+size = Vector3(32, 1, 46)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground_nave"]
+size = Vector3(32, 1, 46)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground_sanctuary"]
+albedo_color = Color(0.15, 0.13, 0.22, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground_sanctuary"]
+material = SubResource("StandardMaterial3D_ground_sanctuary")
+size = Vector3(32, 1, 34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground_sanctuary"]
+size = Vector3(32, 1, 34)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_border_stone"]
+albedo_color = Color(0.16, 0.17, 0.22, 1)
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_south"]
+material = SubResource("StandardMaterial3D_border_stone")
+size = Vector3(25, 1.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_south"]
+size = Vector3(25, 4, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_town_side"]
+material = SubResource("StandardMaterial3D_border_stone")
+size = Vector3(0.5, 1.4, 22.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_town_side"]
+size = Vector3(0.5, 4, 22.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_div_125"]
+material = SubResource("StandardMaterial3D_border_stone")
+size = Vector3(12.5, 2.4, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_div_125"]
+size = Vector3(12.5, 4, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_courtyard_side"]
+material = SubResource("StandardMaterial3D_border_stone")
+size = Vector3(0.5, 1.4, 44.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_courtyard_side"]
+size = Vector3(0.5, 4, 44.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_div_135_a"]
+material = SubResource("StandardMaterial3D_border_stone")
+size = Vector3(13.5, 2.6, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_div_135_a"]
+size = Vector3(13.5, 4, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_nave_side"]
+material = SubResource("StandardMaterial3D_border_stone")
+size = Vector3(0.5, 1.4, 46.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_nave_side"]
+size = Vector3(0.5, 4, 46.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_div_135_b"]
+material = SubResource("StandardMaterial3D_border_stone")
+size = Vector3(13.5, 2.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_div_135_b"]
+size = Vector3(13.5, 4, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_sanctuary_side"]
+material = SubResource("StandardMaterial3D_border_stone")
+size = Vector3(0.5, 1.6, 34.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_sanctuary_side"]
+size = Vector3(0.5, 4, 34.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_north"]
+material = SubResource("StandardMaterial3D_border_stone")
+size = Vector3(33, 1.6, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_north"]
+size = Vector3(33, 4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trigger_town"]
+size = Vector3(22, 4, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trigger_sector1"]
+size = Vector3(28, 4, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trigger_sector2"]
+size = Vector3(30, 4, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trigger_boss"]
+size = Vector3(30, 4, 3)
+
+[node name="Floor2" type="Node3D" unique_id=2122534130]
+
+[node name="Environment" type="Node3D" parent="." unique_id=40479642]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment" unique_id=1429158011]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+light_color = Color(0.78, 0.84, 1, 1)
+light_energy = 0.9
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=1690378269]
+environment = SubResource("Environment_floor2")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1682950390]
+navigation_mesh = SubResource("NavigationMesh_floor2")
+
+[node name="Zones" type="Node3D" parent="NavigationRegion3D" unique_id=1327753813]
+
+[node name="Sector0_FloorTown" type="StaticBody3D" parent="NavigationRegion3D/Zones" unique_id=431336229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Zones/Sector0_FloorTown" unique_id=1357508593]
+mesh = SubResource("BoxMesh_ground_town")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Zones/Sector0_FloorTown" unique_id=1700994287]
+shape = SubResource("BoxShape3D_ground_town")
+
+[node name="Sector1_SentinelsCourtyard" type="StaticBody3D" parent="NavigationRegion3D/Zones" unique_id=1555638878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -32)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Zones/Sector1_SentinelsCourtyard" unique_id=698415001]
+mesh = SubResource("BoxMesh_ground_courtyard")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Zones/Sector1_SentinelsCourtyard" unique_id=2120403644]
+shape = SubResource("BoxShape3D_ground_courtyard")
+
+[node name="Sector2_MagesNave" type="StaticBody3D" parent="NavigationRegion3D/Zones" unique_id=1127324577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -77)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Zones/Sector2_MagesNave" unique_id=330875048]
+mesh = SubResource("BoxMesh_ground_nave")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Zones/Sector2_MagesNave" unique_id=678271303]
+shape = SubResource("BoxShape3D_ground_nave")
+
+[node name="Sector3_BossSanctuary" type="StaticBody3D" parent="NavigationRegion3D/Zones" unique_id=1486172756]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -117)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Zones/Sector3_BossSanctuary" unique_id=1267438114]
+mesh = SubResource("BoxMesh_ground_sanctuary")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Zones/Sector3_BossSanctuary" unique_id=1975823915]
+shape = SubResource("BoxShape3D_ground_sanctuary")
+
+[node name="PerimeterWalls" type="StaticBody3D" parent="NavigationRegion3D/Zones" unique_id=1893222502]
+collision_mask = 0
+
+[node name="SouthWallMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1641019357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 12.25)
+mesh = SubResource("BoxMesh_wall_south")
+
+[node name="SouthWallCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=2108192606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 12.25)
+shape = SubResource("BoxShape3D_wall_south")
+
+[node name="TownWestMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1570582747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.25, 0.7, 1)
+mesh = SubResource("BoxMesh_wall_town_side")
+
+[node name="TownWestCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1433141620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.25, 2, 1)
+shape = SubResource("BoxShape3D_wall_town_side")
+
+[node name="TownEastMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1458596861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 0.7, 1)
+mesh = SubResource("BoxMesh_wall_town_side")
+
+[node name="TownEastCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1457490098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 2, 1)
+shape = SubResource("BoxShape3D_wall_town_side")
+
+[node name="Divider01LeftMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=135098087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.25, 1.2, -10)
+mesh = SubResource("BoxMesh_wall_div_125")
+
+[node name="Divider01LeftCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=784908792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.25, 2, -10)
+shape = SubResource("BoxShape3D_wall_div_125")
+
+[node name="Divider01RightMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=369449726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 1.2, -10)
+mesh = SubResource("BoxMesh_wall_div_125")
+
+[node name="Divider01RightCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1688106411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 2, -10)
+shape = SubResource("BoxShape3D_wall_div_125")
+
+[node name="CourtyardWestMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=2132115765]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.25, 0.7, -32)
+mesh = SubResource("BoxMesh_wall_courtyard_side")
+
+[node name="CourtyardWestCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1701066770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.25, 2, -32)
+shape = SubResource("BoxShape3D_wall_courtyard_side")
+
+[node name="CourtyardEastMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=384272724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.25, 0.7, -32)
+mesh = SubResource("BoxMesh_wall_courtyard_side")
+
+[node name="CourtyardEastCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1547434695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.25, 2, -32)
+shape = SubResource("BoxShape3D_wall_courtyard_side")
+
+[node name="Divider12LeftMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1952204077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 1.3, -54)
+mesh = SubResource("BoxMesh_wall_div_135_a")
+
+[node name="Divider12LeftCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=113802982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 2, -54)
+shape = SubResource("BoxShape3D_wall_div_135_a")
+
+[node name="Divider12RightMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=424801244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 1.3, -54)
+mesh = SubResource("BoxMesh_wall_div_135_a")
+
+[node name="Divider12RightCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1396540841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 2, -54)
+shape = SubResource("BoxShape3D_wall_div_135_a")
+
+[node name="NaveWestMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1013707431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.25, 0.7, -77)
+mesh = SubResource("BoxMesh_wall_nave_side")
+
+[node name="NaveWestCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1000021857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.25, 2, -77)
+shape = SubResource("BoxShape3D_wall_nave_side")
+
+[node name="NaveEastMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1823088376]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, 0.7, -77)
+mesh = SubResource("BoxMesh_wall_nave_side")
+
+[node name="NaveEastCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=359383342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, 2, -77)
+shape = SubResource("BoxShape3D_wall_nave_side")
+
+[node name="Divider23LeftMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=2085275585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 1.4, -100)
+mesh = SubResource("BoxMesh_wall_div_135_b")
+
+[node name="Divider23LeftCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=219204365]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 2, -100)
+shape = SubResource("BoxShape3D_wall_div_135_b")
+
+[node name="Divider23RightMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=970981003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 1.4, -100)
+mesh = SubResource("BoxMesh_wall_div_135_b")
+
+[node name="Divider23RightCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=668372113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 2, -100)
+shape = SubResource("BoxShape3D_wall_div_135_b")
+
+[node name="SanctuaryWestMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=779346302]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.25, 0.8, -117)
+mesh = SubResource("BoxMesh_wall_sanctuary_side")
+
+[node name="SanctuaryWestCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1580457178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.25, 2, -117)
+shape = SubResource("BoxShape3D_wall_sanctuary_side")
+
+[node name="SanctuaryEastMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1515011244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, 0.8, -117)
+mesh = SubResource("BoxMesh_wall_sanctuary_side")
+
+[node name="SanctuaryEastCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1460502851]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, 2, -117)
+shape = SubResource("BoxShape3D_wall_sanctuary_side")
+
+[node name="NorthWallMesh" type="MeshInstance3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=941253118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -134.25)
+mesh = SubResource("BoxMesh_wall_north")
+
+[node name="NorthWallCol" type="CollisionShape3D" parent="NavigationRegion3D/Zones/PerimeterWalls" unique_id=1965381578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -134.25)
+shape = SubResource("BoxShape3D_wall_north")
+
+[node name="FloorTown" type="Node3D" parent="." unique_id=1341435727]
+
+[node name="Portal" parent="FloorTown" unique_id=1640911101 instance=ExtResource("2_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8.8)
+target_scene_path = "res://scenes/village.tscn"
+portal_label = "Retour au village"
+
+[node name="HealingFountain" parent="FloorTown" unique_id=88441433 instance=ExtResource("4_fountain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+
+[node name="NPC" parent="FloorTown" unique_id=2070335154 instance=ExtResource("5_npc")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6, 0, -1)
+assigned_quest_ids = Array[String](["quest_f2_warrior", "quest_f2_mage", "quest_f2_boss"])
+
+[node name="TownShelter_NPC" parent="FloorTown" unique_id=942262741 instance=ExtResource("14_town_shelter")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.3, 0, -1)
+
+[node name="Blacksmith" parent="FloorTown" unique_id=1170892049 instance=ExtResource("6_blacksmith")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 0, -1)
+
+[node name="TownShelter_Blacksmith" parent="FloorTown" unique_id=1130285623 instance=ExtResource("14_town_shelter")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.3, 0, -1)
+
+[node name="Enemies" type="Node3D" parent="." unique_id=986371117]
+
+[node name="S1_Warrior_P1_A" parent="Enemies" unique_id=169953471 instance=ExtResource("7_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -21)
+
+[node name="S1_Warrior_P1_B" parent="Enemies" unique_id=295992759 instance=ExtResource("7_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -22.5)
+
+[node name="S1_Warrior_P2_A" parent="Enemies" unique_id=509337422 instance=ExtResource("7_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -34)
+
+[node name="S1_Warrior_P2_B" parent="Enemies" unique_id=53832423 instance=ExtResource("7_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -35.5)
+
+[node name="S1_Warrior_P3_A" parent="Enemies" unique_id=919567667 instance=ExtResource("7_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -46)
+
+[node name="S1_Warrior_P3_B" parent="Enemies" unique_id=258477981 instance=ExtResource("7_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -46.5)
+
+[node name="S1_Mage_P3" parent="Enemies" unique_id=929365215 instance=ExtResource("8_skeleton_mage")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, -49.5)
+max_chase_distance = 18.0
+
+[node name="S2_Warrior_E1" parent="Enemies" unique_id=997124327 instance=ExtResource("7_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -64)
+
+[node name="S2_Mage_E1" parent="Enemies" unique_id=1729388642 instance=ExtResource("8_skeleton_mage")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -67.5)
+max_chase_distance = 18.0
+
+[node name="S2_Warrior_E2" parent="Enemies" unique_id=254617956 instance=ExtResource("7_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -77)
+
+[node name="S2_Mage_E2_W" parent="Enemies" unique_id=273597735 instance=ExtResource("8_skeleton_mage")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -80)
+max_chase_distance = 18.0
+
+[node name="S2_Mage_E2_E" parent="Enemies" unique_id=190586833 instance=ExtResource("8_skeleton_mage")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -80)
+max_chase_distance = 18.0
+
+[node name="S2_Warrior_E3" parent="Enemies" unique_id=492912442 instance=ExtResource("7_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -90)
+
+[node name="S2_Mage_E3_W" parent="Enemies" unique_id=436228024 instance=ExtResource("8_skeleton_mage")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -93.5)
+max_chase_distance = 18.0
+
+[node name="S2_Mage_E3_E" parent="Enemies" unique_id=1787395242 instance=ExtResource("8_skeleton_mage")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -93.5)
+max_chase_distance = 18.0
+
+[node name="BossSkeletonLord" parent="Enemies" unique_id=163005624 instance=ExtResource("9_boss_skeleton")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -122)
+
+[node name="Props" type="Node3D" parent="." unique_id=1397003891]
+
+[node name="Town_Brazier_SW" parent="Props" unique_id=1264581836 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 6.5)
+
+[node name="Town_Brazier_SE" parent="Props" unique_id=2019480905 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 6.5)
+
+[node name="Town_Brazier_NW" parent="Props" unique_id=427407118 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -7.8)
+
+[node name="Town_Brazier_NE" parent="Props" unique_id=1473718566 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, -7.8)
+
+[node name="Town_Wall_SW" parent="Props" unique_id=574468812 instance=ExtResource("11_ruin_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 10.6)
+
+[node name="Town_Wall_SE" parent="Props" unique_id=926970154 instance=ExtResource("11_ruin_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 10.6)
+
+[node name="Town_Wall_W" parent="Props" unique_id=555121240 instance=ExtResource("11_ruin_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.8, 0, 4.5)
+
+[node name="Town_Wall_E" parent="Props" unique_id=285041729 instance=ExtResource("11_ruin_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.8, 0, 4.5)
+
+[node name="Town_Wall_NW" parent="Props" unique_id=1757323318 instance=ExtResource("11_ruin_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, -9)
+
+[node name="Town_Wall_NE" parent="Props" unique_id=1838762388 instance=ExtResource("11_ruin_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0, -9)
+
+[node name="Arch_TownExit" parent="Props" unique_id=693137300 instance=ExtResource("12_ruin_arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+
+[node name="S1_Pillar_Flank_W1" parent="Props" unique_id=826024790 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -18)
+
+[node name="S1_Pillar_Flank_E1" parent="Props" unique_id=1782438461 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -24)
+
+[node name="S1_Pillar_Flank_W2" parent="Props" unique_id=440618589 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -36)
+
+[node name="S1_Pillar_Flank_E2" parent="Props" unique_id=2054961975 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -44)
+
+[node name="S1_Pillar_Cover_W" parent="Props" unique_id=2002080907 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -31)
+
+[node name="S1_Pillar_Cover_E" parent="Props" unique_id=1864888891 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -42.5)
+
+[node name="Arch_S1_To_S2" parent="Props" unique_id=956125270 instance=ExtResource("12_ruin_arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -54)
+
+[node name="S1_Exit_Brazier_W" parent="Props" unique_id=1557500398 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -52.2)
+
+[node name="S1_Exit_Brazier_E" parent="Props" unique_id=441983550 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, -52.2)
+
+[node name="S2_Colonnade_W1" parent="Props" unique_id=1080915856 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -61)
+
+[node name="S2_Colonnade_E1" parent="Props" unique_id=1604641158 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -61)
+
+[node name="S2_Colonnade_W2" parent="Props" unique_id=1359211190 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -75)
+
+[node name="S2_Colonnade_E2" parent="Props" unique_id=681081851 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -75)
+
+[node name="S2_Colonnade_W3" parent="Props" unique_id=1669251305 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -89)
+
+[node name="S2_Colonnade_E3" parent="Props" unique_id=2056691326 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -89)
+
+[node name="S2_Cover_W1" parent="Props" unique_id=769861410 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -61.5)
+
+[node name="S2_Cover_E1" parent="Props" unique_id=1573351438 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -65)
+
+[node name="S2_Cover_W2" parent="Props" unique_id=68054301 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -74.5)
+
+[node name="S2_Cover_E2" parent="Props" unique_id=1828886962 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -74.5)
+
+[node name="S2_Cover_W3" parent="Props" unique_id=335317429 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -87)
+
+[node name="S2_Cover_E3" parent="Props" unique_id=1180578402 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -87)
+
+[node name="S2_Brazier_W" parent="Props" unique_id=312261505 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -68)
+
+[node name="S2_Brazier_E" parent="Props" unique_id=1282564004 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -82)
+
+[node name="Arch_BossEntrance" parent="Props" unique_id=1115666591 instance=ExtResource("12_ruin_arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -100)
+
+[node name="BossEntrance_Brazier_W" parent="Props" unique_id=312133701 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -98.2)
+
+[node name="BossEntrance_Brazier_E" parent="Props" unique_id=1338429880 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, -98.2)
+
+[node name="Sanctuary_Brazier_SW" parent="Props" unique_id=1560894606 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -105)
+
+[node name="Sanctuary_Brazier_SE" parent="Props" unique_id=62948393 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -105)
+
+[node name="Sanctuary_Brazier_NW" parent="Props" unique_id=423172674 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -128)
+
+[node name="Sanctuary_Brazier_NE" parent="Props" unique_id=937914893 instance=ExtResource("13_brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -128)
+
+[node name="Sanctuary_Wall_WS" parent="Props" unique_id=1099206383 instance=ExtResource("11_ruin_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.8, 0, -111)
+
+[node name="Sanctuary_Wall_WN" parent="Props" unique_id=243999241 instance=ExtResource("11_ruin_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.8, 0, -123)
+
+[node name="Sanctuary_Wall_ES" parent="Props" unique_id=2094221008 instance=ExtResource("11_ruin_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.8, 0, -111)
+
+[node name="Sanctuary_Wall_EN" parent="Props" unique_id=132696721 instance=ExtResource("11_ruin_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.8, 0, -123)
+
+[node name="Sanctuary_Wall_NW" parent="Props" unique_id=783621164 instance=ExtResource("11_ruin_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -132.8)
+
+[node name="Sanctuary_Wall_NE" parent="Props" unique_id=1627469076 instance=ExtResource("11_ruin_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -132.8)
+
+[node name="Sanctuary_Pillar_W" parent="Props" unique_id=1211265557 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2, 0, -117)
+
+[node name="Sanctuary_Pillar_E" parent="Props" unique_id=1863167390 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 0, -117)
+
+[node name="Sanctuary_Pillar_NW" parent="Props" unique_id=460163029 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 0, -131.5)
+
+[node name="Sanctuary_Pillar_NE" parent="Props" unique_id=1021389211 instance=ExtResource("10_broken_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, 0, -131.5)
+
+[node name="Triggers" type="Node3D" parent="." unique_id=1534261295]
+
+[node name="ZoneTrigger_FloorTown" type="Area3D" parent="Triggers" unique_id=1474555853]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 2)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("15_zone_trigger")
+zone_name = " Etage 2 - Ville des Ruines"
+accent_color = Color(0.68, 0.78, 0.92, 1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/ZoneTrigger_FloorTown" unique_id=944953817]
+shape = SubResource("BoxShape3D_trigger_town")
+
+[node name="ZoneTrigger_Sector1" type="Area3D" parent="Triggers" unique_id=933797000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -12)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("15_zone_trigger")
+zone_name = " Zone 1 - Cour des Sentinelles"
+accent_color = Color(0.72, 0.8, 0.88, 1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/ZoneTrigger_Sector1" unique_id=729035518]
+shape = SubResource("BoxShape3D_trigger_sector1")
+
+[node name="ZoneTrigger_Sector2" type="Area3D" parent="Triggers" unique_id=1974429275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -56)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("15_zone_trigger")
+zone_name = " Zone 2 - Nef des Mages"
+accent_color = Color(0.68, 0.42, 0.95, 1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/ZoneTrigger_Sector2" unique_id=1099605230]
+shape = SubResource("BoxShape3D_trigger_sector2")
+
+[node name="ZoneTrigger_BossSanctuary" type="Area3D" parent="Triggers" unique_id=2006544869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -102)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("15_zone_trigger")
+zone_name = "Sanctuaire - Seigneur Squelette"
+accent_color = Color(0.92, 0.18, 0.24, 1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/ZoneTrigger_BossSanctuary" unique_id=1289089981]
+shape = SubResource("BoxShape3D_trigger_boss")
+
+[node name="BossExitPortal" parent="." unique_id=1158808603 instance=ExtResource("2_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -130.5)
+target_scene_path = "res://scenes/village.tscn"
+portal_label = "Sortie Sanctuaire"
+locked_until_floor = 3
+
+[node name="HUD" parent="." unique_id=1378493965 instance=ExtResource("1_hud")]
+
+[node name="Player" parent="." unique_id=2055165013 instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 5.5)
+
+[node name="SceneMusic" type="Node" parent="." unique_id=9916898]
+script = ExtResource("16_scene_music")
+track_id = &"floor_2"

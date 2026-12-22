@@ -13,11 +13,11 @@ signal player_respawned
 signal floor_unlocked(floor_index: int)
 
 # ── Constants ────────────────────────────────────────────
-const VILLAGE_SCENE_PATH: String = "res://village.tscn"
+const VILLAGE_SCENE_PATH: String = "res://scenes/village.tscn"
 const RESPAWN_DELAY: float = 1.5
 const BASE_MAX_HP: int = 100
 const ARMOR_HP_PER_LEVEL: int = 25
-const SceneFaderScript := preload("res://scene_fader.gd")
+const SceneFaderScript := preload("res://ui/scene_fader.gd")
 
 # ── State ────────────────────────────────────────────────
 var armor_level: int = 0

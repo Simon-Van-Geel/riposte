@@ -2,7 +2,6 @@
 .godot/
 
 # --- Exports et overrides locaux ---
-export_presets.cfg
 override.cfg
 builds/
 exports/
