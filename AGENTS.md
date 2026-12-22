@@ -62,11 +62,12 @@ Conventions :
 
 ## Méthode
 
-- Une branche par lot, un commit par palier, une pull request vers `master`. Pas de commit direct sur `master`.
+- Petit changement : commit direct sur `master`. Cela couvre la documentation, un texte du jeu ou le réglage d'une valeur dans un `.tres` ou une scène. Si un fichier du jeu change, lance d'abord les commandes de [Vérifier](#vérifier).
+- Tout le reste passe par une branche et une pull request vers `master` : code, nouvelle mécanique, sauvegardes, assets, nettoyage. Une branche par lot, un commit par palier. En cas de doute, fais une pull request.
 - Messages de commit : `feat(lot6): …`, `fix(save): …`, `docs: …`.
 - Si plusieurs agents travaillent en parallèle, chacun a sa liste de fichiers. Deux agents ne modifient jamais le même fichier, et une phase d'intégration suit.
 - Mets `CHANGELOG.md` à jour pour tout changement visible.
-- Mets à jour `docs/ETAT.md` si l'avancement, l'architecture ou une façon de travailler change, et `docs/GDD.md` si une règle ou une valeur du jeu change, dans la même pull request.
+- Mets à jour `docs/ETAT.md` si l'avancement, l'architecture ou une façon de travailler change, et `docs/GDD.md` si une règle ou une valeur du jeu change, dans la même pull request ou le même commit direct.
 - Ne réorganise pas de code sans rapport avec la demande.
 
 ## Vérifier

@@ -43,7 +43,7 @@ godot --headless --path . --import
 godot --headless --path . --script res://tools/check_project.gd
 ```
 
-La même vérification tourne sur chaque pull request.
+La même vérification tourne sur chaque pull request et à chaque envoi sur `master`.
 
 ## Structure
 

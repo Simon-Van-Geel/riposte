@@ -1,7 +1,7 @@
 # État du projet et carte du code
 
 > **À lire en premier** pour reprendre le projet.
-> **À mettre à jour dans chaque pull request** qui change l'avancement, l'architecture ou une façon de travailler.
+> **À mettre à jour dans chaque pull request ou commit direct** qui change l'avancement, l'architecture ou une façon de travailler.
 > Les règles du jeu sont dans [GDD.md](GDD.md), le jeu terminé visé dans [VISION.md](VISION.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
 **Dernière mise à jour : 22/12/2026** (vision du jeu terminé).
@@ -102,7 +102,7 @@ Ajouter une arme, une quête ou un étage : voir [AGENTS.md](../AGENTS.md#ajoute
 | Vérifier le projet | Les commandes de la section [Vérifier](../AGENTS.md#vérifier) |
 | Publier une version | La section [Publier une version](../README.md#publier-une-version) du README |
 
-Après un changement de valeur qui figure dans le GDD, mets-le à jour dans la même pull request.
+Après un changement de valeur qui figure dans le GDD, mets-le à jour en même temps.
 
 ## 4. Pièges connus
 
