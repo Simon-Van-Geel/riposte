@@ -19,9 +19,6 @@ const LEGACY_SCENE_PATHS: Dictionary = {
 	"res://floor_2.tscn": "res://scenes/floor_2.tscn",
 }
 const DEFAULT_WEAPON_ID: String = "epee_basique"
-const DEFAULT_WEAPON_PATH: String = "res://data/weapons/epee_basique.tres"
-const QUEST_FOLDER: String = "res://data/quests/"
-const WEAPON_FOLDER: String = "res://data/weapons/"
 const SETTINGS_PATH: String = "user://settings.cfg"
 const SETTINGS_AUDIO_SECTION: String = "audio"
 const KEY_MUSIC_VOLUME: String = "music_volume"
@@ -267,21 +264,13 @@ func reset_save() -> void:
 	InventoryManager.resources["gold"] = 0
 	InventoryManager.weapon_upgrade_level = 0
 
-	var starter_weapon: WeaponData = _resolve_weapon_entry(DEFAULT_WEAPON_ID, DEFAULT_WEAPON_PATH)
-	if starter_weapon != null:
-		_apply_restored_weapon(starter_weapon)
-		owned_weapon_ids = [DEFAULT_WEAPON_ID]
-	else:
-		InventoryManager.equip_weapon(null)
-		owned_weapon_ids.clear()
+	InventoryManager.equip_weapon(_get_default_weapon())
+	owned_weapon_ids = [DEFAULT_WEAPON_ID]
 
 	InventoryManager.resource_changed.emit("minerai", 0)
 	InventoryManager.resource_changed.emit("gold", 0)
 
-	if PlayerState.has_method(&"set_armor_level"):
-		PlayerState.call(&"set_armor_level", 0)
-	elif _has_property(PlayerState, &"armor_level"):
-		PlayerState.set(&"armor_level", 0)
+	PlayerState.set_armor_level(0)
 	PlayerState.restore_progression(1, 0, {})
 	PlayerState.is_dead = false
 	PlayerState.max_unlocked_floor = 1
@@ -309,12 +298,12 @@ func _serialize_inventory() -> Dictionary:
 		"weapon_upgrade_level": InventoryManager.weapon_upgrade_level,
 	}
 
-	var current_weapon: WeaponData = _get_current_equipped_weapon()
-	var equipped_id: String = ""
-	if current_weapon != null:
-		equipped_id = _weapon_stem(current_weapon)
-		inv_dict["equipped_weapon_id"] = equipped_id
-		inv_dict["equipped_weapon_path"] = current_weapon.resource_path
+	var current_weapon: WeaponData = InventoryManager.equipped_weapon
+	if current_weapon == null:
+		current_weapon = _get_default_weapon()
+	var equipped_id: String = _weapon_stem(current_weapon)
+	inv_dict["equipped_weapon_id"] = equipped_id
+	inv_dict["equipped_weapon_path"] = current_weapon.resource_path
 
 	var merged_owned: Array[String] = []
 	for id: String in owned_weapon_ids:
@@ -322,24 +311,8 @@ func _serialize_inventory() -> Dictionary:
 		if not norm.is_empty() and not merged_owned.has(norm):
 			merged_owned.append(norm)
 
-	if _has_property(InventoryManager, &"owned_weapons"):
-		var raw_owned: Variant = InventoryManager.get(&"owned_weapons")
-		if raw_owned is Array:
-			for item: Variant in raw_owned as Array:
-				var resolved: WeaponData = _resolve_weapon_entry_variant(item)
-				if resolved != null:
-					var stem: String = _weapon_stem(resolved)
-					if not stem.is_empty() and not merged_owned.has(stem):
-						merged_owned.append(stem)
-
-	if not equipped_id.is_empty() and not merged_owned.has(equipped_id):
+	if not merged_owned.has(equipped_id):
 		merged_owned.append(equipped_id)
-	elif merged_owned.is_empty():
-		var default_weapon: WeaponData = _get_default_weapon()
-		if default_weapon != null:
-			var default_stem: String = _weapon_stem(default_weapon)
-			if not default_stem.is_empty():
-				merged_owned.append(default_stem)
 
 	owned_weapon_ids = merged_owned.duplicate()
 	inv_dict["owned_weapon_ids"] = merged_owned
@@ -347,10 +320,8 @@ func _serialize_inventory() -> Dictionary:
 
 
 func _serialize_player() -> Dictionary:
-	var raw_armor: Variant = PlayerState.get(&"armor_level")
-	var armor_level: int = _to_int(raw_armor, 0)
-	var player_dict: Dictionary = {
-		"armor_level": armor_level,
+	return {
+		"armor_level": PlayerState.armor_level,
 		"max_hp": PlayerState.max_hp,
 		"current_hp": PlayerState.current_hp,
 		"max_potions": PlayerState.max_potions,
@@ -359,17 +330,6 @@ func _serialize_player() -> Dictionary:
 		"xp": PlayerState.xp,
 		"stat_points": PlayerState.stat_points.duplicate(),
 	}
-
-	if _has_property(PlayerState, &"unlocked_skills"):
-		var unlocked_skills: Variant = PlayerState.get(&"unlocked_skills")
-		if unlocked_skills is Array:
-			player_dict["unlocked_skills"] = (unlocked_skills as Array).duplicate(true)
-	if _has_property(PlayerState, &"equipped_skills"):
-		var equipped_skills: Variant = PlayerState.get(&"equipped_skills")
-		if equipped_skills is Array:
-			player_dict["equipped_skills"] = (equipped_skills as Array).duplicate(true)
-
-	return player_dict
 
 
 func _serialize_sps() -> Dictionary:
@@ -461,8 +421,7 @@ func _restore_inventory(inv_data: Dictionary) -> void:
 	else:
 		restored_weapon = _get_default_weapon()
 
-	if restored_weapon != null:
-		_apply_restored_weapon(restored_weapon)
+	InventoryManager.equip_weapon(restored_weapon)
 
 	owned_weapon_ids.clear()
 	var raw_owned: Variant = inv_data.get("owned_weapon_ids", inv_data.get("owned_weapons", []))
@@ -476,10 +435,9 @@ func _restore_inventory(inv_data: Dictionary) -> void:
 			if not owned_stem.is_empty() and not owned_weapon_ids.has(owned_stem):
 				owned_weapon_ids.append(owned_stem)
 
-	if restored_weapon != null:
-		var equipped_stem: String = _weapon_stem(restored_weapon)
-		if not equipped_stem.is_empty() and not owned_weapon_ids.has(equipped_stem):
-			owned_weapon_ids.append(equipped_stem)
+	var equipped_stem: String = _weapon_stem(restored_weapon)
+	if not owned_weapon_ids.has(equipped_stem):
+		owned_weapon_ids.append(equipped_stem)
 
 	for key_var: Variant in known_keys.keys():
 		var res_id: String = _as_string(key_var)
@@ -488,25 +446,12 @@ func _restore_inventory(inv_data: Dictionary) -> void:
 
 
 func _restore_player(player_data: Dictionary) -> void:
-	var saved_armor_level: int = maxi(0, _to_int(player_data.get("armor_level", 0), 0))
-	if PlayerState.has_method(&"set_armor_level"):
-		PlayerState.call(&"set_armor_level", saved_armor_level)
-	elif _has_property(PlayerState, &"armor_level"):
-		PlayerState.set(&"armor_level", saved_armor_level)
-
+	PlayerState.set_armor_level(_to_int(player_data.get("armor_level", 0), 0))
 	PlayerState.restore_progression(
 		_to_int(player_data.get("level", 1), 1),
 		_to_int(player_data.get("xp", 0), 0),
 		_read_stat_points(player_data.get("stat_points", {}))
 	)
-	if _has_property(PlayerState, &"unlocked_skills"):
-		var raw_unlocked_skills: Variant = player_data.get("unlocked_skills", [])
-		if raw_unlocked_skills is Array:
-			PlayerState.set(&"unlocked_skills", (raw_unlocked_skills as Array).duplicate(true))
-	if _has_property(PlayerState, &"equipped_skills"):
-		var raw_equipped_skills: Variant = player_data.get("equipped_skills", [])
-		if raw_equipped_skills is Array:
-			PlayerState.set(&"equipped_skills", (raw_equipped_skills as Array).duplicate(true))
 
 	PlayerState.is_dead = false
 
@@ -681,68 +626,13 @@ func _resolve_quest_entry(item: Variant) -> QuestData:
 		if known_in_qm != null:
 			return known_in_qm
 
-		var game_data: Node = get_node_or_null("/root/GameData")
-		if game_data != null and game_data.has_method(&"get_quest"):
-			var known_in_gd: Variant = game_data.call(&"get_quest", quest_id)
-			if known_in_gd is QuestData:
-				return known_in_gd as QuestData
 
 	if not res_path.is_empty() and ResourceLoader.exists(res_path):
 		var loaded: QuestData = ResourceLoader.load(res_path) as QuestData
 		if loaded != null and (quest_id.is_empty() or loaded.quest_id == quest_id):
 			return loaded
 
-	if quest_id.is_empty():
-		return null
-
-	var dir: DirAccess = DirAccess.open(QUEST_FOLDER)
-	if dir == null:
-		return null
-
-	dir.list_dir_begin()
-	var file_name: String = dir.get_next()
-	while not file_name.is_empty():
-		if not dir.current_is_dir():
-			var clean_name: String = file_name.trim_suffix(".remap")
-			if clean_name.ends_with(".tres"):
-				var candidate: QuestData = ResourceLoader.load(QUEST_FOLDER + clean_name) as QuestData
-				if candidate != null and candidate.quest_id == quest_id:
-					dir.list_dir_end()
-					return candidate
-		file_name = dir.get_next()
-	dir.list_dir_end()
 	return null
-
-
-func _get_current_equipped_weapon() -> WeaponData:
-	var tree: SceneTree = get_tree()
-	if tree != null:
-		var player: Node = tree.get_first_node_in_group(&"player")
-		if player != null:
-			for child: Node in player.get_children():
-				if child is WeaponManager:
-					var wm: WeaponManager = child as WeaponManager
-					var wm_current: Variant = wm.get(&"current_weapon")
-					if wm_current is WeaponData:
-						return wm_current as WeaponData
-					var wm_weapon: Variant = wm.get(&"weapon_data")
-					if wm_weapon is WeaponData:
-						return wm_weapon as WeaponData
-					var wm_equipped: Variant = wm.get(&"equipped_weapon")
-					if wm_equipped is WeaponData:
-						return wm_equipped as WeaponData
-
-	var inv_weapon: Variant = InventoryManager.get(&"equipped_weapon")
-	if inv_weapon is WeaponData:
-		return inv_weapon as WeaponData
-
-	var game_data: Node = get_node_or_null("/root/GameData")
-	if game_data != null:
-		var gd_weapon: Variant = game_data.get(&"equipped_weapon")
-		if gd_weapon is WeaponData:
-			return gd_weapon as WeaponData
-
-	return _get_default_weapon()
 
 
 func _resolve_weapon_entry_variant(item: Variant) -> WeaponData:
@@ -761,101 +651,29 @@ func _resolve_weapon_entry_variant(item: Variant) -> WeaponData:
 	return null
 
 
+## Cherche l'arme par identifiant, puis par chemin. Renvoie [code]null[/code] si elle n'existe plus.
 func _resolve_weapon_entry(weapon_id: String, res_path: String) -> WeaponData:
-	var clean_id: String = _normalize_weapon_id(weapon_id)
-	var clean_path: String = res_path.strip_edges()
-	var game_data: Node = get_node_or_null("/root/GameData")
-
-	if not clean_id.is_empty():
-		if game_data != null and game_data.has_method(&"get_weapon"):
-			var known: Variant = game_data.call(&"get_weapon", clean_id)
-			if known is WeaponData:
-				return known as WeaponData
-
-		var candidate_path: String = WEAPON_FOLDER + clean_id + ".tres"
-		if ResourceLoader.exists(candidate_path):
-			var loaded_by_id: WeaponData = ResourceLoader.load(candidate_path) as WeaponData
-			if loaded_by_id != null:
-				return loaded_by_id
-
-	if not clean_path.is_empty():
-		if game_data != null and game_data.has_method(&"get_weapon"):
-			var by_path: Variant = game_data.call(&"get_weapon", clean_path)
-			if by_path is WeaponData:
-				return by_path as WeaponData
-		if ResourceLoader.exists(clean_path):
-			var loaded: WeaponData = ResourceLoader.load(clean_path) as WeaponData
-			if loaded != null:
-				return loaded
-
-	return null
+	var weapon: WeaponData = GameData.get_weapon(_normalize_weapon_id(weapon_id))
+	if weapon == null:
+		weapon = GameData.get_weapon(res_path.strip_edges())
+	return weapon
 
 
 func _get_default_weapon() -> WeaponData:
-	var game_data: Node = get_node_or_null("/root/GameData")
-	if game_data != null:
-		if game_data.has_method(&"get_weapon"):
-			var starter: Variant = game_data.call(&"get_weapon", DEFAULT_WEAPON_ID)
-			if starter is WeaponData:
-				return starter as WeaponData
-		if game_data.has_method(&"get_all_weapons"):
-			var all_weapons: Variant = game_data.call(&"get_all_weapons")
-			if all_weapons is Array and not (all_weapons as Array).is_empty():
-				var first_weapon: Variant = (all_weapons as Array)[0]
-				if first_weapon is WeaponData:
-					return first_weapon as WeaponData
-
-	if ResourceLoader.exists(DEFAULT_WEAPON_PATH):
-		return ResourceLoader.load(DEFAULT_WEAPON_PATH) as WeaponData
-
-	return null
-
-
-func _apply_restored_weapon(weapon: WeaponData) -> void:
-	if weapon == null:
-		return
-
-	var game_data: Node = get_node_or_null("/root/GameData")
-	if game_data != null:
-		game_data.set(&"equipped_weapon", weapon)
-
-	if InventoryManager.has_method(&"equip_weapon"):
-		InventoryManager.call(&"equip_weapon", weapon)
-	elif _has_property(InventoryManager, &"equipped_weapon"):
-		InventoryManager.set(&"equipped_weapon", weapon)
-
-	var tree: SceneTree = get_tree()
-	if tree == null:
-		return
-	var player: Node = tree.get_first_node_in_group(&"player")
-	if player == null:
-		return
-	for child: Node in player.get_children():
-		if child is WeaponManager:
-			var wm: WeaponManager = child as WeaponManager
-			if wm.current_weapon != weapon:
-				if wm.has_method(&"equip_weapon"):
-					wm.call(&"equip_weapon", weapon)
-				elif _has_property(wm, &"weapon_data"):
-					wm.set(&"weapon_data", weapon)
-				elif _has_property(wm, &"equipped_weapon"):
-					wm.set(&"equipped_weapon", weapon)
-			break
+	return GameData.get_weapon(DEFAULT_WEAPON_ID)
 
 
 func _get_current_scene_path() -> String:
-	var tree: SceneTree = get_tree()
-	if tree != null and tree.current_scene != null:
-		var current_path: String = tree.current_scene.scene_file_path
+	var current_scene: Node = get_tree().current_scene
+	if current_scene != null:
+		var current_path: String = current_scene.scene_file_path
 		if not current_path.is_empty():
 			return sanitize_scene_path(current_path)
 	return sanitize_scene_path(last_scene_path)
 
 
 func _preserve_audio_settings() -> void:
-	var audio_manager: Node = get_node_or_null("/root/AudioManager")
-	if audio_manager != null and audio_manager.has_method(&"save_audio_settings"):
-		audio_manager.call(&"save_audio_settings")
+	AudioManager.save_audio_settings()
 	save_music_volume()
 
 
@@ -874,15 +692,6 @@ func _normalize_weapon_id(raw_id: String) -> String:
 	if trimmed.begins_with("res://") or trimmed.ends_with(".tres"):
 		return trimmed.get_file().get_basename()
 	return trimmed
-
-
-func _has_property(obj: Object, prop_name: StringName) -> bool:
-	if obj == null:
-		return false
-	for prop_info: Dictionary in obj.get_property_list():
-		if StringName(str(prop_info.get("name", ""))) == prop_name:
-			return true
-	return false
 
 
 func _to_int(value: Variant, default_val: int = 0) -> int:

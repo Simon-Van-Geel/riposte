@@ -14,6 +14,7 @@ radius = 2.8
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1_npc")
+npc_name = "Maître des Quêtes"
 idle_anim_resource = ExtResource("3_idle_anim")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]

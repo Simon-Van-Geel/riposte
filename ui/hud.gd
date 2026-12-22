@@ -95,24 +95,17 @@ func _ready() -> void:
 	QuestManager.quest_started.connect(_on_quest_started)
 	QuestManager.quest_updated.connect(_on_quest_updated)
 	QuestManager.quest_completed.connect(_on_quest_completed)
-	if not QuestManager.quests_restored.is_connected(_refresh_quest_display):
-		QuestManager.quests_restored.connect(_refresh_quest_display)
+	QuestManager.quests_restored.connect(_refresh_quest_display)
 
 	SPManager.sp_unlocked.connect(_on_sp_unlocked)
 	SPManager.sp_gained.connect(_announce_new_sps)
 	SPManager.sp_toggled.connect(_on_sp_toggled)
 	SPManager.selected_sp_changed.connect(_on_selected_sp_changed)
 	InventoryManager.resource_changed.connect(_on_resource_changed)
-	if not InventoryManager.equipped_weapon_changed.is_connected(_on_weapon_changed):
-		InventoryManager.equipped_weapon_changed.connect(_on_weapon_changed)
+	InventoryManager.equipped_weapon_changed.connect(_on_weapon_changed)
 	PlayerState.armor_upgraded.connect(_on_armor_upgraded)
-
-	var save_manager: Node = get_node_or_null("/root/SaveManager")
-	if save_manager != null:
-		if save_manager.has_signal(&"game_saved"):
-			save_manager.game_saved.connect(_on_game_saved)
-		if save_manager.has_signal(&"game_loaded"):
-			save_manager.game_loaded.connect(_on_game_loaded)
+	SaveManager.game_saved.connect(_on_game_saved)
+	SaveManager.game_loaded.connect(_on_game_loaded)
 
 	_on_health_changed(PlayerState.current_hp, PlayerState.max_hp)
 	_on_xp_changed(PlayerState.xp, PlayerState.get_xp_to_next())

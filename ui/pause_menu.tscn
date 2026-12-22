@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/pause_menu.gd" id="1_pause_menu"]
+[ext_resource type="Script" path="res://ui/audio_settings_panel.gd" id="audio_settings"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_main_panel"]
 content_margin_left = 22.0
@@ -243,6 +244,7 @@ vertical_alignment = 1
 [node name="AudioPanel" type="PanelContainer" parent="Backdrop/MenuPanel/MainVBox"]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_sub_panel")
+script = ExtResource("audio_settings")
 
 [node name="AudioVBox" type="VBoxContainer" parent="Backdrop/MenuPanel/MainVBox/AudioPanel"]
 layout_mode = 2

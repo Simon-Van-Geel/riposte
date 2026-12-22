@@ -4,7 +4,6 @@ extends Area3D
 
 const SceneFaderScript := preload("res://ui/scene_fader.gd")
 const FloorSelectUIScene: PackedScene = preload("res://ui/floor_select_ui.tscn")
-const GameDataScript := preload("res://autoloads/game_data.gd")
 
 # ── Inspector configuration ──────────────────────────────
 @export_file("*.tscn") var target_scene_path: String = ""
@@ -38,22 +37,13 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 	if locked_until_floor > 0:
-		var player_state: Node = get_node_or_null("/root/PlayerState")
-		var unlocked: bool = (
-			player_state != null
-			and player_state.has_method(&"is_floor_unlocked")
-			and bool(player_state.call(&"is_floor_unlocked", locked_until_floor))
-		)
+		var unlocked: bool = PlayerState.is_floor_unlocked(locked_until_floor)
 		_set_portal_active(unlocked)
-		if not unlocked and player_state != null and player_state.has_signal(&"floor_unlocked"):
-			if not player_state.is_connected(&"floor_unlocked", _on_player_floor_unlocked):
-				player_state.connect(&"floor_unlocked", _on_player_floor_unlocked)
+		if not unlocked:
+			PlayerState.floor_unlocked.connect(_on_player_floor_unlocked)
 
 
 func _exit_tree() -> void:
-	var player_state: Node = get_node_or_null("/root/PlayerState")
-	if player_state != null and player_state.is_connected(&"floor_unlocked", _on_player_floor_unlocked):
-		player_state.disconnect(&"floor_unlocked", _on_player_floor_unlocked)
 	if is_instance_valid(_floor_select_ui):
 		_floor_select_ui.queue_free()
 	_floor_select_ui = null
@@ -75,9 +65,7 @@ func _process(delta: float) -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if _is_locked or _is_transitioning or SceneFaderScript.is_transitioning() or not body.is_in_group(&"player"):
 		return
-
-	var player_state: Node = get_node_or_null("/root/PlayerState")
-	if player_state != null and bool(player_state.get(&"is_dead")):
+	if PlayerState.is_dead:
 		return
 
 	if use_floor_selector:
@@ -91,54 +79,12 @@ func _open_floor_selector(body: Node3D) -> void:
 	if is_instance_valid(_floor_select_ui):
 		return
 
-	var ui_instance: Node = FloorSelectUIScene.instantiate()
-	var selector_ui: FloorSelectUI = ui_instance as FloorSelectUI
-	if selector_ui == null:
-		if ui_instance != null:
-			ui_instance.queue_free()
-		return
-
-	_floor_select_ui = selector_ui
+	_floor_select_ui = FloorSelectUIScene.instantiate() as FloorSelectUI
 	_pending_body = body
-	selector_ui.floor_selected.connect(_on_floor_selected)
-	selector_ui.closed.connect(_on_floor_select_closed)
-	add_child(selector_ui)
-
-	var floors: Array[Dictionary] = []
-	var game_data: Node = get_node_or_null("/root/GameData")
-	if game_data != null and game_data.has_method(&"get_floors"):
-		var raw_floors: Variant = game_data.call(&"get_floors")
-		if raw_floors is Array:
-			for entry: Variant in raw_floors as Array:
-				if entry is Dictionary:
-					floors.append(entry as Dictionary)
-
-	if floors.is_empty():
-		for raw_entry: Variant in GameDataScript.FLOOR_DEFINITIONS:
-			if raw_entry is Dictionary:
-				var entry_dict: Dictionary = (raw_entry as Dictionary).duplicate(true)
-				if int(entry_dict.get("index", 0)) > 0:
-					floors.append(entry_dict)
-		floors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-			return int(a.get("index", 0)) < int(b.get("index", 0))
-		)
-
-	if floors.is_empty() and not target_scene_path.is_empty():
-		floors.append({
-			"index": 1,
-			"id": "floor_1",
-			"title": "Etage 1",
-			"scene_path": target_scene_path,
-		})
-
-	var max_unlocked: int = 1
-	var player_state: Node = get_node_or_null("/root/PlayerState")
-	if player_state != null:
-		var raw_max: Variant = player_state.get(&"max_unlocked_floor")
-		if raw_max is int or raw_max is float:
-			max_unlocked = maxi(1, int(raw_max))
-
-	selector_ui.open(floors, max_unlocked)
+	_floor_select_ui.floor_selected.connect(_on_floor_selected)
+	_floor_select_ui.closed.connect(_on_floor_select_closed)
+	add_child(_floor_select_ui)
+	_floor_select_ui.open(GameData.get_floors(), PlayerState.max_unlocked_floor)
 
 
 func _on_floor_selected(scene_path: String) -> void:
@@ -162,25 +108,19 @@ func _perform_transition(destination_path: String, body: Node3D) -> void:
 		push_warning("[Portal] target_scene_path vide sur '%s'." % name)
 		return
 
-	var resolved_path: String = destination_path
-	var save_manager: Node = get_node_or_null("/root/SaveManager")
-	if save_manager != null and save_manager.has_method(&"sanitize_scene_path"):
-		resolved_path = String(save_manager.call(&"sanitize_scene_path", destination_path))
-
-	if resolved_path.is_empty() or not ResourceLoader.exists(resolved_path):
+	var resolved_path: String = SaveManager.sanitize_scene_path(destination_path)
+	if not ResourceLoader.exists(resolved_path):
 		push_warning("[Portal] Scène cible introuvable '%s' sur '%s'." % [resolved_path, name])
 		return
 
 	_is_transitioning = true
 	Engine.time_scale = 1.0
-	if get_tree() != null:
-		get_tree().paused = false
+	get_tree().paused = false
 	if is_instance_valid(body) and body.has_method(&"reset_transient_state"):
 		body.call(&"reset_transient_state")
 
 	print("[Portal] Transition '%s' -> %s" % [portal_label, resolved_path])
-	if save_manager != null and save_manager.has_method(&"save_game"):
-		save_manager.call(&"save_game")
+	SaveManager.save_game()
 	SceneFaderScript.change_scene(get_tree(), resolved_path)
 
 
@@ -197,6 +137,4 @@ func _set_portal_active(active: bool) -> void:
 func _on_player_floor_unlocked(floor_index: int) -> void:
 	if floor_index >= locked_until_floor:
 		_set_portal_active(true)
-		var player_state: Node = get_node_or_null("/root/PlayerState")
-		if player_state != null and player_state.is_connected(&"floor_unlocked", _on_player_floor_unlocked):
-			player_state.disconnect(&"floor_unlocked", _on_player_floor_unlocked)
+		PlayerState.floor_unlocked.disconnect(_on_player_floor_unlocked)

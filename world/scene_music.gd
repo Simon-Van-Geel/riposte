@@ -7,6 +7,4 @@ extends Node
 
 
 func _ready() -> void:
-	var audio_manager: Node = get_node_or_null("/root/AudioManager")
-	if audio_manager != null and audio_manager.has_method(&"play_music"):
-		audio_manager.call(&"play_music", track_id, fade_duration)
+	AudioManager.play_music(track_id, fade_duration)

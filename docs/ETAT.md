@@ -4,7 +4,7 @@
 > **À mettre à jour dans chaque pull request ou commit direct** qui change l'avancement, l'architecture ou une façon de travailler.
 > Les règles du jeu sont dans [GDD.md](GDD.md), le jeu terminé visé dans [VISION.md](VISION.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 23/12/2026** (compétences sorties du script du joueur).
+**Dernière mise à jour : 23/12/2026** (code copié regroupé, une seule liste de quêtes).
 
 ## 1. Où en est le projet
 
@@ -28,7 +28,7 @@ La version actuelle est un test technique. Les lots « à choisir » et « prév
 Préparer la base de code, sans rien changer en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md).
 
 1. ✅ **Compétences** : testées, puis sorties de `player.gd`.
-2. ⬜ **Ménage** : code copié entre les menus, les PNJ et les boss, précautions inutiles, liste de quêtes en triple.
+2. ✅ **Ménage** : code copié regroupé, précautions inutiles retirées, une seule liste de quêtes. Celles des ennemis et des boss partent à l'étape 3.
 3. ⬜ **Ennemis et boss** : tests, puis base commune.
 
 Ensuite : **construire une voie complète**, de préférence l'Assassin, qui a déjà sa dague, deux compétences et son test. Les rôles de ses 3 SP restent à définir par l'auteur du projet.
@@ -39,7 +39,7 @@ Analyse du code faite le 22/12/2026. Conclusion : garder cette base, ne pas repa
 
 - **Barre de compétences** : deux emplacements seulement, et aucune compétence sans SP active. Il faudra aussi celles de la voie.
 - **Ennemis et boss** : quatre scripts séparés. Environ la moitié du code des deux boss est identique. Prévoir une base commune avant d'en ajouter.
-- **Quêtes** : uniquement « vaincre X ennemis », avec une chaîne écrite à la main pour chacun des deux étages. Il manque d'autres objectifs et les dialogues.
+- **Quêtes** : uniquement « vaincre X ennemis », avec une chaîne écrite à la main pour chaque étage. Il manque d'autres objectifs et les dialogues.
 - **Sauvegardes** : conseil, à valider : repartir de zéro quand les voies arriveront, au lieu de convertir les parties du test technique. Il faudra alors adapter la règle d'[AGENTS.md](../AGENTS.md#sauvegardes).
 
 ### Petits travaux en attente
@@ -50,6 +50,7 @@ Analyse du code faite le 22/12/2026. Conclusion : garder cette base, ne pas repa
 ### Défauts connus
 
 - La description de la quête des shrooms annonce 7 ennemis, le jeu en demande 5.
+- Au village, les zones du Maître des Quêtes et du forgeron se chevauchent. Entre les deux, E améliore l'arme au lieu de parler.
 - Vaincre le Seigneur Squelette débloque l'étage 3, qui n'existe pas encore. Son portail ramène au village.
 
 ## 2. Carte du code
@@ -86,12 +87,15 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Zones d'alerte au sol | `combat/attack_telegraph.gd` |
 | Ennemis au corps à corps et à distance | `entities/enemies/enemy.gd`, `enemy_ranged.gd` |
 | Boss | `entities/bosses/boss_guardian.gd`, `boss_skeleton_lord.gd` |
-| Maître des quêtes et forgeron | `entities/npcs/npc.gd`, `blacksmith.gd` |
+| Maître des quêtes et forgeron | `entities/npcs/npc.gd`, `blacksmith.gd`, et leur base commune `base_npc.gd` |
+| Liste des armes, des quêtes et des étages | `autoloads/game_data.gd` |
 | Portail, fontaine, butin, zones | `world/` |
 | Barres, niveau, compétences et quêtes à l'écran | `ui/hud.gd` |
+| Réglages de volume des deux menus | `ui/audio_settings_panel.gd` |
+| Message « étage débloqué » | `ui/floor_unlock_banner.gd` |
 | Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
-| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd` |
+| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd` |
 
 ## 3. Recettes
 
@@ -113,10 +117,11 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour en même 
 
 - **Une valeur a deux endroits** : celle de la scène l'emporte sur celle du script. Par exemple, le Seigneur Squelette a 720 PV dans sa scène et 360 par défaut dans son script.
 - **`sp_cost` est un prix en or**, malgré son nom, qui fait penser aux spécialisations.
+- **Constante `Array[PackedStringArray]`** : Godot 4.7.2 plante au démarrage. Utilise `Array[Array]`.
 - **`uid` et `path`** : dans une scène, Godot suit l'`uid` avant le chemin. Après un remplacement de fichier à la main, l'ancien fichier peut continuer à se charger.
 - **La vraie sauvegarde** : lancer le jeu ou un test utilise `%APPDATA%\Godot\app_userdata\JeuTest`. Pour tester, donne à Godot une variable `APPDATA` temporaire.
 - **Ctrl + Suppr** supprime la sauvegarde en jeu, sans confirmation.
-- **Anciennes quêtes** : `test_mannequin` et `quest_brutes` ne font plus partie des chaînes d'étage, mais restent chargées par `GameData`. Vérifie les sauvegardes avant de les retirer.
+- **Anciennes quêtes** : `test_mannequin` et `quest_brutes` ne font plus partie des chaînes d'étage, mais restent chargées par `GameData` (`LEGACY_QUEST_PATHS`). Vérifie les sauvegardes avant de les retirer.
 - **`enemy_spawner.tscn` n'est utilisé dans aucun étage** : les ennemis sont placés à la main et reviennent quand on recharge la scène.
 - **Navigation dans les tests** : Godot prépare la carte de navigation en arrière-plan, et les images d'un test passent trop vite pour l'attendre. Ajoute un sol avec `_add_navigation()` de `tools/test_combat.gd`, sinon le test échoue au hasard.
 - **Curseur dans les tests** : sans affichage, la souris ne bouge pas seule. Utilise `_aim()` de `tools/test_skills.gd`.

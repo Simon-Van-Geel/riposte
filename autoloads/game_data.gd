@@ -9,26 +9,26 @@ extends Node
 
 ## Weapon catalogue, editable in the Inspector: add new weapons there.
 const WEAPON_DB_PATH: String = "res://data/weapon_database.tres"
-const QUEST_PATHS: PackedStringArray = [
+## Quêtes de la progression, étage par étage, dans l'ordre où les PNJ les donnent.
+## Garder Array[Array] : Godot 4.7.2 plante avec une constante Array[PackedStringArray].
+const FLOOR_QUEST_CHAINS: Array[Array] = [
+	[
+		"res://data/quests/quest_f1_mushnub.tres",
+		"res://data/quests/quest_f1_orc.tres",
+		"res://data/quests/quest_f1_boss.tres",
+	],
+	[
+		"res://data/quests/quest_f2_warrior.tres",
+		"res://data/quests/quest_f2_mage.tres",
+		"res://data/quests/quest_f2_boss.tres",
+	],
+]
+## Quêtes que plus personne ne donne, gardées pour les anciennes sauvegardes.
+const LEGACY_QUEST_PATHS: PackedStringArray = [
 	"res://data/quests/test_mannequin.tres",
 	"res://data/quests/quest_brutes.tres",
-	"res://data/quests/quest_f1_mushnub.tres",
-	"res://data/quests/quest_f1_orc.tres",
-	"res://data/quests/quest_f1_boss.tres",
-	"res://data/quests/quest_f2_warrior.tres",
-	"res://data/quests/quest_f2_mage.tres",
-	"res://data/quests/quest_f2_boss.tres",
 ]
-const FLOOR1_QUEST_CHAIN_PATHS: PackedStringArray = [
-	"res://data/quests/quest_f1_mushnub.tres",
-	"res://data/quests/quest_f1_orc.tres",
-	"res://data/quests/quest_f1_boss.tres",
-]
-const FLOOR2_QUEST_CHAIN_PATHS: PackedStringArray = [
-	"res://data/quests/quest_f2_warrior.tres",
-	"res://data/quests/quest_f2_mage.tres",
-	"res://data/quests/quest_f2_boss.tres",
-]
+## Étages, dans l'ordre.
 const FLOOR_DEFINITIONS: Array = [
 	{
 		"index": 1,
@@ -53,10 +53,8 @@ var weapons: Array[WeaponData] = []
 var weapons_by_id: Dictionary = {}
 var quests: Array[QuestData] = []
 var quests_by_id: Dictionary = {}
-var floor1_quest_chain: Array[QuestData] = []
-var floor2_quest_chain: Array[QuestData] = []
-var equipped_weapon: WeaponData = null
-var floors: Array[Dictionary] = []
+## Quêtes de [constant FLOOR_QUEST_CHAINS], tous étages confondus.
+var progression_quests: Array[QuestData] = []
 
 
 func _ready() -> void:
@@ -67,7 +65,6 @@ func _ready() -> void:
 
 	_load_weapons()
 	_load_quests()
-	_load_floors()
 
 
 ## Returns the [WeaponData] matching an id, resource path, or weapon name, or [code]null[/code].
@@ -98,64 +95,20 @@ func get_all_quests() -> Array[QuestData]:
 	return quests.duplicate()
 
 
-## Returns the ordered Floor 1 quest chain ([QuestData] array).
-func get_floor1_quest_chain() -> Array[QuestData]:
-	return floor1_quest_chain.duplicate()
-
-
-## Returns the ordered Floor 2 quest chain ([QuestData] array).
-func get_floor2_quest_chain() -> Array[QuestData]:
-	return floor2_quest_chain.duplicate()
-
-
-## Returns the combined Floor 1 -> Floor 2 progression quest chain without duplicates.
+## Returns the quests of every floor, in the order NPCs give them.
 func get_progression_quests() -> Array[QuestData]:
-	var result: Array[QuestData] = []
-	var seen_ids: Dictionary = {}
-	for quest: QuestData in floor1_quest_chain:
-		if quest == null or quest.quest_id.is_empty() or seen_ids.has(quest.quest_id):
-			continue
-		seen_ids[quest.quest_id] = true
-		result.append(quest)
-	for quest: QuestData in floor2_quest_chain:
-		if quest == null or quest.quest_id.is_empty() or seen_ids.has(quest.quest_id):
-			continue
-		seen_ids[quest.quest_id] = true
-		result.append(quest)
-	return result
+	return progression_quests.duplicate()
 
 
-## Returns all registered floors sorted by ascending [code]index[/code].
+## Returns every floor, in order.
 func get_floors() -> Array[Dictionary]:
-	if floors.is_empty():
-		_load_floors()
 	var result: Array[Dictionary] = []
-	for floor_entry: Dictionary in floors:
+	for floor_entry: Dictionary in FLOOR_DEFINITIONS:
 		result.append(floor_entry.duplicate(true))
 	return result
 
 
-func _load_floors() -> void:
-	floors.clear()
-
-	for raw_entry: Variant in FLOOR_DEFINITIONS:
-		if not (raw_entry is Dictionary):
-			continue
-		var entry: Dictionary = (raw_entry as Dictionary).duplicate(true)
-		var floor_index: int = int(entry.get("index", 0))
-		if floor_index <= 0:
-			continue
-		floors.append(entry)
-
-	floors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return int(a.get("index", 0)) < int(b.get("index", 0))
-	)
-
-
 func _load_weapons() -> void:
-	weapons.clear()
-	weapons_by_id.clear()
-
 	if weapon_db == null:
 		return
 
@@ -172,40 +125,22 @@ func _load_weapons() -> void:
 		if not display_name.is_empty():
 			weapons_by_id[display_name] = weapon
 
-	if equipped_weapon == null and not weapons.is_empty():
-		equipped_weapon = weapons[0]
-
 
 func _load_quests() -> void:
-	quests.clear()
-	quests_by_id.clear()
-	floor1_quest_chain.clear()
-	floor2_quest_chain.clear()
+	for chain: Array in FLOOR_QUEST_CHAINS:
+		for path: String in chain:
+			var quest: QuestData = _load_quest(path)
+			if quest != null:
+				progression_quests.append(quest)
+	for path: String in LEGACY_QUEST_PATHS:
+		_load_quest(path)
 
-	var quests_by_path: Dictionary = {}
-	for path: String in QUEST_PATHS:
-		if not ResourceLoader.exists(path):
-			push_warning("GameData: missing quest resource at '%s'" % path)
-			continue
-		var quest: QuestData = load(path) as QuestData
-		if quest == null:
-			push_warning("GameData: failed to load QuestData at '%s'" % path)
-			continue
-		quests.append(quest)
-		quests_by_path[path] = quest
-		if not quest.quest_id.is_empty():
-			quests_by_id[quest.quest_id] = quest
 
-	for chain_path: String in FLOOR1_QUEST_CHAIN_PATHS:
-		var chain_quest: QuestData = quests_by_path.get(chain_path, null) as QuestData
-		if chain_quest == null and ResourceLoader.exists(chain_path):
-			chain_quest = load(chain_path) as QuestData
-		if chain_quest != null:
-			floor1_quest_chain.append(chain_quest)
-
-	for chain_path: String in FLOOR2_QUEST_CHAIN_PATHS:
-		var chain_quest: QuestData = quests_by_path.get(chain_path, null) as QuestData
-		if chain_quest == null and ResourceLoader.exists(chain_path):
-			chain_quest = load(chain_path) as QuestData
-		if chain_quest != null:
-			floor2_quest_chain.append(chain_quest)
+func _load_quest(path: String) -> QuestData:
+	var quest: QuestData = load(path) as QuestData
+	if quest == null:
+		push_warning("GameData: failed to load QuestData at '%s'" % path)
+		return null
+	quests.append(quest)
+	quests_by_id[quest.quest_id] = quest
+	return quest

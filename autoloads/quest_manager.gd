@@ -11,19 +11,6 @@ signal quest_updated(quest: QuestData, current: int, required: int)
 signal quest_completed(quest: QuestData)
 signal quests_restored
 
-# ── Constants ────────────────────────────────────────────
-const QUEST_FOLDER: String = "res://data/quests/"
-const DEFAULT_QUEST_PATHS: PackedStringArray = [
-	"res://data/quests/test_mannequin.tres",
-	"res://data/quests/quest_brutes.tres",
-	"res://data/quests/quest_f1_mushnub.tres",
-	"res://data/quests/quest_f1_orc.tres",
-	"res://data/quests/quest_f1_boss.tres",
-	"res://data/quests/quest_f2_warrior.tres",
-	"res://data/quests/quest_f2_mage.tres",
-	"res://data/quests/quest_f2_boss.tres",
-]
-
 # ── Internal state ───────────────────────────────────────
 ## quest_id (String) -> QuestData (catalog of known quests for save/load lookup)
 var _known_quests: Dictionary = {}
@@ -38,7 +25,8 @@ var _completed_quests: Dictionary = {}
 # ── Lifecycle ────────────────────────────────────────────
 
 func _ready() -> void:
-	_load_known_quests()
+	for quest: QuestData in GameData.get_all_quests():
+		register_quest(quest)
 
 
 # ── Public API ───────────────────────────────────────────
@@ -250,51 +238,13 @@ func _complete_quest(quest: QuestData) -> void:
 		])
 
 	if quest.reward_gold > 0:
-		var inv_manager: Node = get_node_or_null("/root/InventoryManager")
-		var player_state: Node = get_node_or_null("/root/PlayerState")
-		if inv_manager != null and inv_manager.has_method(&"add_gold"):
-			inv_manager.call(&"add_gold", quest.reward_gold)
-		elif player_state != null and player_state.has_method(&"add_gold"):
-			player_state.call(&"add_gold", quest.reward_gold)
-		elif inv_manager != null and inv_manager.has_method(&"add_resource"):
-			inv_manager.call(&"add_resource", "gold", quest.reward_gold)
+		InventoryManager.add_gold(quest.reward_gold)
 		print("[QuestManager] Récompense de quête : +%d or pour '%s' !" % [
 			quest.reward_gold,
 			quest.title,
 		])
 
 	if quest.reward_xp > 0:
-		var player_state: Node = get_node_or_null("/root/PlayerState")
-		if player_state != null and player_state.has_method(&"add_xp"):
-			player_state.call(&"add_xp", quest.reward_xp)
-		elif player_state != null and player_state.has_method(&"gain_xp"):
-			player_state.call(&"gain_xp", quest.reward_xp)
-		else:
-			print("[QuestManager] Récompense de quête : +%d XP pour '%s' !" % [
-				quest.reward_xp,
-				quest.title,
-			])
+		PlayerState.add_xp(quest.reward_xp)
 
 	quest_completed.emit(quest)
-
-
-func _load_known_quests() -> void:
-	for path: String in DEFAULT_QUEST_PATHS:
-		if ResourceLoader.exists(path):
-			var quest: QuestData = load(path) as QuestData
-			register_quest(quest)
-
-	var dir: DirAccess = DirAccess.open(QUEST_FOLDER)
-	if dir == null:
-		return
-
-	dir.list_dir_begin()
-	var file_name: String = dir.get_next()
-	while not file_name.is_empty():
-		if not dir.current_is_dir():
-			var clean_name: String = file_name.trim_suffix(".remap")
-			if clean_name.ends_with(".tres"):
-				var quest: QuestData = load(QUEST_FOLDER + clean_name) as QuestData
-				register_quest(quest)
-		file_name = dir.get_next()
-	dir.list_dir_end()
