@@ -10,6 +10,7 @@
 [ext_resource type="Animation" uid="uid://pov5i8uwksc2" path="res://assets/models/players/anims/Throw.res" id="5_b26j0"]
 [ext_resource type="Animation" uid="uid://c8wlo5spav1ew" path="res://assets/models/players/anims/Walking_A.res" id="5_n7ghd"]
 [ext_resource type="Script" uid="uid://cavs7wn8kvip3" path="res://combat/combat_juice.gd" id="6_cjuice"]
+[ext_resource type="Script" path="res://combat/held_sword.gd" id="7_sword"]
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_nvl01"]
 _data = {
@@ -38,6 +39,10 @@ transform = Transform3D(-0.6, 0, -5.2453668e-08, 0, 0.6, 0, 5.2453668e-08, 0, -0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="VisualRoot/Knight" unique_id=1008272615]
 libraries/ = SubResource("AnimationLibrary_nvl01")
+
+[node name="HeldSword" type="Node" parent="." node_paths=PackedStringArray("visual_root")]
+script = ExtResource("7_sword")
+visual_root = NodePath("../VisualRoot")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=963035179]
 transform = Transform3D(0.9998385, 0.00010253431, -0.017977552, -9.78122e-05, 1, 0.00026348792, 0.017977579, -0.0002616858, 0.99983835, 0, 0, 0)

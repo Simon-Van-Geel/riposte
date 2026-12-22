@@ -26,3 +26,5 @@ jobs:
           ! grep -E '^(SCRIPT )?ERROR|Parse Error' import.log
       - name: Vérifier scripts, scènes et ressources
         run: godot --headless --path . --script res://tools/check_project.gd
+      - name: Tester le combat
+        run: godot --headless --path . --script res://tools/test_combat.gd

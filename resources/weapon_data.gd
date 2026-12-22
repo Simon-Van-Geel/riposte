@@ -17,6 +17,9 @@ extends Resource
 ## Short lore or tooltip text.
 @export_multiline var description: String = ""
 
+## Tint applied to the sword held by the player.
+@export var blade_color: Color = Color.WHITE
+
 # ── Combat stats ─────────────────────────────────────────
 ## Raw damage dealt per hit (before any modifier).
 @export_range(0.0, 9999.0, 0.5, "suffix:dmg") var base_damage: float = 10.0

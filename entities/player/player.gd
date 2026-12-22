@@ -106,6 +106,7 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 @onready var weapon_manager: WeaponManager = $WeaponManager
 @onready var camera: Camera3D = $Camera3D
 @onready var health_component: HealthComponent = $HealthComponent
+@onready var held_sword: HeldSword = $HeldSword
 
 
 var is_moving: bool:
@@ -181,6 +182,9 @@ func _ready() -> void:
 		health_component.is_invulnerable = _is_invulnerable
 
 	_ensure_dodge_input_action()
+
+	weapon_manager.weapon_changed.connect(_on_weapon_changed)
+	_on_weapon_changed(weapon_manager.current_weapon)
 
 	SPManager.sp_activated.connect(_on_sp_activated)
 	SPManager.sp_deactivated.connect(_on_sp_deactivated)
@@ -733,6 +737,10 @@ func _check_stuck(delta: float) -> void:
 ## Retourne la vitesse de déplacement effective (incluant le bonus de SP active).
 func get_effective_move_speed() -> float:
 	return move_speed * SPManager.get_speed_multiplier()
+
+
+func _on_weapon_changed(weapon: WeaponData) -> void:
+	held_sword.set_tint(weapon.blade_color if weapon != null else Color.WHITE)
 
 
 # --------------------------------------------------------------------------
