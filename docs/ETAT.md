@@ -14,7 +14,7 @@
 | Mise en place | ✅ fait | Dossiers rangés par domaine, licences vérifiées, vérification et export automatiques, règles des agents |
 | 6. Combat | ✅ fait | Enchaînement de trois coups, épée en main, esquive animée, attaque des squelettes, test automatique du combat |
 | 6.1 Niveaux et fiche personnage | ✅ fait | Expérience, 20 niveaux, points à répartir entre quatre statistiques sur la touche C, reprise des anciennes parties, test automatique de la progression |
-| 6.2 Assassin | 🟡 à essayer par Simon | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
+| 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
 | 6.3 et suivants. Mécaniques | ⬜ à choisir | Inventaire et consommables variés, mini-carte ou boussole, ou Archer (aucune animation de tir dans les packs actuels) |
 | Étage 3 | ⬜ prévu | Nouveau biome très contrasté, sa ville, ses quêtes et un nouveau type d'ennemi |
 | Équilibrage global | ⬜ prévu | Or, PV des boss, cumul améliorations + spécialisation + statistiques. À faire une fois les mécaniques fixées. L'étage 1 fini avec ses quêtes mène déjà au niveau 6, pour un niveau conseillé de 4 à l'étage 2 |
