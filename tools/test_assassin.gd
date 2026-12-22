@@ -234,14 +234,14 @@ func _test_shadow_step_unreachable() -> void:
 		Vector3(22.0, 0.0, -4.0), Vector3(22.0, 0.0, 4.0), Vector3(30.0, 0.0, 4.0), Vector3(30.0, 0.0, -4.0),
 	])
 	island.add_polygon(PackedInt32Array([0, 1, 2, 3]))
-	var region := NavigationRegion3D.new()
-	region.navigation_mesh = island
-	_world.add_child(region)
+	_add_navigation(island)
 	player.global_position = Vector3(18.5, 1.0, 0.0)
 	var enemy: Node3D = _spawn_enemy(player, 100000)
 	enemy.position = Vector3(25.0, 1.0, 0.0)
 	for i: int in 4:
 		await physics_frame
+	var nav_map: RID = player.get_world_3d().navigation_map
+	_check(NavigationServer3D.map_get_closest_point(nav_map, enemy.position).x > 24.0, "l'îlot de l'ennemi est navigable")
 	_engage(player, enemy)
 	player.call(&"_try_use_skill", 0)
 	_check(player.global_position.x < 19.0 and _losses.is_empty() and _cooldown(player, 0) == 0.0,
