@@ -1,6 +1,6 @@
 # Conception : niveaux et fiche personnage (jalon 6.1)
 
-Statut : à valider par Simon. Approche B (points à répartir) choisie le 22 décembre 2026.
+Statut : validée par Simon le 22 décembre 2026. Approche B (points à répartir) choisie le 22 décembre 2026.
 
 ## But
 
