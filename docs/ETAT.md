@@ -97,3 +97,4 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour dans la m
 - **Ctrl + Suppr** supprime la sauvegarde en jeu, sans confirmation.
 - **Anciennes quêtes** : `test_mannequin` et `quest_brutes` ne font plus partie des chaînes d'étage, mais restent chargées par `GameData`. Vérifie les sauvegardes avant de les retirer.
 - **`enemy_spawner.tscn` n'est utilisé dans aucun étage** : les ennemis sont placés à la main et reviennent quand on recharge la scène.
+- **Navigation dans les tests** : Godot prépare la carte de navigation en arrière-plan, et les images d'un test passent trop vite pour l'attendre. Ajoute un sol avec `_add_navigation()` de `tools/test_combat.gd`, sinon le test échoue au hasard.

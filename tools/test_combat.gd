@@ -428,9 +428,7 @@ func _spawn_player() -> Node3D:
 		Vector3(20.0, 0.0, 20.0), Vector3(20.0, 0.0, -20.0),
 	])
 	nav_mesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
-	var region := NavigationRegion3D.new()
-	region.navigation_mesh = nav_mesh
-	_world.add_child(region)
+	_add_navigation(nav_mesh)
 
 	var player: Node3D = (load(PLAYER_SCENE) as PackedScene).instantiate()
 	player.set(&"debug_log", false)
@@ -439,6 +437,16 @@ func _spawn_player() -> Node3D:
 	for i: int in 4:
 		await physics_frame
 	return player
+
+
+## Ajoute un sol navigable, prêt dès les prochaines images physiques.
+## Par défaut, Godot le prépare en arrière-plan : les images du test passent trop vite pour l'attendre.
+func _add_navigation(nav_mesh: NavigationMesh) -> void:
+	var region := NavigationRegion3D.new()
+	region.navigation_mesh = nav_mesh
+	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
+	NavigationServer3D.map_set_use_async_iterations(_world.get_world_3d().navigation_map, false)
+	_world.add_child(region)
 
 
 ## Place un ennemi immobile à portée de l'épée.
