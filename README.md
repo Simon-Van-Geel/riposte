@@ -59,7 +59,7 @@ La même vérification tourne sur chaque pull request.
 | `data/` | Armes, quêtes, compétences, spécialisations et niveaux |
 | `assets/` | Modèles 3D et sons |
 | `tools/` | Scripts de vérification et de CI |
-| `docs/` | [Règles du jeu](docs/GDD.md), [état du projet](docs/ETAT.md) et conceptions |
+| `docs/` | [Vision du jeu terminé](docs/VISION.md), [règles du jeu](docs/GDD.md), [état du projet](docs/ETAT.md) et conceptions |
 
 ## Publier une version
 

@@ -2,11 +2,13 @@
 
 > **À lire en premier** pour reprendre le projet.
 > **À mettre à jour dans chaque pull request** qui change l'avancement, l'architecture ou une façon de travailler.
-> Les règles du jeu sont dans [GDD.md](GDD.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
+> Les règles du jeu sont dans [GDD.md](GDD.md), le jeu terminé visé dans [VISION.md](VISION.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 22/12/2026** (spécialisation Assassin).
+**Dernière mise à jour : 22/12/2026** (vision du jeu terminé).
 
 ## 1. Où en est le projet
+
+La version actuelle est un test technique. Les lots « à choisir » et « prévus » ci-dessous datent d'avant la [vision](VISION.md) : ils sont à revoir d'après ses [étapes](VISION.md#7-étapes) avant d'en commencer un.
 
 | Lot | État | Contenu |
 |---|---|---|
@@ -18,7 +20,7 @@
 | 6.3 et suivants. Mécaniques | ⬜ à choisir | Inventaire et consommables variés, mini-carte ou boussole, ou Archer (aucune animation de tir dans les packs actuels) |
 | Étage 3 | ⬜ prévu | Nouveau biome très contrasté, sa ville, ses quêtes et un nouveau type d'ennemi |
 | Équilibrage global | ⬜ prévu | Or, PV des boss, cumul améliorations + spécialisation + statistiques. À faire une fois les mécaniques fixées. L'étage 1 fini avec ses quêtes mène déjà au niveau 6, pour un niveau conseillé de 4 à l'étage 2 |
-| Habillage | ⬜ prévu | Remplacer les formes géométriques des donjons par des décors 3D CC0 cohérents avec KayKit |
+| Habillage | ⬜ prévu | Remplacer les formes géométriques des donjons par des décors 3D cohérents avec KayKit |
 | Sortie | ⬜ prévu | `.pck` séparé, icône et informations de l'exécutable, signature si la sortie est publique |
 
 ### Petits travaux en attente
