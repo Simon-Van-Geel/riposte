@@ -86,7 +86,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Barres, niveau, compétences et quêtes à l'écran | `ui/hud.gd` |
 | Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
-| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd` |
+| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd` |
 
 ## 3. Recettes
 
@@ -114,3 +114,4 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour en même 
 - **Anciennes quêtes** : `test_mannequin` et `quest_brutes` ne font plus partie des chaînes d'étage, mais restent chargées par `GameData`. Vérifie les sauvegardes avant de les retirer.
 - **`enemy_spawner.tscn` n'est utilisé dans aucun étage** : les ennemis sont placés à la main et reviennent quand on recharge la scène.
 - **Navigation dans les tests** : Godot prépare la carte de navigation en arrière-plan, et les images d'un test passent trop vite pour l'attendre. Ajoute un sol avec `_add_navigation()` de `tools/test_combat.gd`, sinon le test échoue au hasard.
+- **Curseur dans les tests** : sans affichage, la souris ne bouge pas seule. Utilise `_aim()` de `tools/test_skills.gd`.

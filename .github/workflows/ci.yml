@@ -41,3 +41,8 @@ jobs:
           set -o pipefail
           godot --headless --fixed-fps 60 --path . --script res://tools/test_assassin.gd 2>&1 | tee assassin.log
           ! grep 'SCRIPT ERROR' assassin.log
+      - name: Tester les compétences
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 --path . --script res://tools/test_skills.gd 2>&1 | tee skills.log
+          ! grep 'SCRIPT ERROR' skills.log

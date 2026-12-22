@@ -22,7 +22,7 @@
 
 ## Palier 1 : tests du Guerrier et du Mage, sur l'ancien code
 
-**Fichiers :** créer `tools/test_skills.gd` (hérite de `test_assassin.gd`) ; modifier `.github/workflows/check.yml`, `AGENTS.md`, `docs/ETAT.md`.
+**Fichiers :** créer `tools/test_skills.gd` (hérite de `test_assassin.gd`) ; modifier `.github/workflows/ci.yml`, `AGENTS.md`, `docs/ETAT.md`.
 
 - [ ] Ajouter dans `test_assassin.gd` l'outil `_cast(player: Node, slot: int) -> void` et l'utiliser partout à la place de l'appel direct : seul cet outil changera au palier 2.
 - [ ] Tourbillon : touche à 3 m et pas à 6 m, `58 × 1,5 × 2 = 174`, recul vers l'extérieur, recharge 5 s, signal `skill_used(0, 5.0)`.
