@@ -6,6 +6,7 @@
 script = ExtResource("1_weapon_data")
 name = &"Epee tranchante"
 description = "Une épée qui fait mal"
+blade_color = Color(0.49803922, 0.87843137, 0.62745098, 1)
 base_damage = 45.0
 attack_speed = 1.15
 sp_cost = 750
