@@ -69,7 +69,7 @@ func _on_body_entered(body: Node3D) -> void:
 
 	if body.is_in_group(&"player") or body is PlayerController:
 		var attacker_node: Node3D = _shooter as Node3D if is_instance_valid(_shooter) else null
-		var target_health: HealthComponent = _find_health_component(body)
+		var target_health: HealthComponent = HealthComponent.find_on(body)
 		var final_damage: int = maxi(1, roundi(_damage))
 
 		if target_health != null:
@@ -168,16 +168,6 @@ func _spawn_impact_vfx(scale_mult: float) -> void:
 		parent_node = get_parent()
 	if parent_node != null:
 		HitVFX.spawn(parent_node, global_position, IMPACT_COLOR, scale_mult)
-
-
-func _find_health_component(node: Node) -> HealthComponent:
-	for candidate: Node in [node, node.get_parent()]:
-		if candidate == null:
-			continue
-		for child: Node in candidate.get_children():
-			if child is HealthComponent:
-				return child as HealthComponent
-	return null
 
 
 func _destroy() -> void:

@@ -15,6 +15,17 @@ var _mark_bonus: float = 0.0
 var _mark_time_left: float = 0.0
 
 
+## Points de vie du corps touché, cherchés sur lui puis sur son parent (cas d'une hitbox enfant).
+static func find_on(body: Node) -> HealthComponent:
+	for candidate: Node in [body, body.get_parent()]:
+		if candidate == null:
+			continue
+		for child: Node in candidate.get_children():
+			if child is HealthComponent:
+				return child as HealthComponent
+	return null
+
+
 func _ready() -> void:
 	set_process(false)
 	_is_player = _detect_player_owner()

@@ -472,7 +472,7 @@ func _spawn_enemy(player: Node3D, health: int) -> Node3D:
 
 
 func _engage(player: Node3D, enemy: Node3D) -> void:
-	player.call(&"_set_target", enemy, enemy.get_node("HealthComponent"))
+	player.call(&"set_target", enemy, enemy.get_node("HealthComponent"))
 
 
 ## Laisse porter le premier coup, puis s'arrête pendant l'élan du deuxième.

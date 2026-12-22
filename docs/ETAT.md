@@ -4,7 +4,7 @@
 > **À mettre à jour dans chaque pull request ou commit direct** qui change l'avancement, l'architecture ou une façon de travailler.
 > Les règles du jeu sont dans [GDD.md](GDD.md), le jeu terminé visé dans [VISION.md](VISION.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 22/12/2026** (vision du jeu terminé).
+**Dernière mise à jour : 23/12/2026** (compétences sorties du script du joueur).
 
 ## 1. Où en est le projet
 
@@ -23,12 +23,15 @@ La version actuelle est un test technique. Les lots « à choisir » et « prév
 | Habillage | ⬜ prévu | Remplacer les formes géométriques des donjons par des décors 3D cohérents avec KayKit |
 | Sortie | ⬜ prévu | `.pck` séparé, icône et informations de l'exécutable, signature si la sortie est publique |
 
-### Prochaine étape proposée
+### Étapes en cours
 
-Rien n'est commencé. Chaque point demande un plan validé par l'auteur du projet avant de toucher au code.
+Préparer la base de code, sans rien changer en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md).
 
-1. **Sortir les compétences de `player.gd`**, sans rien changer en jeu. Elles y sont toutes codées, dans un script de plus de 1 700 lignes, ce qui ne tiendra pas avec 12 SP. Commencer par tester les quatre compétences du Guerrier et du Mage : seules les deux de l'Assassin le sont aujourd'hui.
-2. **Construire une voie complète**, de préférence l'Assassin : il a déjà sa dague, deux compétences et son test. Les rôles de ses 3 SP restent à définir par l'auteur du projet.
+1. ✅ **Compétences** : testées, puis sorties de `player.gd`.
+2. ⬜ **Ménage** : code copié entre les menus, les PNJ et les boss, précautions inutiles, liste de quêtes en triple.
+3. ⬜ **Ennemis et boss** : tests, puis base commune.
+
+Ensuite : **construire une voie complète**, de préférence l'Assassin, qui a déjà sa dague, deux compétences et son test. Les rôles de ses 3 SP restent à définir par l'auteur du projet.
 
 ### Ce que la vision demande de retravailler
 
@@ -69,7 +72,9 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 
 | Je cherche… | Fichier |
 |---|---|
-| Déplacement, attaque, esquive, compétences du joueur | `entities/player/player.gd` |
+| Déplacement, attaque et esquive du joueur | `entities/player/player.gd` |
+| Emplacements, recharges et visée des compétences | `entities/player/player_skills.gd` |
+| Effet de chaque compétence | `combat/skills/`, un fichier par type |
 | Enchaînement des coups et réglage de chaque coup | `combat/combo_tracker.gd`, `resources/attack_step.gd`, `data/attacks/` |
 | Arme en main et sa couleur | `combat/held_sword.gd` |
 | Dégâts, vitesse et amélioration de l'arme | `combat/weapon_manager.gd` |
@@ -86,7 +91,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Barres, niveau, compétences et quêtes à l'écran | `ui/hud.gd` |
 | Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
-| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd` |
+| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd` |
 
 ## 3. Recettes
 
@@ -114,3 +119,4 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour en même 
 - **Anciennes quêtes** : `test_mannequin` et `quest_brutes` ne font plus partie des chaînes d'étage, mais restent chargées par `GameData`. Vérifie les sauvegardes avant de les retirer.
 - **`enemy_spawner.tscn` n'est utilisé dans aucun étage** : les ennemis sont placés à la main et reviennent quand on recharge la scène.
 - **Navigation dans les tests** : Godot prépare la carte de navigation en arrière-plan, et les images d'un test passent trop vite pour l'attendre. Ajoute un sol avec `_add_navigation()` de `tools/test_combat.gd`, sinon le test échoue au hasard.
+- **Curseur dans les tests** : sans affichage, la souris ne bouge pas seule. Utilise `_aim()` de `tools/test_skills.gd`.

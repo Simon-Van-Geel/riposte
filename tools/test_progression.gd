@@ -153,7 +153,7 @@ func _test_strength_and_spirit() -> void:
 
 	_spend(&"strength", 25)
 	_spawn_enemy(player, 100000)
-	player.call(&"_execute_aoe_skill", tourbillon)
+	(player.get_node("Skills").call(&"create_action", tourbillon) as RefCounted).call(&"execute")
 	_check(_losses == [116], "la Force ne change pas les compétences (%s)" % [_losses])
 	var enemy: Node3D = _spawn_enemy(player, 100000)
 	_engage(player, enemy)
@@ -165,7 +165,7 @@ func _test_strength_and_spirit() -> void:
 	_state.call(&"add_xp", 1000000)
 	_spend(&"spirit", 25)
 	_spawn_enemy(player, 100000)
-	player.call(&"_execute_aoe_skill", tourbillon)
+	(player.get_node("Skills").call(&"create_action", tourbillon) as RefCounted).call(&"execute")
 	_check(_losses == [174], "25 en Esprit : 58 × 1,5 × 2 (%s)" % [_losses])
 	enemy = _spawn_enemy(player, 100000)
 	_engage(player, enemy)

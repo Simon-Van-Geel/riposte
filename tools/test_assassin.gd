@@ -117,10 +117,9 @@ func _test_mark_applies_to_melee() -> void:
 func _test_mark_refresh() -> void:
 	var player: Node3D = await _spawn_player()
 	var enemy: Node3D = _spawn_enemy(player, 100000)
-	var skill: Resource = load("res://data/skills/skill_marque.tres")
-	player.call(&"_execute_mark_skill", skill, _health(enemy))
+	_apply_mark_skill(player, enemy)
 	await create_timer(3.0).timeout
-	player.call(&"_execute_mark_skill", skill, _health(enemy))
+	_apply_mark_skill(player, enemy)
 	_check(_rings(enemy) == 1, "un seul anneau par ennemi")
 	await create_timer(3.0).timeout
 	_health(enemy).call(&"take_damage", 100)
@@ -148,15 +147,15 @@ func _test_mark_ends_with_death() -> void:
 func _test_mark_needs_target() -> void:
 	var player: Node3D = await _spawn_player()
 	_activate(ASSASSIN)
-	player.call(&"_try_use_skill", 1)
+	_cast(player, 1)
 	_check(_cooldown(player, 1) == 0.0, "sans cible, la Marque reste prête")
 	var enemy: Node3D = _spawn_enemy(player, 100000)
 	enemy.position.z = -9.0
 	_engage(player, enemy)
-	player.call(&"_try_use_skill", 1)
+	_cast(player, 1)
 	_check(_cooldown(player, 1) == 0.0 and not _health(enemy).call(&"is_marked"), "cible à 9 m : hors de portée")
 	enemy.position.z = -7.0
-	player.call(&"_try_use_skill", 1)
+	_cast(player, 1)
 	_check(_cooldown(player, 1) == 8.0 and _health(enemy).call(&"is_marked"), "cible à 7 m : marquée")
 	_check(player.get(&"_target") == enemy, "la Marque ne coupe pas l'attaque en cours")
 
@@ -173,10 +172,10 @@ func _test_cursor_targeting() -> void:
 	var on_enemy: Vector2 = camera.unproject_position(aimed.global_position)
 	var near_enemy: Vector2 = camera.unproject_position(aimed.global_position + Vector3(1.2, 0.0, 0.0))
 	var on_ground: Vector2 = camera.unproject_position(Vector3(-5.0, 1.0, 4.0))
-	_check(player.call(&"_find_skill_target", 8.0, on_enemy) == _health(aimed), "l'ennemi sous le curseur est visé")
-	_check(player.call(&"_find_skill_target", 8.0, near_enemy) == _health(aimed), "l'ennemi proche du curseur est visé")
-	_check(player.call(&"_find_skill_target", 8.0, on_ground) == _health(locked), "sinon, l'ennemi déjà attaqué")
-	_check(player.call(&"_find_skill_target", 3.0, on_enemy) == null, "viser trop loin ne touche pas un autre ennemi")
+	_check(_skills(player).call(&"find_target", 8.0, on_enemy) == _health(aimed), "l'ennemi sous le curseur est visé")
+	_check(_skills(player).call(&"find_target", 8.0, near_enemy) == _health(aimed), "l'ennemi proche du curseur est visé")
+	_check(_skills(player).call(&"find_target", 8.0, on_ground) == _health(locked), "sinon, l'ennemi déjà attaqué")
+	_check(_skills(player).call(&"find_target", 3.0, on_enemy) == null, "viser trop loin ne touche pas un autre ennemi")
 
 
 # ── Pas de l'ombre ───────────────────────────────────────
@@ -188,10 +187,10 @@ func _test_shadow_step_behind() -> void:
 	var enemy: Node3D = _spawn_enemy(player, 100000)
 	enemy.position.z = -5.0
 	_engage(player, enemy)
-	player.call(&"_try_use_skill", 0)
+	_cast(player, 0)
 	var pos: Vector3 = player.global_position
 	_check(absf(pos.z + 6.4) < 0.1 and absf(pos.x) < 0.1, "arrivée derrière l'ennemi (%s)" % pos)
-	var facing: Vector3 = player.call(&"_get_facing_direction")
+	var facing: Vector3 = player.call(&"get_facing_direction")
 	_check(facing.dot(Vector3.BACK) > 0.99, "le joueur regarde l'ennemi")
 	# 58 × 1,4 = 81, puis × 1,6.
 	_check(_losses == [130], "dégâts du Pas de l'ombre (%s)" % [_losses])
@@ -205,7 +204,7 @@ func _test_shadow_step_keeps_fighting() -> void:
 	var enemy: Node3D = _spawn_enemy(player, 100000)
 	enemy.position.z = -5.0
 	_engage(player, enemy)
-	player.call(&"_try_use_skill", 0)
+	_cast(player, 0)
 	var anim_player: AnimationPlayer = player.get(&"anim_player")
 	await create_timer(0.2).timeout
 	_check(anim_player.current_animation == "Melee_1H_Attack_Stab", "le geste d'estoc reste visible")
@@ -220,7 +219,7 @@ func _test_shadow_step_wall() -> void:
 	var enemy: Node3D = _spawn_enemy(player, 100000)
 	enemy.position.z = -19.5
 	_engage(player, enemy)
-	player.call(&"_try_use_skill", 0)
+	_cast(player, 0)
 	var pos: Vector3 = player.global_position
 	_check(_losses.size() == 1 and pos.z >= -20.0 and pos.distance_to(enemy.global_position) < 1.6,
 		"arrivée sur un côté libre au bord du sol (%s)" % pos)
@@ -243,7 +242,7 @@ func _test_shadow_step_unreachable() -> void:
 	var nav_map: RID = player.get_world_3d().navigation_map
 	_check(NavigationServer3D.map_get_closest_point(nav_map, enemy.position).x > 24.0, "l'îlot de l'ennemi est navigable")
 	_engage(player, enemy)
-	player.call(&"_try_use_skill", 0)
+	_cast(player, 0)
 	_check(player.global_position.x < 19.0 and _losses.is_empty() and _cooldown(player, 0) == 0.0,
 		"un ennemi inatteignable à pied n'est pas visé")
 
@@ -254,7 +253,7 @@ func _test_shadow_step_kills() -> void:
 	var enemy: Node3D = _spawn_enemy(player, 1)
 	enemy.position.z = -5.0
 	_engage(player, enemy)
-	player.call(&"_try_use_skill", 0)
+	_cast(player, 0)
 	_check(player.get(&"current_target") == null and player.get(&"_state") == 0, "retour au repos si l'ennemi meurt")
 	await create_timer(1.0).timeout
 	_check(player.get(&"_state") == 0, "toujours au repos ensuite")
@@ -264,7 +263,7 @@ func _test_shadow_step_no_target() -> void:
 	var player: Node3D = await _spawn_player()
 	_activate(ASSASSIN)
 	var before: Vector3 = player.global_position
-	player.call(&"_try_use_skill", 0)
+	_cast(player, 0)
 	_check(player.global_position == before and _cooldown(player, 0) == 0.0, "sans cible, le Pas de l'ombre reste prêt")
 
 
@@ -417,8 +416,23 @@ func _health(enemy: Node) -> Node:
 	return enemy.get_node("HealthComponent")
 
 
+func _skills(player: Node) -> Node:
+	return player.get_node("Skills")
+
+
+## Pose la Marque sans viser ni attendre la recharge.
+func _apply_mark_skill(player: Node, enemy: Node) -> void:
+	var action: RefCounted = _skills(player).call(&"create_action", load("res://data/skills/skill_marque.tres"))
+	action.set(&"target", _health(enemy))
+	action.call(&"execute")
+
+
+func _cast(player: Node, slot: int) -> void:
+	_skills(player).call(&"try_use", slot)
+
+
 func _cooldown(player: Node, slot: int) -> float:
-	return player.call(&"get_skill_cooldown_left", slot)
+	return _skills(player).call(&"get_cooldown_left", slot)
 
 
 func _rings(enemy: Node) -> int:
