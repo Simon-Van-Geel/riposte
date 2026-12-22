@@ -10,9 +10,13 @@ var current_health: int = 100
 var is_invulnerable: bool = false
 
 var _is_player: bool = false
+## Part de dégâts en plus reçue pendant la Marque.
+var _mark_bonus: float = 0.0
+var _mark_time_left: float = 0.0
 
 
 func _ready() -> void:
+	set_process(false)
 	_is_player = _detect_player_owner()
 	if _is_player:
 		max_health = PlayerState.max_hp
@@ -22,12 +26,34 @@ func _ready() -> void:
 		current_health = max_health
 
 
+func _process(delta: float) -> void:
+	_mark_time_left -= delta
+	if _mark_time_left <= 0.0:
+		_clear_mark()
+
+
+## Augmente les dégâts reçus de [param bonus] pendant [param duration] secondes.
+## Une nouvelle Marque remplace l'ancienne.
+func apply_mark(bonus: float, duration: float) -> void:
+	if current_health <= 0 or duration <= 0.0:
+		return
+	_mark_bonus = bonus
+	_mark_time_left = duration
+	set_process(true)
+
+
+func is_marked() -> bool:
+	return _mark_time_left > 0.0
+
+
 func take_damage(amount: int, attacker: Node3D = null) -> void:
 	if is_invulnerable:
 		return
 	if current_health <= 0 or (_is_player and PlayerState.is_dead):
 		return # Déjà mort
 
+	if is_marked():
+		amount = roundi(amount * (1.0 + _mark_bonus))
 	current_health -= amount
 	current_health = maxi(0, current_health) # Empêche les HP négatifs
 
@@ -37,6 +63,7 @@ func take_damage(amount: int, attacker: Node3D = null) -> void:
 	health_changed.emit(current_health, max_health)
 
 	if current_health == 0:
+		_clear_mark()
 		died.emit()
 		if _is_player:
 			PlayerState.trigger_death()
@@ -52,6 +79,12 @@ func heal(amount: int) -> void:
 	if _is_player:
 		PlayerState.set_hp(current_health)
 	health_changed.emit(current_health, max_health)
+
+
+func _clear_mark() -> void:
+	_mark_bonus = 0.0
+	_mark_time_left = 0.0
+	set_process(false)
 
 
 func _detect_player_owner() -> bool:

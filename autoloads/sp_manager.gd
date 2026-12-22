@@ -6,6 +6,8 @@ extends Node
 
 # ── Signals ──────────────────────────────────────────────
 signal sp_unlocked(sp: SPData)
+## Une carte vient d'être gagnée : à annoncer au joueur (pas émis pour les cartes déjà connues).
+signal sp_gained
 signal sp_activated(sp: SPData)
 signal sp_deactivated(sp: SPData)
 signal sp_toggled(sp: SPData, is_active: bool)
@@ -16,6 +18,7 @@ const SP_FOLDER: String = "res://data/sps/"
 const DEFAULT_SP_PATHS: PackedStringArray = [
 	"res://data/sps/sp_guerrier.tres",
 	"res://data/sps/sp_mage.tres",
+	"res://data/sps/sp_assassin.tres",
 ]
 
 # ── State ────────────────────────────────────────────────
@@ -27,6 +30,8 @@ var unlocked_sps: Array[SPData] = []
 var selected_sp_index: int = 0
 ## Currently active SP transformation (null = normal form).
 var active_sp: SPData = null
+## Cartes gagnées pas encore annoncées : le chargement précède l'écran de jeu.
+var unannounced_sps: Array[SPData] = []
 
 
 # ── Lifecycle ────────────────────────────────────────────
@@ -69,7 +74,22 @@ func unlock_sp(sp_id: String) -> bool:
 		sp_id,
 	])
 	sp_unlocked.emit(sp)
+	announce_sp(sp)
 	return true
+
+
+## Garde [param sp] à annoncer jusqu'à ce que l'écran de jeu l'affiche.
+func announce_sp(sp: SPData) -> void:
+	if not unannounced_sps.has(sp):
+		unannounced_sps.append(sp)
+	sp_gained.emit()
+
+
+## Renvoie les cartes à annoncer et vide la liste.
+func take_unannounced_sps() -> Array[SPData]:
+	var result: Array[SPData] = unannounced_sps.duplicate()
+	unannounced_sps.clear()
+	return result
 
 
 ## Returns the currently equipped [SPData], or [code]null[/code] if none is unlocked.

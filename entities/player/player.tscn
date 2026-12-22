@@ -18,10 +18,14 @@
 [ext_resource type="Animation" path="res://assets/models/players/anims/Melee_1H_Attack_Stab.res" id="13_stab"]
 [ext_resource type="Animation" path="res://assets/models/players/anims/Melee_1H_Attack_Jump_Chop.res" id="14_jump"]
 [ext_resource type="Animation" path="res://assets/models/players/anims/Dodge_Forward.res" id="15_dodge"]
+[ext_resource type="Animation" path="res://assets/models/players/anims/Hit_A.res" id="16_hurt"]
+[ext_resource type="Animation" path="res://assets/models/players/anims/Death_A.res" id="17_death"]
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_nvl01"]
 _data = {
+&"Death_A": ExtResource("17_death"),
 &"Dodge_Forward": ExtResource("15_dodge"),
+&"Hit_A": ExtResource("16_hurt"),
 &"Idle_A": ExtResource("3_dw050"),
 &"Melee_1H_Attack_Jump_Chop": ExtResource("14_jump"),
 &"Melee_1H_Attack_Slice_Horizontal": ExtResource("12_slash"),
@@ -38,7 +42,10 @@ collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_hqtel")
 attack_steps = Array[ExtResource("8_step")]([ExtResource("9_slash"), ExtResource("10_stab"), ExtResource("11_finisher")])
+shadow_step_attack = ExtResource("10_stab")
 visual_root = NodePath("VisualRoot")
+anim_hurt = &"Hit_A"
+anim_death = &"Death_A"
 anim_dodge = &"Dodge_Forward"
 debug_log = true
 

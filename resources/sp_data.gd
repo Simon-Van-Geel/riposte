@@ -24,6 +24,9 @@ extends Resource
 ## Legacy tint color kept for compatibility.
 @export var tint_color: Color = Color.GOLD
 
+## Arme tenue en main pendant la transformation (vide = l'épée habituelle).
+@export var weapon_scene: PackedScene = null
+
 # ── Active Skills ────────────────────────────────────────
 ## Active skills available while this SP is transformed (slots 1, 2…).
 @export var skills: Array[SkillData] = []
