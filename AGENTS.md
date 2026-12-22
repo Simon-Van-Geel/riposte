@@ -2,6 +2,11 @@
 
 Règles communes à tous les agents (Claude Code, Antigravity). Le [README](README.md) décrit le jeu, les commandes et les dossiers ; ce fichier dit comment y travailler.
 
+À lire avant de commencer :
+
+- [docs/ETAT.md](docs/ETAT.md) : avancement, carte du code, recettes et pièges. À lire en premier.
+- [docs/GDD.md](docs/GDD.md) : règles du jeu validées. À lire avant de toucher au jeu. Si le GDD ne répond pas à une question de règle, demande au lieu d'inventer.
+
 ## Vision
 
 - Action-RPG 3D solo, vue du dessus, Godot 4.7.2 et GDScript.
@@ -52,6 +57,7 @@ Conventions :
 - Messages de commit : `feat(lot6): …`, `fix(save): …`, `docs: …`.
 - Si plusieurs agents travaillent en parallèle, chacun a sa liste de fichiers. Deux agents ne modifient jamais le même fichier, et une phase d'intégration suit.
 - Mets `CHANGELOG.md` à jour pour tout changement visible.
+- Mets à jour `docs/ETAT.md` si l'avancement, l'architecture ou une façon de travailler change, et `docs/GDD.md` si une règle ou une valeur du jeu change, dans la même pull request.
 - Ne réorganise pas de code sans rapport avec la demande.
 
 ## Vérifier
