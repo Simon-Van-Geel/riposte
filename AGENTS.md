@@ -19,8 +19,12 @@ Règles communes à tous les agents (Claude Code, Antigravity). Le [README](READ
 
 ## Assets
 
-- Uniquement des assets CC0 créés par des humains. Aucun visuel, son ou musique généré par IA ; seul le code peut l'être.
-- Vérifie la licence sur la page de l'auteur ou dans le `License.txt` du pack, puis ajoute la source dans `CREDITS.md` dans le même commit.
+- Licences acceptées, par ordre de préférence : CC0 ; CC-BY, en citant l'auteur ; licence gratuite ou payante qui autorise l'usage dans un jeu commercial (Mixamo, pack acheté).
+- Licences refusées : usage non commercial (NC), sans modification (ND), assets tirés d'autres jeux, licence absente ou floue. Partage à l'identique (SA) et GPL : seulement avec l'accord de l'auteur du projet, au cas par cas.
+- Uniquement des assets créés par des humains. Aucun visuel, son ou musique généré par IA ; seul le code peut l'être.
+- Vérifie la licence sur la page de l'auteur ou dans le `License.txt` du pack, puis ajoute la source, l'auteur et la licence dans `CREDITS.md` dans le même commit. Pour un pack acheté, note aussi la date et la boutique.
+- Le dépôt doit rester privé s'il contient des assets dont la licence interdit de partager les fichiers d'origine (Mixamo, la plupart des packs payants). Signale-les dans `CREDITS.md`. Avant de le rendre public, retire-les aussi de l'historique.
+- Garde un style cohérent avec KayKit.
 - N'ajoute que les fichiers utilisés, jamais un pack entier.
 
 ## Architecture

@@ -26,7 +26,7 @@ Pistes *(proposition)* :
 - Les guildes sont presque vides et se disputent la seule recrue de l'année. Chacune a sa raison de croire encore au donjon.
 - Les refuges des étages sont habités par ceux qui ne sont jamais remontés. Ils savent des choses que la surface ignore.
 - Le forgeron est l'un des derniers à travailler le minerai du donjon.
-- La technologie reste simple : lampes, engrenages, vapeur, selon les modèles CC0 disponibles.
+- La technologie reste simple : lampes, engrenages, vapeur, selon les modèles disponibles.
 
 ## 3. Les guildes et les voies
 
@@ -93,6 +93,6 @@ Tout ce découpage est une *(proposition)*. Chaque étape doit être jouable et 
 8. **Guildes** : leurs noms, leurs personnages et leurs idées.
 9. **Étages** : combien, et quels biomes.
 10. **Difficulté** : la mort doit-elle coûter quelque chose ?
-11. **Animations** : où trouver celles des nouvelles compétences et du tir à l'arc, en CC0 et créées par des humains.
+11. **Animations** : où trouver celles des nouvelles compétences et du tir à l'arc. Première piste : Mixamo, à tester sur le squelette des personnages actuels. Licences acceptées : voir [AGENTS.md](../AGENTS.md#assets).
 12. **Anciennes sauvegardes** : que devient une partie du test technique, sans voie choisie ? La règle actuelle demande qu'elle se charge toujours.
 13. **Nom du jeu**.

@@ -13,7 +13,7 @@ La version actuelle est un test technique des mécaniques de base.
 - Action-RPG 3D solo, vu du dessus, sur PC.
 - Un village principal hors du donjon. Chaque étage du donjon est un petit monde avec sa ville, ses PNJ, ses quêtes et son boss.
 - Priorités, dans l'ordre : sensations de jeu, fluidité, clarté visuelle.
-- Une publication sur Steam reste possible. Tous les assets sont donc CC0 et créés par des humains.
+- Une publication sur Steam reste possible. Tous les assets sont donc créés par des humains, sous une licence qui permet un jeu commercial : voir [AGENTS.md](../AGENTS.md#assets).
 
 ## 2. Boucle de jeu
 
