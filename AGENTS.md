@@ -83,9 +83,10 @@ godot --headless --fixed-fps 60 --path . --script res://tools/test_progression.g
 godot --headless --fixed-fps 60 --path . --script res://tools/test_assassin.gd
 godot --headless --fixed-fps 60 --path . --script res://tools/test_skills.gd
 godot --headless --fixed-fps 60 --path . --script res://tools/test_world.gd
+godot --headless --fixed-fps 60 --path . --script res://tools/test_enemies.gd
 ```
 
-`godot` désigne l'exécutable de Godot 4.7.2 ; sous Windows, utilise la version `_console.exe`. Les six scripts doivent finir par `0 échec(s)`, sans `SCRIPT ERROR`. Les cinq tests refusent de démarrer s'ils trouvent une sauvegarde : lance-les avec un `APPDATA` temporaire, un dossier différent pour chacun. Lance aussi les scènes modifiées.
+`godot` désigne l'exécutable de Godot 4.7.2 ; sous Windows, utilise la version `_console.exe`. Les sept scripts doivent finir par `0 échec(s)`, sans `SCRIPT ERROR`. Les six tests refusent de démarrer s'ils trouvent une sauvegarde : lance-les avec un `APPDATA` temporaire, un dossier différent pour chacun. Lance aussi les scènes modifiées.
 
 ## État actuel
 

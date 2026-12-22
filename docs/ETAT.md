@@ -95,7 +95,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Message « étage débloqué » | `ui/floor_unlock_banner.gd` |
 | Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
-| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd` |
+| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd`, `tools/test_enemies.gd` |
 
 ## 3. Recettes
 
