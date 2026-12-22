@@ -4,7 +4,7 @@
 > **À mettre à jour dans chaque pull request** qui change l'avancement, l'architecture ou une façon de travailler.
 > Les règles du jeu sont dans [GDD.md](GDD.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 22/12/2026** (création du document).
+**Dernière mise à jour : 22/12/2026** (combat fusionné).
 
 ## 1. Où en est le projet
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | 1 à 5. Version 0.1 | ✅ fait | Village, étages 1 et 2, deux boss, quêtes, forgeron, spécialisations, sauvegarde, audio, menus |
 | Mise en place | ✅ fait | Dossiers rangés par domaine, licences vérifiées, vérification et export automatiques, règles des agents |
-| 6. Combat | 🟡 en relecture | [Pull request du combat](https://github.com/Simon-Van-Geel/jeu-test/pull/3) : enchaînement de trois coups, épée en main, esquive animée, attaque des squelettes. Reste : l'essai en jeu, puis la fusion |
+| 6. Combat | ✅ fait | Enchaînement de trois coups, épée en main, esquive animée, attaque des squelettes, test automatique du combat |
 | 7. Étage 3 | ⬜ à cadrer | Thème, ennemis, boss et ville à décider (GDD, section 9) |
 
 ### Pistes pour la suite
@@ -52,6 +52,8 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Je cherche… | Fichier |
 |---|---|
 | Déplacement, attaque, esquive, compétences du joueur | `entities/player/player.gd` |
+| Enchaînement des coups et réglage de chaque coup | `combat/combo_tracker.gd`, `resources/attack_step.gd`, `data/attacks/` |
+| Épée en main et sa couleur | `combat/held_sword.gd` |
 | Dégâts, vitesse et amélioration de l'arme | `combat/weapon_manager.gd` |
 | Points de vie et réception des dégâts | `combat/health_component.gd` |
 | Secousses et pauses à l'impact | `combat/combat_juice.gd` |
@@ -63,8 +65,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Barres, compétences et quêtes à l'écran | `ui/hud.gd` |
 | Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
-
-La pull request du combat ajoute l'enchaînement (`combat/combo_tracker.gd`, `resources/attack_step.gd`, `data/attacks/`), l'épée (`combat/held_sword.gd`) et le test du combat (`tools/test_combat.gd`).
+| Tests | `tools/check_project.gd`, `tools/test_combat.gd` |
 
 ## 3. Recettes
 
@@ -73,7 +74,7 @@ Ajouter une arme, une quête ou un étage : voir [AGENTS.md](../AGENTS.md#ajoute
 | Je veux… | Je fais… |
 |---|---|
 | Régler un ennemi ou un boss | Ouvrir sa scène dans `entities/` et changer les valeurs du nœud racine dans l'Inspecteur |
-| Régler une arme, une compétence ou une spécialisation | Ouvrir son `.tres` dans `data/` |
+| Régler une arme, un coup, une compétence ou une spécialisation | Ouvrir son `.tres` dans `data/` |
 | Régler les potions, l'armure ou la mort | Les valeurs en haut de `autoloads/player_state.gd` |
 | Changer un son | Remplacer le fichier dans `data/audio_library.tres`, puis compléter `CREDITS.md` |
 | Vérifier le projet | Les commandes de la section [Vérifier](../AGENTS.md#vérifier) |
