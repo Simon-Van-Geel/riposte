@@ -15,6 +15,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Origine et licence CC0 de tous les assets vérifiées.
 
 ### Ajouté
+- L'expérience fait monter de niveau, jusqu'au niveau 20 : soin complet, éclat doré, son et message.
+- Fiche personnage sur la touche C : 3 points par niveau à répartir entre Force, Vitalité, Esprit et Agilité.
+- Barre d'expérience sous les points de vie, avec un rappel des points à répartir.
+- Une ancienne partie reçoit l'expérience de ses quêtes déjà rendues.
+- Test automatique de la progression (`tools/test_progression.gd`).
 - Épée visible en main, dont la couleur dépend de l'arme équipée.
 - Animation d'esquive.
 - Test automatique du combat (`tools/test_combat.gd`).
