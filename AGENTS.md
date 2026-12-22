@@ -69,9 +69,10 @@ godot --headless --path . --import
 godot --headless --path . --script res://tools/check_project.gd
 godot --headless --fixed-fps 60 --path . --script res://tools/test_combat.gd
 godot --headless --fixed-fps 60 --path . --script res://tools/test_progression.gd
+godot --headless --fixed-fps 60 --path . --script res://tools/test_assassin.gd
 ```
 
-`godot` désigne l'exécutable de Godot 4.7.2 ; sous Windows, utilise la version `_console.exe`. Les trois scripts doivent finir par `0 échec(s)`, sans `SCRIPT ERROR`. Les deux tests refusent de démarrer s'ils trouvent une sauvegarde : lance-les avec un `APPDATA` temporaire, un dossier différent pour chacun. Lance aussi les scènes modifiées.
+`godot` désigne l'exécutable de Godot 4.7.2 ; sous Windows, utilise la version `_console.exe`. Les quatre scripts doivent finir par `0 échec(s)`, sans `SCRIPT ERROR`. Les trois tests refusent de démarrer s'ils trouvent une sauvegarde : lance-les avec un `APPDATA` temporaire, un dossier différent pour chacun. Lance aussi les scènes modifiées.
 
 ## État actuel
 
@@ -80,5 +81,4 @@ La v0.1 contient le village, les étages 1 et 2, deux boss, les quêtes, le forg
 Points ouverts :
 
 - Le sort du mage squelette utilise encore l'animation provisoire `Throw`.
-- Le joueur n'a pas d'animation de blessure ni de mort.
 - Il n'existe pas d'emplacement audio pour les pas ni pour la mort.

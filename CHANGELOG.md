@@ -15,6 +15,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Origine et licence CC0 de tous les assets vérifiées.
 
 ### Ajouté
+- Spécialisation Assassin, donnée par la quête des mages de l'étage 2 : Pas de l'ombre, Marque et dague en main. Une partie qui a déjà rendu la quête la reçoit au chargement.
+- Animations de blessure et de mort du joueur.
+- Test automatique de l'Assassin (`tools/test_assassin.gd`).
 - L'expérience fait monter de niveau, jusqu'au niveau 20 : soin complet, éclat doré, son et message.
 - Fiche personnage sur la touche C : 3 points par niveau à répartir entre Force, Vitalité, Esprit et Agilité.
 - Barre d'expérience sous les points de vie, avec un rappel des points à répartir.
@@ -29,6 +32,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Règles du jeu dans `docs/GDD.md` et état du projet dans `docs/ETAT.md`.
 
 ### Corrigé
+- La spécialisation active est conservée au chargement de la partie.
+- Le nom du Seigneur Squelette s'affiche sans crochet en trop.
 - Un ennemi en train de frapper ne touche plus le joueur pendant la pause.
 - Le projectile du Mage ne disparaît plus pendant la pause.
 

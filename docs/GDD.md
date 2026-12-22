@@ -51,8 +51,9 @@ Un enchaînement automatique de trois coups d'épée, qui recommence ensuite *(�
 ### 3.4 Lisibilité
 
 - Les attaques fortes des ennemis sont annoncées au sol avant de tomber : le joueur doit pouvoir les éviter.
-- Les dégâts reçus s'affichent en rouge.
-- La couleur de la lame indique l'arme équipée.
+- Les dégâts reçus s'affichent en rouge. Le geste de blessure ne coupe ni une attaque, ni une course, ni une esquive.
+- Un anneau violet au sol montre l'ennemi marqué par l'Assassin.
+- Sans spécialisation active, la couleur de la lame indique l'arme équipée.
 
 ## 4. Personnage
 
@@ -97,8 +98,15 @@ Ces valeurs sont *(à régler)*.
 |---|---|---|---|---|
 | Guerrier | × 1,5 | × 1,2 | **Tourbillon** : zone de 4 m autour de soi, × 2, recharge 5 s | **Charge** : ruée de 5 m, × 1,5, recharge 4 s |
 | Mage | × 1,7 | × 1,15 | **Boule d'Arcane** : projectile, × 1,8, recharge 2,5 s | **Transfert** : téléportation de 6 m, × 1 autour de l'arrivée, recharge 4,5 s |
+| Assassin | × 1,4 | × 1,35 | **Pas de l'ombre** : apparaît derrière l'ennemi visé et le frappe, × 1,6, portée 8 m, recharge 4 s | **Marque** : l'ennemi visé reçoit + 30 % de dégâts pendant 5 s, portée 8 m, recharge 8 s |
 
 Toutes ces valeurs sont *(à régler)*.
+
+- **Ennemi visé** : celui sous le curseur, sinon le plus proche du curseur à moins de 1,5 m, sinon celui que le joueur attaque déjà. Sans ennemi visé à portée, la compétence ne part pas et ne se recharge pas.
+- **Pas de l'ombre** : le joueur arrive du côté opposé, ou sur un côté libre si un mur gêne, puis continue d'attaquer. Un ennemi inatteignable à pied ne peut pas être visé.
+- **Marque** : elle augmente tous les dégâts reçus, même après un changement de spécialisation. La relancer remet la durée à 5 s, sans cumul.
+- L'Assassin tient une dague à la place de l'épée.
+- La spécialisation active est conservée au chargement de la partie.
 
 ## 6. Équipement et économie
 
@@ -159,7 +167,7 @@ Ville des Ruines, Cour des Sentinelles, Nef des Mages, puis Sanctuaire. Niveau c
 | 1 | 3 orcs | 80 or, spécialisation Guerrier |
 | 1 | Le boss | 140 or, spécialisation Mage |
 | 2 | 5 squelettes guerriers | 110 or |
-| 2 | 4 squelettes mages | 160 or |
+| 2 | 4 squelettes mages | 160 or, spécialisation Assassin |
 | 2 | Le boss | 300 or |
 
 ## 9. À décider
@@ -169,7 +177,7 @@ Une réponse se reporte dans la section concernée, puis la question disparaît 
 1. **Étage 3** : le biome, le boss, la ville et le nouveau type d'ennemi (bouclier, invocateur ou pièges au sol).
 2. **Nombre d'étages** visé pour une version complète, et fin du jeu.
 3. **Difficulté** : la mort doit-elle coûter quelque chose ? Faut-il une limite aux améliorations ?
-4. **Spécialisations** : combien en tout, peuvent-elles s'améliorer, et la troisième est-elle un Assassin ou un Archer ?
+4. **Spécialisations** : combien en tout, et peuvent-elles s'améliorer ?
 5. **Quête des shrooms** : la description en annonce 7, le jeu en demande 5. Quel est le bon nombre ?
 6. **Histoire** : le jeu en a-t-il une, et qui la raconte ?
 7. **Potions et Vitalité** : réinitialiser ses points, boire une potion, puis les replacer soigne plus que la potion. Faut-il soigner en pourcentage des PV, interdire la réinitialisation en combat, ou l'accepter ?
