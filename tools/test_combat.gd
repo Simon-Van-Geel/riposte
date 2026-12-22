@@ -1,11 +1,13 @@
 ## Teste le combat avec les vraies scènes : épée, enchaînement, esquive et squelettes.
-## Usage : godot --headless --path . --script res://tools/test_combat.gd
+## Usage : godot --headless --fixed-fps 60 --path . --script res://tools/test_combat.gd
 ## À lancer avec un APPDATA temporaire : le test s'arrête s'il trouve une sauvegarde.
 ## Code de sortie : 0 si tout est valide, 1 sinon.
 extends SceneTree
 
 const PLAYER_SCENE: String = "res://entities/player/player.tscn"
 const ENEMY_SCENE: String = "res://entities/enemies/enemy.tscn"
+const SKELETON_SCENE: String = "res://entities/enemies/enemy_skeleton.tscn"
+const BOSS_SCENE: String = "res://entities/bosses/boss_skeleton_lord.tscn"
 const BOSS_SWORD: String = "res://data/weapons/sword_floor2_boss.tres"
 const GOLD: Color = Color("#ffd24d")
 const HURT_RED: Color = Color("#ff5a4d")
@@ -50,6 +52,8 @@ func _initialize() -> void:
 	await _test_run_animation_after_hit()
 	await _test_dodge_animation()
 	await _test_player_damage_is_red()
+	await _test_skeleton_sword_attack()
+	await _test_boss_sword_attack()
 
 	await _reset_world()
 	# Laisse finir les sons et les effets avant de quitter.
@@ -259,6 +263,62 @@ func _test_player_damage_is_red() -> void:
 	var labels: Array[Node] = _world.find_children("*", "Label3D", false, false)
 	_check(labels.size() == 1 and (labels[0] as Label3D).modulate.is_equal_approx(HURT_RED),
 		"dégâts reçus affichés en rouge")
+
+
+# ── Squelettes ───────────────────────────────────────────
+
+func _test_skeleton_sword_attack() -> void:
+	await _spawn_player()
+	var skeleton: Node3D = await _spawn_idle(SKELETON_SCENE)
+	_check(_sword_mesh(skeleton) != null, "épée dans la main du squelette")
+	var hit_delay: float = skeleton.get(&"attack_hit_delay")
+	_check(is_equal_approx(hit_delay, 0.22) and is_equal_approx(skeleton.get(&"attack_cooldown"), 1.0),
+		"délais du squelette inchangés")
+
+	var anim_player: AnimationPlayer = skeleton.get(&"anim_player")
+	_check(_animation_file(anim_player, &"Melee_1H_Attack_Slice_Diagonal") == "Melee_1H_Attack_Slice_Diagonal.res",
+		"vraie attaque du squelette")
+	skeleton.call(&"_perform_attack")
+	await create_timer(hit_delay).timeout
+	_check(anim_player.current_animation == "Melee_1H_Attack_Slice_Diagonal",
+		"animation du squelette : %s" % anim_player.current_animation)
+	_check_position(anim_player, 0.40, "impact du squelette calé sur l'animation")
+
+
+func _test_boss_sword_attack() -> void:
+	await _spawn_player()
+	var boss: Node3D = await _spawn_idle(BOSS_SCENE)
+	_check(_sword_mesh(boss) != null, "épée dans la main du Seigneur Squelette")
+	var windup: float = boss.get(&"melee_windup")
+	_check(is_equal_approx(windup, 0.85), "délai du Seigneur Squelette inchangé")
+
+	var anim_player: AnimationPlayer = boss.get(&"anim_player")
+	_check(_animation_file(anim_player, &"1H_Melee_Attack_Chop") == "Melee_1H_Attack_Chop.res",
+		"vraie attaque du Seigneur Squelette")
+	boss.call(&"_start_melee_slam")
+	await create_timer(windup).timeout
+	_check_position(anim_player, 0.60, "impact du Seigneur Squelette calé sur l'animation")
+
+
+func _spawn_idle(scene_path: String) -> Node3D:
+	var entity: Node3D = (load(scene_path) as PackedScene).instantiate()
+	entity.position = Vector3(0.0, 0.0, -8.0)
+	_world.add_child(entity)
+	entity.set_physics_process(false)
+	await process_frame
+	return entity
+
+
+## Fichier réellement chargé : un ancien UID l'emporte sur le chemin écrit dans la scène.
+func _animation_file(anim_player: AnimationPlayer, anim_name: StringName) -> String:
+	if not anim_player.has_animation(anim_name):
+		return ""
+	return anim_player.get_animation(anim_name).resource_path.get_file()
+
+
+func _check_position(anim_player: AnimationPlayer, expected: float, label: String) -> void:
+	var position: float = anim_player.current_animation_position if anim_player.is_playing() else -1.0
+	_check(absf(position - expected) < 0.1, "%s (%.2f s au lieu de %.2f s)" % [label, position, expected])
 
 
 # ── Outils ───────────────────────────────────────────────

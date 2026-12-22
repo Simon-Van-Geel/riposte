@@ -65,6 +65,8 @@ enum AttackPattern { NONE, MELEE_SLAM, ARCANE_VOLLEY }
 @export_group("Animations")
 @export var anim_blend_time: float = 0.15
 @export var anim_attack_speed: float = 1.0
+## Instant de l'impact dans l'animation de mêlée, calé sur la fin de `melee_windup`.
+@export var anim_melee_hit_time: float = 0.60
 
 @export_group("Juice & Knockback")
 @export var flash_duration: float = 0.12
@@ -471,7 +473,7 @@ func _start_melee_slam() -> void:
 	if aim_dir.length_squared() > 0.0001:
 		rotation.y = atan2(-aim_dir.x, -aim_dir.z)
 
-	_play_action_anim(_resolved_anim_melee, anim_attack_speed)
+	_play_action_anim(_resolved_anim_melee, anim_melee_hit_time / maxf(melee_windup, 0.01))
 	_cleanup_attack_vfx()
 
 	var telegraph_pos := Vector3(_melee_origin.x, _melee_origin.y + 0.03, _melee_origin.z)

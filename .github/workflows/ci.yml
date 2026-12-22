@@ -27,4 +27,4 @@ jobs:
       - name: Vérifier scripts, scènes et ressources
         run: godot --headless --path . --script res://tools/check_project.gd
       - name: Tester le combat
-        run: godot --headless --path . --script res://tools/test_combat.gd
+        run: godot --headless --fixed-fps 60 --path . --script res://tools/test_combat.gd
