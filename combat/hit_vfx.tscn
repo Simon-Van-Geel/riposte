@@ -1,6 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="Script" path="res://combat/hit_vfx.gd" id="1_hitvfx"]
-
-[node name="HitVFX" type="Node3D"]
-script = ExtResource("1_hitvfx")

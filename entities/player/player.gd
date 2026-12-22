@@ -119,8 +119,6 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 
 @export_group("Debug")
 @export var debug_log: bool = false
-## SP basculée par la touche T pour les tests.
-@export var test_sp_id: String = "sp_guerrier"
 
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var weapon_manager: WeaponManager = $WeaponManager
@@ -128,10 +126,6 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var held_sword: HeldSword = $HeldSword
 
-
-var is_moving: bool:
-	get:
-		return _state == State.MOVING or _state == State.CHASING
 
 var current_target: Node3D:
 	get:
@@ -398,10 +392,10 @@ func _pick_enemy(cam: Camera3D, screen_pos: Vector2) -> HealthComponent:
 
 func _find_health_component(node: Node) -> HealthComponent:
 	# On cherche sur le corps touché, puis sur son parent (cas d'une hitbox enfant).
-	for candidate in [node, node.get_parent()]:
+	for candidate: Node in [node, node.get_parent()]:
 		if candidate == null:
 			continue
-		for child in candidate.get_children():
+		for child: Node in candidate.get_children():
 			if child is HealthComponent:
 				return child as HealthComponent
 	return null
@@ -688,12 +682,12 @@ func _compute_path(world_point: Vector3, check_snap: bool) -> PackedVector3Array
 		return PackedVector3Array()
 
 	# Recale le point sur le NavMesh (clic sur un mur, cible hors zone, etc.).
-	var snapped := NavigationServer3D.map_get_closest_point(map, world_point)
-	if check_snap and world_point.distance_to(snapped) > max_snap_distance:
+	var snapped_point := NavigationServer3D.map_get_closest_point(map, world_point)
+	if check_snap and world_point.distance_to(snapped_point) > max_snap_distance:
 		_log("ÉCHEC : clic trop loin du NavMesh")
 		return PackedVector3Array()
 
-	var path := NavigationServer3D.map_get_path(map, global_position, snapped, true)
+	var path := NavigationServer3D.map_get_path(map, global_position, snapped_point, true)
 	if path.size() < 2:
 		return PackedVector3Array()
 	return path
@@ -1390,8 +1384,8 @@ func _execute_teleport_skill(skill: SkillData) -> void:
 
 	var nav_map: RID = get_world_3d().navigation_map
 	if NavigationServer3D.map_get_iteration_id(nav_map) != 0:
-		var snapped: Vector3 = NavigationServer3D.map_get_closest_point(nav_map, raw_target)
-		safe_pos = Vector3(snapped.x, start_pos.y, snapped.z)
+		var snapped_point: Vector3 = NavigationServer3D.map_get_closest_point(nav_map, raw_target)
+		safe_pos = Vector3(snapped_point.x, start_pos.y, snapped_point.z)
 
 	var move_dir: Vector3 = safe_pos - start_pos
 	move_dir.y = 0.0
@@ -1527,15 +1521,6 @@ func _ensure_dodge_input_action() -> void:
 	key_event.keycode = KEY_SPACE
 	key_event.physical_keycode = KEY_SPACE
 	InputMap.action_add_event(&"dodge", key_event)
-
-
-func _is_key_used_in_input_map(target_key: Key) -> bool:
-	for action_name: StringName in InputMap.get_actions():
-		for ev: InputEvent in InputMap.action_get_events(action_name):
-			var key_ev := ev as InputEventKey
-			if key_ev != null and (key_ev.keycode == target_key or key_ev.physical_keycode == target_key):
-				return true
-	return false
 
 
 func _set_invulnerable(enabled: bool) -> void:

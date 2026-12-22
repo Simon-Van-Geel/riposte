@@ -185,11 +185,6 @@ func get_sp(sp_id: String) -> SPData:
 	return null
 
 
-## Returns all unlocked [SPData] cards.
-func get_unlocked_sps() -> Array[SPData]:
-	return unlocked_sps.duplicate()
-
-
 func get_damage_multiplier() -> float:
 	if active_sp != null:
 		return active_sp.damage_multiplier

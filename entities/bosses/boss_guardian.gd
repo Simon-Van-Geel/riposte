@@ -35,7 +35,6 @@ enum State { IDLE, CHASE, ATTACK, RETURNING, DEAD }
 @export var anim_death: StringName = &"Death"
 @export var anim_blend_time: float = 0.15
 @export var anim_attack_speed: float = 1.0
-@export var attack_hit_delay: float = 0.35
 
 @export_group("AI & Combat")
 ## PV maximum appliqués au HealthComponent du boss au démarrage.
@@ -60,13 +59,6 @@ enum State { IDLE, CHASE, ATTACK, RETURNING, DEAD }
 @export_range(2.0, 100.0, 0.5, "suffix:m") var max_chase_distance: float = 22.0
 ## Restaure les PV à 100% une fois revenu au point de spawn.
 @export var reset_heal_on_return: bool = true
-
-@export_group("Telegraph")
-@export var show_telegraph: bool = true
-@export var telegraph_radius: float = 2.4
-@export var telegraph_forward_offset: float = 0.7
-@export var telegraph_color: Color = Color(1.0, 0.22, 0.15, 0.55)
-@export var special_telegraph_color: Color = Color(1.0, 0.12, 0.08, 0.75)
 
 @export_group("Telegraphed Patterns")
 ## Durée d'immobilisation et de chargement de la frappe de zone (Slam).
@@ -134,7 +126,6 @@ var _line_origin: Vector3 = Vector3.ZERO
 var _line_dir: Vector3 = Vector3.FORWARD
 var _attack_vfx_root: Node3D = null
 var _attack_tween: Tween = null
-var _active_telegraph: AttackTelegraph = null
 var _next_hit_is_heavy: bool = false
 
 
@@ -608,14 +599,7 @@ func _get_vfx_parent() -> Node:
 	return parent_node
 
 
-func _cancel_active_telegraph() -> void:
-	if is_instance_valid(_active_telegraph):
-		_active_telegraph.cancel()
-	_active_telegraph = null
-
-
 func _cleanup_attack_vfx() -> void:
-	_cancel_active_telegraph()
 	if _attack_tween != null and _attack_tween.is_valid():
 		_attack_tween.kill()
 	_attack_tween = null

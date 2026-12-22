@@ -101,8 +101,8 @@ func apply_armor_stats() -> void:
 
 
 ## Sets armor_level directly (clamped >= 0) and updates max_hp / hp_changed.
-func set_armor_level(level: int) -> void:
-	armor_level = maxi(0, level)
+func set_armor_level(new_level: int) -> void:
+	armor_level = maxi(0, new_level)
 	apply_armor_stats()
 
 

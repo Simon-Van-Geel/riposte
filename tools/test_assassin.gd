@@ -101,7 +101,7 @@ func _test_mark_raises_damage() -> void:
 	health.call(&"take_damage", 100)
 	await create_timer(0.3).timeout
 	health.call(&"take_damage", 100)
-	_check(_losses == [130, 130, 100], "+30 % pendant 5 s seulement (%s)" % [_losses])
+	_check(_losses == [130, 130, 100], "+30 %% pendant 5 s seulement (%s)" % [_losses])
 
 
 func _test_mark_applies_to_melee() -> void:

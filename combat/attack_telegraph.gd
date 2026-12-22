@@ -17,9 +17,6 @@ const INNER_ALPHA: float = 0.35
 const MIN_DURATION: float = 0.05
 const FLASH_DURATION: float = 0.06
 
-@export var preview_radius: float = 1.5
-@export var preview_color: Color = DEFAULT_COLOR
-
 var _outer_ring: MeshInstance3D = null
 var _inner_fill: MeshInstance3D = null
 var _outer_material: StandardMaterial3D = null

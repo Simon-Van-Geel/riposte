@@ -21,8 +21,6 @@ extends Resource
 # ── Visual Feedback ──────────────────────────────────────
 ## Primary tint applied to the player's MeshInstance3D and VFX when transformed.
 @export var sp_color: Color = Color(1.0, 0.35, 0.2, 1.0)
-## Legacy tint color kept for compatibility.
-@export var tint_color: Color = Color.GOLD
 
 ## Arme tenue en main pendant la transformation (vide = l'épée habituelle).
 @export var weapon_scene: PackedScene = null

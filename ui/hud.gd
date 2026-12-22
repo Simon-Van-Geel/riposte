@@ -13,7 +13,6 @@ const COLOR_QUEST_ACTIVE: Color = Color(0.92, 0.92, 0.95, 1.0)
 const COLOR_QUEST_DONE: Color = Color(0.35, 0.95, 0.45, 1.0)
 const COLOR_SP_LOCKED: Color = Color(0.65, 0.65, 0.70, 1.0)
 const COLOR_SP_READY: Color = Color(0.95, 0.95, 1.0, 1.0)
-const COLOR_SP_ACTIVE: Color = Color.GOLD
 const COLOR_SKILL_READY: Color = Color(0.45, 0.95, 0.55, 1.0)
 const COLOR_SKILL_CD: Color = Color(0.95, 0.55, 0.35, 1.0)
 const COLOR_POTION_READY: Color = Color(0.92, 0.92, 0.95, 1.0)
