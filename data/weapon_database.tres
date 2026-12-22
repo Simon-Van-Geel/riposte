@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponDatabase" format=3]
+
+[ext_resource type="Script" path="res://resources/weapon_database.gd" id="1_x6eko"]
+[ext_resource type="Script" path="res://resources/weapon_data.gd" id="2_n8wuv"]
+[ext_resource type="Resource" path="res://data/weapons/epee_basique.tres" id="3_thc5b"]
+[ext_resource type="Resource" path="res://data/weapons/sword_floor1_mid.tres" id="4_i5u4e"]
+[ext_resource type="Resource" path="res://data/weapons/sword_floor1_boss.tres" id="5_syqod"]
+[ext_resource type="Resource" path="res://data/weapons/sword_floor2_mid.tres" id="6_ujehp"]
+[ext_resource type="Resource" path="res://data/weapons/sword_floor2_boss.tres" id="7_jtv8q"]
+
+[resource]
+script = ExtResource("1_x6eko")
+weapons = Array[ExtResource("2_n8wuv")]([ExtResource("3_thc5b"), ExtResource("4_i5u4e"), ExtResource("5_syqod"), ExtResource("6_ujehp"), ExtResource("7_jtv8q")])
