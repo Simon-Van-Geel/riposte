@@ -46,3 +46,8 @@ jobs:
           set -o pipefail
           godot --headless --fixed-fps 60 --path . --script res://tools/test_skills.gd 2>&1 | tee skills.log
           ! grep 'SCRIPT ERROR' skills.log
+      - name: Tester le monde et les menus
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 --path . --script res://tools/test_world.gd 2>&1 | tee world.log
+          ! grep 'SCRIPT ERROR' world.log
