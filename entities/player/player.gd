@@ -34,6 +34,7 @@ const SKILL_VFX_DURATION: float = 0.25
 const HIT_FLASH_DURATION: float = 0.12
 ## Distingue les dégâts reçus des dégâts infligés.
 const DAMAGE_TAKEN_COLOR: Color = Color("#ff5a4d")
+const LEVEL_UP_COLOR: Color = Color("#ffd65c")
 const SKILL_PROJECTILE_SCENE: PackedScene = preload("res://combat/skill_projectile.tscn")
 const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage.tscn")
 
@@ -198,6 +199,7 @@ func _ready() -> void:
 	SPManager.sp_activated.connect(_on_sp_activated)
 	SPManager.sp_deactivated.connect(_on_sp_deactivated)
 	PlayerState.player_died.connect(_on_player_died)
+	PlayerState.leveled_up.connect(_on_leveled_up)
 	if SPManager.active_sp != null:
 		_apply_sp_visual(SPManager.active_sp)
 
@@ -902,6 +904,12 @@ func reset_transient_state() -> void:
 func _on_player_died() -> void:
 	reset_transient_state()
 	_clear_sp_visual()
+
+
+func _on_leveled_up(_new_level: int) -> void:
+	AudioManager.play_sfx("level_up", 0.0)
+	for height: float in [0.3, 1.0, 1.8]:
+		HitVFX.spawn(get_tree().current_scene, global_position + Vector3(0.0, height, 0.0), LEVEL_UP_COLOR, 1.8)
 
 
 func shake_camera(intensity: float = 0.15, _duration: float = 0.18) -> void:

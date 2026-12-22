@@ -4,6 +4,8 @@
 ## Usage : godot --headless --fixed-fps 60 --path . --script res://tools/test_progression.gd
 extends "res://tools/test_combat.gd"
 
+const HUD_SCENE: String = "res://ui/hud.tscn"
+const SHEET_PATH: String = "CharacterSheet"
 const SAVE_FILE: String = "user://savegame.save"
 
 var _state: Node
@@ -31,6 +33,14 @@ func _run_tests() -> void:
 	await _test_agility_attack()
 	await _test_agility_dodge()
 	await _test_level_up_during_windup()
+	await _test_hud_xp_bar()
+	await _test_hud_level_up_message()
+	await _test_level_up_celebration()
+	await _test_sheet_opens_and_closes()
+	await _test_sheet_stays_closed()
+	await _test_sheet_spends_points()
+	await _test_sheet_saves_once()
+	await _test_sheet_stops_combat()
 	_save.call(&"reset_save")
 
 
@@ -266,7 +276,174 @@ func _test_new_game() -> void:
 	_check(_state.get(&"max_hp") == 100 and _hp() == 100, "une nouvelle partie repart à 100 PV")
 
 
+# ── Affichage ────────────────────────────────────────────
+
+func _test_hud_xp_bar() -> void:
+	var hud: Node = await _spawn_hud()
+	var bar: ProgressBar = hud.get_node("RootControl/XPBar")
+	var label: Label = hud.get_node("RootControl/XPBar/XPLabel")
+	var reminder: Control = hud.get_node("RootControl/PointsReminder")
+	_check(label.text == "Niv. 1   0 / 100" and bar.value == 0.0, "barre vide au niveau 1 (%s)" % label.text)
+	_check(not reminder.visible, "pas de rappel sans point à placer")
+
+	_state.call(&"add_xp", 1685)
+	_check(label.text == "Niv. 6   185 / 600", "niveau et expérience affichés (%s)" % label.text)
+	_check(bar.max_value == 600.0 and bar.value == 185.0, "barre remplie à 185 sur 600")
+	_check(reminder.visible and (reminder as Label).text == "[C] Points à répartir : 15", "rappel des points à placer")
+	_spend(&"strength", 15)
+	_check(not reminder.visible, "le rappel disparaît quand tout est placé")
+
+	_state.call(&"add_xp", 1000000)
+	_check(label.text == "Niv. 20   Niveau max" and bar.value == bar.max_value, "barre pleine au niveau maximum")
+	_save.call(&"reset_save")
+	_check(label.text == "Niv. 1   0 / 100", "barre remise à zéro pour une nouvelle partie")
+
+
+func _test_hud_level_up_message() -> void:
+	var hud: Node = await _spawn_hud()
+	var panel: Control = hud.get_node("RootControl/LevelUpPanel")
+	var label: Label = hud.get_node("RootControl/LevelUpPanel/LevelUpLabel")
+	_check(not panel.visible, "pas de message au départ")
+	_state.call(&"add_xp", 100)
+	_check(panel.visible and label.text == "Niveau 2 !\n3 points à répartir", "message de niveau (%s)" % label.text)
+	await create_timer(3.5).timeout
+	_check(not panel.visible, "le message disparaît seul")
+	_state.call(&"restore_progression", 8, 0, {})
+	_check(not panel.visible, "pas de message au chargement d'une partie")
+
+
+func _test_level_up_celebration() -> void:
+	await _spawn_player()
+	var library: Resource = load("res://data/audio_library.tres")
+	_check(library.call(&"get_stream", "level_up") is AudioStream, "son de montée de niveau présent")
+	var before: int = _world.get_child_count()
+	_state.call(&"add_xp", 100)
+	_check(_world.get_child_count() > before, "éclat de lumière autour du joueur")
+
+
+# ── Fiche personnage ─────────────────────────────────────
+
+func _test_sheet_opens_and_closes() -> void:
+	var hud: Node = await _spawn_hud()
+	var sheet: CanvasLayer = hud.get_node(SHEET_PATH)
+	_check(not sheet.visible, "fiche fermée au départ")
+	await _press(KEY_C)
+	_check(sheet.visible and paused, "C ouvre la fiche et met le jeu en pause")
+	await _press(KEY_C)
+	_check(not sheet.visible and not paused, "C ferme la fiche et relance le jeu")
+	await _press(KEY_C)
+	await _press(KEY_ESCAPE)
+	_check(not sheet.visible and not paused, "Échap ferme la fiche")
+	_check(not (hud.get_node("PauseMenu") as CanvasLayer).visible, "Échap n'ouvre pas le menu pause en fermant la fiche")
+	await _press(KEY_C)
+	hud.queue_free()
+	await process_frame
+	await process_frame
+	_check(not paused, "quitter la scène fiche ouverte relance le jeu")
+
+
+func _test_sheet_stays_closed() -> void:
+	var hud: Node = await _spawn_hud()
+	var sheet: CanvasLayer = hud.get_node(SHEET_PATH)
+	await _press(KEY_ESCAPE)
+	await _press(KEY_C)
+	_check(not sheet.visible and paused, "pas de fiche par-dessus le menu pause")
+	await _press(KEY_ESCAPE)
+	_check(not paused, "le menu pause se ferme normalement")
+	_state.set(&"is_dead", true)
+	await _press(KEY_C)
+	_check(not sheet.visible and not paused, "pas de fiche quand le joueur est mort")
+	_state.set(&"is_dead", false)
+
+
+func _test_sheet_spends_points() -> void:
+	var hud: Node = await _spawn_hud()
+	var sheet: CanvasLayer = hud.get_node(SHEET_PATH)
+	_state.call(&"add_xp", 1685)
+	await _press(KEY_C)
+	_check(_sheet_text(sheet, "LevelLabel") == "Niveau 6", "niveau affiché dans la fiche")
+	_check(_sheet_text(sheet, "XPLabel") == "Expérience : 185 / 600", "expérience affichée dans la fiche")
+	_check(_sheet_text(sheet, "PointsLabel") == "Points à répartir : 15", "points affichés dans la fiche")
+
+	var add_strength: Button = _sheet_node(sheet, "StrengthButton")
+	add_strength.pressed.emit()
+	_check(_points(&"strength") == 1, "+ place un point")
+	_check(_sheet_text(sheet, "StrengthValue") == "1" and _sheet_text(sheet, "StrengthEffect") == "+2 % de dégâts à l'épée",
+		"effet de la Force affiché (%s)" % _sheet_text(sheet, "StrengthEffect"))
+	sheet.call(&"spend", &"vitality", true)
+	sheet.call(&"spend", &"spirit", true)
+	_check(_points(&"vitality") == 5 and _points(&"spirit") == 5, "Maj + clic place 5 points")
+	_check(_sheet_text(sheet, "VitalityEffect") == "+25 PV" \
+			and _sheet_text(sheet, "SpiritEffect") == "+10 % de dégâts des compétences", "effets affichés")
+	sheet.call(&"spend", &"agility", true)
+	_check(_points(&"agility") == 4 and _unspent() == 0, "Maj + clic place ce qui reste")
+	_check(_sheet_text(sheet, "AgilityEffect") == "+4 % de vitesse d'attaque et d'esquive", "effet de l'Agilité affiché")
+	_check(add_strength.disabled, "+ grisé sans point à placer")
+	(_sheet_node(sheet, "ResetButton") as Button).pressed.emit()
+	_check(_unspent() == 15 and not add_strength.disabled, "Réinitialiser rend les points")
+	_check((_sheet_node(sheet, "ResetButton") as Button).disabled, "Réinitialiser grisé sans point placé")
+	await _press(KEY_C)
+
+
+func _test_sheet_saves_once() -> void:
+	var hud: Node = await _spawn_hud()
+	var sheet: CanvasLayer = hud.get_node(SHEET_PATH)
+	var saves: Array[int] = [0]
+	var on_saved := func() -> void: saves[0] += 1
+	_save.connect(&"game_saved", on_saved)
+	_state.call(&"add_xp", 300)
+	await _press(KEY_C)
+	await _press(KEY_C)
+	_check(saves[0] == 0, "fermer sans changement ne sauvegarde pas")
+	await _press(KEY_C)
+	sheet.call(&"spend", &"strength", true)
+	await _press(KEY_ESCAPE)
+	_check(saves[0] == 1, "fermer après un changement sauvegarde une fois")
+	_save.disconnect(&"game_saved", on_saved)
+	_save.call(&"load_game")
+	_check(_points(&"strength") == 5, "points de la fiche rechargés")
+
+
+func _test_sheet_stops_combat() -> void:
+	var hud: Node = await _spawn_hud()
+	var player: Node3D = get_first_node_in_group(&"player")
+	await _start_second_hit(player, _spawn_enemy(player, 1000))
+	await _press(KEY_C)
+	await create_timer(0.6).timeout
+	_check(_losses.size() == 1, "aucun coup pendant que la fiche est ouverte")
+	await _press(KEY_C)
+	await _wait_until(func() -> bool: return _losses.size() >= 2, 1.0)
+	_check(_losses.size() == 2, "le coup reprend à la fermeture de la fiche")
+	hud.queue_free()
+
+
 # ── Outils ───────────────────────────────────────────────
+
+func _spawn_hud() -> Node:
+	await _spawn_player()
+	var hud: Node = (load(HUD_SCENE) as PackedScene).instantiate()
+	_world.add_child(hud)
+	await process_frame
+	return hud
+
+
+func _press(keycode: Key) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = keycode
+		event.physical_keycode = keycode
+		event.pressed = pressed
+		root.push_input(event)
+	await process_frame
+
+
+func _sheet_node(sheet: Node, node_name: String) -> Node:
+	return sheet.find_child(node_name, true, false)
+
+
+func _sheet_text(sheet: Node, node_name: String) -> String:
+	return (_sheet_node(sheet, node_name) as Label).text
+
 
 func _new_game() -> void:
 	_save.call(&"reset_save")
