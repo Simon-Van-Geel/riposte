@@ -865,6 +865,7 @@ func _on_animation_finished(anim_name: StringName) -> void:
 func _apply_sp_visual(sp: SPData) -> void:
 	if _mesh_instances.is_empty() or sp == null:
 		return
+	held_sword.set_model(sp.weapon_scene)
 
 	for i: int in range(_mesh_instances.size()):
 		var mesh_node: MeshInstance3D = _mesh_instances[i]
@@ -881,6 +882,7 @@ func _apply_sp_visual(sp: SPData) -> void:
 
 
 func _clear_sp_visual() -> void:
+	held_sword.set_model(null)
 	for i: int in range(_mesh_instances.size()):
 		var mesh_node: MeshInstance3D = _mesh_instances[i]
 		if is_instance_valid(mesh_node):

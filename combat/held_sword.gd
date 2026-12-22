@@ -1,4 +1,4 @@
-## Attache l'épée à la main droite d'un personnage KayKit (os `handslot.r`).
+## Attache l'épée, ou une autre arme, à la main droite d'un personnage KayKit (os `handslot.r`).
 ##
 ## À placer après VisualRoot dans la scène : l'épée existe alors avant que le
 ## personnage recense ses modèles pour le flash d'impact et la spécialisation.
@@ -18,6 +18,7 @@ const HAND_BONE: StringName = &"handslot.r"
 
 var _mesh: MeshInstance3D = null
 var _material: BaseMaterial3D = null
+var _model: PackedScene = null
 
 
 func _ready() -> void:
@@ -51,21 +52,40 @@ func _attach_sword() -> void:
 	attachment.name = "SwordAttachment"
 	attachment.bone_name = HAND_BONE
 	skeleton.add_child(attachment)
-	var sword := SWORD_SCENE.instantiate() as Node3D
-	attachment.add_child(sword)
+	_mesh = MeshInstance3D.new()
+	_mesh.name = "HeldWeapon"
+	attachment.add_child(_mesh)
+	set_model(null)
 
-	var meshes: Array[Node] = attachment.find_children("*", "MeshInstance3D", true, false)
-	if meshes.is_empty():
+
+## Change l'arme tenue ; [code]null[/code] remet l'épée. Le nœud reste le même :
+## le personnage le recense une seule fois pour le flash et la spécialisation.
+func set_model(scene: PackedScene) -> void:
+	var wanted: PackedScene = scene if scene != null else SWORD_SCENE
+	if _mesh == null or wanted == _model:
 		return
-	_mesh = meshes[0] as MeshInstance3D
+	var instance: Node = wanted.instantiate()
+	var meshes: Array[Node] = instance.find_children("*", "MeshInstance3D", true, false)
+	if instance is MeshInstance3D:
+		meshes.push_front(instance)
+	if not meshes.is_empty():
+		_model = wanted
+		_use_mesh((meshes[0] as MeshInstance3D).mesh)
+	instance.free()
+
+
+func _use_mesh(mesh: Mesh) -> void:
+	_mesh.mesh = mesh
 	# Agrandie vers la pointe : le pommeau reste en place et ne traverse pas la cape.
-	var pommel_y: float = _mesh.get_aabb().position.y
-	sword.scale = Vector3.ONE * sword_scale
-	sword.position.y = pommel_y * (1.0 - sword_scale)
-	var source := _mesh.get_active_material(0) as BaseMaterial3D
+	_mesh.scale = Vector3.ONE * sword_scale
+	_mesh.position.y = mesh.get_aabb().position.y * (1.0 - sword_scale)
+	_material = null
+	_mesh.set_surface_override_material(0, null)
+	var source := mesh.surface_get_material(0) as BaseMaterial3D
 	if source != null:
 		# Copie propre à ce personnage : le matériau importé est partagé.
 		_material = source.duplicate() as BaseMaterial3D
 		_material.emission_enabled = glow > 0.0
 		_material.emission_energy_multiplier = glow
 		_mesh.set_surface_override_material(0, _material)
+	set_tint(tint)
