@@ -27,14 +27,28 @@ var _losses: Array[int] = []
 var _impacts: Array[Dictionary] = []
 
 
+## Nom affiché dans les résultats ; changé par les tests qui héritent de celui-ci.
+var _suite: String = "test_combat"
+
+
 func _initialize() -> void:
 	# Les scripts du jeu dépendent des autoloads : ils sont chargés après leur démarrage.
 	await process_frame
 	if FileAccess.file_exists("user://savegame.save"):
-		printerr("[test_combat] ÉCHEC : sauvegarde présente, relance avec un APPDATA temporaire.")
+		printerr("[%s] ÉCHEC : sauvegarde présente, relance avec un APPDATA temporaire." % _suite)
 		quit(1)
 		return
 
+	await _run_tests()
+
+	await _reset_world()
+	# Laisse finir les sons et les effets avant de quitter.
+	await create_timer(0.5).timeout
+	print("[%s] %d vérifications, %d échec(s)." % [_suite, _checked, _failures])
+	quit(1 if _failures > 0 or _checked == 0 else 0)
+
+
+func _run_tests() -> void:
 	await _test_sword_follows_weapon()
 	await _test_sword_tint_survives_flash()
 	await _test_sword_tint_survives_specialisation()
@@ -59,12 +73,6 @@ func _initialize() -> void:
 	await _test_player_damage_is_red()
 	await _test_skeleton_sword_attack()
 	await _test_boss_sword_attack()
-
-	await _reset_world()
-	# Laisse finir les sons et les effets avant de quitter.
-	await create_timer(0.5).timeout
-	print("[test_combat] %d vérifications, %d échec(s)." % [_checked, _failures])
-	quit(1 if _failures > 0 or _checked == 0 else 0)
 
 
 # ── Épée ─────────────────────────────────────────────────
@@ -390,7 +398,7 @@ func _check(condition: bool, label: String) -> void:
 	_checked += 1
 	if not condition:
 		_failures += 1
-		printerr("[test_combat] ÉCHEC : %s" % label)
+		printerr("[%s] ÉCHEC : %s" % [_suite, label])
 
 
 ## Vide le monde de test et remet le joueur à neuf entre deux tests.

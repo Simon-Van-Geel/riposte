@@ -20,6 +20,7 @@
 [ext_resource type="AudioStream" uid="uid://cqenur8e5uhy4" path="res://assets/audio/world/drop_001.ogg" id="12_potion_drink"]
 [ext_resource type="AudioStream" uid="uid://6q37m25rqpgu" path="res://assets/audio/world/pluck_002.ogg" id="13_fountain_heal"]
 [ext_resource type="AudioStream" uid="uid://doic17wghk0cm" path="res://assets/audio/ui/click_001.ogg" id="14_ui_click"]
+[ext_resource type="AudioStream" uid="uid://djl5j8ss28kiw" path="res://assets/audio/ui/confirmation_002.ogg" id="15_level_up"]
 
 [resource]
 script = ExtResource("1_audio_library")
@@ -37,6 +38,7 @@ forge_upgrade = ExtResource("11_forge_upgrade")
 potion_drink = ExtResource("12_potion_drink")
 fountain_heal = ExtResource("13_fountain_heal")
 ui_click = ExtResource("14_ui_click")
+level_up = ExtResource("15_level_up")
 music_menu = ExtResource("9_ooe8d")
 music_village = ExtResource("10_axpk2")
 music_floor_1 = ExtResource("8_doa36")

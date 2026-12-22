@@ -18,6 +18,8 @@ const COLOR_SKILL_READY: Color = Color(0.45, 0.95, 0.55, 1.0)
 const COLOR_SKILL_CD: Color = Color(0.95, 0.55, 0.35, 1.0)
 const COLOR_POTION_READY: Color = Color(0.92, 0.92, 0.95, 1.0)
 const COLOR_POTION_EMPTY: Color = Color(0.65, 0.65, 0.70, 1.0)
+const LEVEL_UP_HOLD_DURATION: float = 2.2
+const LEVEL_UP_FADE_DURATION: float = 0.6
 const DODGE_COOLDOWN_ALPHA: float = 0.65
 const DODGE_READY_FLASH_COLOR: Color = Color(1.25, 1.3, 1.35, 1.0)
 const DODGE_READY_POP_SCALE: Vector2 = Vector2(1.08, 1.08)
@@ -26,6 +28,11 @@ const DODGE_READY_TWEEN_DURATION: float = 0.18
 # ── UI Nodes ─────────────────────────────────────────────
 @onready var health_bar: ProgressBar = $RootControl/HealthBar
 @onready var health_label: Label = $RootControl/HealthBar/HealthLabel
+@onready var xp_bar: ProgressBar = $RootControl/XPBar
+@onready var xp_label: Label = $RootControl/XPBar/XPLabel
+@onready var points_reminder: Label = $RootControl/PointsReminder
+@onready var level_up_panel: PanelContainer = $RootControl/LevelUpPanel
+@onready var level_up_label: Label = $RootControl/LevelUpPanel/LevelUpLabel
 @onready var quest_title_label: Label = $RootControl/QuestPanel/QuestVBox/QuestTitleLabel
 @onready var quest_status_label: Label = $RootControl/QuestPanel/QuestVBox/QuestStatusLabel
 @onready var sp_label: Label = $RootControl/SPPanel/SPLabel
@@ -64,6 +71,7 @@ var _player_controller: PlayerController = null
 var _was_potion_on_cd: bool = false
 var _active_boss: Node = null
 var _save_notif_tween: Tween = null
+var _level_up_tween: Tween = null
 var _dodge_key_text: String = "Espace"
 var _was_dodge_on_cd: bool = false
 var _dodge_ready_tween: Tween = null
@@ -77,6 +85,9 @@ func _ready() -> void:
 	PlayerState.potions_changed.connect(_on_potions_changed)
 	PlayerState.player_died.connect(_on_player_died)
 	PlayerState.player_respawned.connect(_on_player_respawned)
+	PlayerState.xp_changed.connect(_on_xp_changed)
+	PlayerState.stats_changed.connect(_refresh_points_reminder)
+	PlayerState.leveled_up.connect(_on_leveled_up)
 
 	QuestManager.quest_started.connect(_on_quest_started)
 	QuestManager.quest_updated.connect(_on_quest_updated)
@@ -100,6 +111,7 @@ func _ready() -> void:
 			save_manager.game_loaded.connect(_on_game_loaded)
 
 	_on_health_changed(PlayerState.current_hp, PlayerState.max_hp)
+	_on_xp_changed(PlayerState.xp, PlayerState.get_xp_to_next())
 	_refresh_potion_display()
 	death_panel.visible = PlayerState.is_dead
 	boss_panel.visible = false
@@ -125,6 +137,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if _save_notif_tween != null and _save_notif_tween.is_valid():
 		_save_notif_tween.kill()
+	if _level_up_tween != null and _level_up_tween.is_valid():
+		_level_up_tween.kill()
 	if _dodge_ready_tween != null and _dodge_ready_tween.is_valid():
 		_dodge_ready_tween.kill()
 	_disconnect_player_signals()
@@ -412,6 +426,33 @@ func _on_health_changed(current_hp: int, max_hp: int) -> void:
 	health_bar.max_value = max_hp
 	health_bar.value = current_hp
 	health_label.text = "%d / %d" % [current_hp, max_hp]
+
+
+func _on_xp_changed(xp: int, xp_to_next: int) -> void:
+	var is_max: bool = PlayerState.is_max_level()
+	xp_bar.max_value = xp_to_next
+	xp_bar.value = xp_to_next if is_max else xp
+	var progress_text: String = "Niveau max" if is_max else "%d / %d" % [xp, xp_to_next]
+	xp_label.text = "Niv. %d   %s" % [PlayerState.level, progress_text]
+	_refresh_points_reminder()
+
+
+func _refresh_points_reminder() -> void:
+	var points: int = PlayerState.get_unspent_points()
+	points_reminder.text = "[C] Points à répartir : %d" % points
+	points_reminder.visible = points > 0
+
+
+func _on_leveled_up(new_level: int) -> void:
+	if _level_up_tween != null and _level_up_tween.is_valid():
+		_level_up_tween.kill()
+	level_up_label.text = "Niveau %d !\n%d points à répartir" % [new_level, PlayerState.get_unspent_points()]
+	level_up_panel.modulate.a = 1.0
+	level_up_panel.visible = true
+	_level_up_tween = create_tween()
+	_level_up_tween.tween_interval(LEVEL_UP_HOLD_DURATION)
+	_level_up_tween.tween_property(level_up_panel, "modulate:a", 0.0, LEVEL_UP_FADE_DURATION)
+	_level_up_tween.tween_callback(level_up_panel.hide)
 
 
 func _on_potions_changed(_current: int, _max_val: int) -> void:

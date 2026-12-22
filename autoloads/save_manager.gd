@@ -267,6 +267,8 @@ func load_game() -> bool:
 	var raw_quests: Variant = data.get("quests", {})
 	var quests_dict: Dictionary = raw_quests as Dictionary if raw_quests is Dictionary else {}
 	_restore_quests(quests_dict)
+	if not player_dict.has("xp"):
+		_grant_past_quest_xp()
 
 	var has_sp_section: bool = data.has("sp") and data["sp"] is Dictionary
 	var sp_dict: Dictionary = data["sp"] as Dictionary if has_sp_section else {}
@@ -322,10 +324,7 @@ func reset_save() -> void:
 		PlayerState.call(&"set_armor_level", 0)
 	elif _has_property(PlayerState, &"armor_level"):
 		PlayerState.set(&"armor_level", 0)
-	if _has_property(PlayerState, &"level"):
-		PlayerState.set(&"level", 1)
-	if _has_property(PlayerState, &"xp"):
-		PlayerState.set(&"xp", 0)
+	PlayerState.restore_progression(1, 0, {})
 	PlayerState.is_dead = false
 	PlayerState.max_unlocked_floor = 1
 	PlayerState.rest_at_fountain()
@@ -397,12 +396,11 @@ func _serialize_player() -> Dictionary:
 		"current_hp": PlayerState.current_hp,
 		"max_potions": PlayerState.max_potions,
 		"current_potions": PlayerState.current_potions,
+		"level": PlayerState.level,
+		"xp": PlayerState.xp,
+		"stat_points": PlayerState.stat_points.duplicate(),
 	}
 
-	if _has_property(PlayerState, &"level"):
-		player_dict["level"] = maxi(1, _to_int(PlayerState.get(&"level"), 1))
-	if _has_property(PlayerState, &"xp"):
-		player_dict["xp"] = maxi(0, _to_int(PlayerState.get(&"xp"), 0))
 	if _has_property(PlayerState, &"unlocked_skills"):
 		var unlocked_skills: Variant = PlayerState.get(&"unlocked_skills")
 		if unlocked_skills is Array:
@@ -538,10 +536,11 @@ func _restore_player(player_data: Dictionary) -> void:
 	elif _has_property(PlayerState, &"armor_level"):
 		PlayerState.set(&"armor_level", saved_armor_level)
 
-	if _has_property(PlayerState, &"level"):
-		PlayerState.set(&"level", maxi(1, _to_int(player_data.get("level", 1), 1)))
-	if _has_property(PlayerState, &"xp"):
-		PlayerState.set(&"xp", maxi(0, _to_int(player_data.get("xp", 0), 0)))
+	PlayerState.restore_progression(
+		_to_int(player_data.get("level", 1), 1),
+		_to_int(player_data.get("xp", 0), 0),
+		_read_stat_points(player_data.get("stat_points", {}))
+	)
 	if _has_property(PlayerState, &"unlocked_skills"):
 		var raw_unlocked_skills: Variant = player_data.get("unlocked_skills", [])
 		if raw_unlocked_skills is Array:
@@ -563,6 +562,23 @@ func _restore_player(player_data: Dictionary) -> void:
 
 	PlayerState.hp_changed.emit(PlayerState.current_hp, PlayerState.max_hp)
 	PlayerState.potions_changed.emit(PlayerState.current_potions, PlayerState.max_potions)
+
+
+func _read_stat_points(raw_points: Variant) -> Dictionary:
+	var points: Dictionary = {}
+	if raw_points is Dictionary:
+		for stat: StringName in ProgressionData.STATS:
+			points[stat] = _to_int((raw_points as Dictionary).get(String(stat), 0), 0)
+	return points
+
+
+## Une partie d'avant les niveaux n'a pas d'expérience : elle reçoit celle de ses quêtes rendues.
+func _grant_past_quest_xp() -> void:
+	var past_xp: int = 0
+	for quest: QuestData in QuestManager.get_completed_quests():
+		if quest != null:
+			past_xp += maxi(0, quest.reward_xp)
+	PlayerState.restore_progression(1, past_xp, {})
 
 
 func _restore_quests(quest_data: Dictionary) -> void:

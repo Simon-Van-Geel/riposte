@@ -4,7 +4,7 @@
 > **À mettre à jour dans chaque pull request** qui change l'avancement, l'architecture ou une façon de travailler.
 > Les règles du jeu sont dans [GDD.md](GDD.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 22/12/2026** (combat fusionné, feuille de route).
+**Dernière mise à jour : 22/12/2026** (niveaux et fiche personnage).
 
 ## 1. Où en est le projet
 
@@ -13,23 +13,22 @@
 | 1 à 5. Version 0.1 | ✅ fait | Village, étages 1 et 2, deux boss, quêtes, forgeron, spécialisations, sauvegarde, audio, menus |
 | Mise en place | ✅ fait | Dossiers rangés par domaine, licences vérifiées, vérification et export automatiques, règles des agents |
 | 6. Combat | ✅ fait | Enchaînement de trois coups, épée en main, esquive animée, attaque des squelettes, test automatique du combat |
-| 6.1 Niveaux et fiche personnage | ⬜ prochain | L'expérience fait monter de niveau : soin complet, effet visuel et son. Fiche personnage sur la touche C (Force, Vitalité, Esprit, Agilité), sauvegardée sans casser les anciennes parties |
+| 6.1 Niveaux et fiche personnage | ✅ fait | Expérience, 20 niveaux, points à répartir entre quatre statistiques sur la touche C, reprise des anciennes parties, test automatique de la progression |
 | 6.2 et suivants. Mécaniques | ⬜ à choisir | Inventaire et consommables variés, mini-carte ou boussole, ou troisième spécialisation (Assassin ou Archer, par exemple) |
 | Étage 3 | ⬜ prévu | Nouveau biome très contrasté, sa ville, ses quêtes et un nouveau type d'ennemi |
-| Équilibrage global | ⬜ prévu | Or, PV des boss, cumul améliorations + spécialisation + statistiques. À faire une fois les mécaniques fixées |
+| Équilibrage global | ⬜ prévu | Or, PV des boss, cumul améliorations + spécialisation + statistiques. À faire une fois les mécaniques fixées. L'étage 1 fini avec ses quêtes mène déjà au niveau 6, pour un niveau conseillé de 4 à l'étage 2 |
 | Habillage | ⬜ prévu | Remplacer les formes géométriques des donjons par des décors 3D CC0 cohérents avec KayKit |
 | Sortie | ⬜ prévu | `.pck` séparé, icône et informations de l'exécutable, signature si la sortie est publique |
 
 ### Petits travaux en attente
 
 - Animations de blessure et de mort du joueur, animation de sort du mage.
-- Sons de pas, de mort et de montée de niveau.
+- Sons de pas et de mort.
 
 ### Défauts connus
 
 - Le nom du deuxième boss s'affiche « Seigneur Squelette] », avec un crochet en trop (`entities/bosses/boss_skeleton_lord.gd`, `boss_display_name`).
 - La description de la quête des shrooms annonce 7 ennemis, le jeu en demande 5.
-- L'expérience gagnée n'est enregistrée nulle part : `PlayerState` n'a ni `add_xp` ni `gain_xp`. Le jalon 6.1 règle ce point ; `save_manager.gd` prévoit déjà les champs `level` et `xp`.
 - Vaincre le Seigneur Squelette débloque l'étage 3, qui n'existe pas encore. Son portail ramène au village.
 - La spécialisation active n'est pas rétablie au chargement : `save_manager.gd` écrit `active_sp_id`, mais ne le relit pas. Le joueur doit appuyer de nouveau sur T.
 
@@ -41,7 +40,7 @@ data/*.tres ──► GameData (armes, quêtes, étages)
    ┌───────────────┼────────────────┬─────────────────┐
    ▼               ▼                ▼                 ▼
 QuestManager ─► SPManager     InventoryManager    PlayerState
-(progression)   (spécialisation) (or, minerai, arme) (PV, potions, étages)
+(progression)   (spécialisation) (or, minerai, arme) (PV, niveau, étages)
    ▲               │                │                 │
    │               ▼                ▼                 ▼
 ennemis vaincus   Player + WeaponManager ──► HealthComponent des ennemis
@@ -57,6 +56,8 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Enchaînement des coups et réglage de chaque coup | `combat/combo_tracker.gd`, `resources/attack_step.gd`, `data/attacks/` |
 | Épée en main et sa couleur | `combat/held_sword.gd` |
 | Dégâts, vitesse et amélioration de l'arme | `combat/weapon_manager.gd` |
+| Niveaux, expérience et points des statistiques | `autoloads/player_state.gd`, `resources/progression_data.gd` |
+| Fiche personnage | `ui/character_sheet.gd` |
 | Points de vie et réception des dégâts | `combat/health_component.gd` |
 | Secousses et pauses à l'impact | `combat/combat_juice.gd` |
 | Zones d'alerte au sol | `combat/attack_telegraph.gd` |
@@ -64,10 +65,10 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Boss | `entities/bosses/boss_guardian.gd`, `boss_skeleton_lord.gd` |
 | Maître des quêtes et forgeron | `entities/npcs/npc.gd`, `blacksmith.gd` |
 | Portail, fontaine, butin, zones | `world/` |
-| Barres, compétences et quêtes à l'écran | `ui/hud.gd` |
+| Barres, niveau, compétences et quêtes à l'écran | `ui/hud.gd` |
 | Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
-| Tests | `tools/check_project.gd`, `tools/test_combat.gd` |
+| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd` |
 
 ## 3. Recettes
 
@@ -77,8 +78,9 @@ Ajouter une arme, une quête ou un étage : voir [AGENTS.md](../AGENTS.md#ajoute
 |---|---|
 | Régler un ennemi ou un boss | Ouvrir sa scène dans `entities/` et changer les valeurs du nœud racine dans l'Inspecteur |
 | Régler une arme, un coup, une compétence ou une spécialisation | Ouvrir son `.tres` dans `data/` |
+| Régler l'expérience, le niveau maximum ou une statistique | Ouvrir `data/progression.tres` |
 | Régler les potions, l'armure ou la mort | Les valeurs en haut de `autoloads/player_state.gd` |
-| Changer un son | Remplacer le fichier dans `data/audio_library.tres`, puis compléter `CREDITS.md` |
+| Changer un son | Remplacer le fichier dans `data/audio_library.tres`, puis compléter `CREDITS.md`. Un nouvel identifiant s'ajoute aussi à `get_stream()` dans `resources/audio_library.gd`, sinon il reste muet |
 | Vérifier le projet | Les commandes de la section [Vérifier](../AGENTS.md#vérifier) |
 | Publier une version | La section [Publier une version](../README.md#publier-une-version) du README |
 
