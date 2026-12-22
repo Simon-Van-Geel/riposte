@@ -6,8 +6,9 @@
 [ext_resource type="PackedScene" path="res://assets/models/skeletons/Skeleton_Warrior.glb" id="4_model"]
 [ext_resource type="Animation" uid="uid://cj2sb5qqoe0nr" path="res://assets/models/players/anims/Idle_A.res" id="5_idle"]
 [ext_resource type="Animation" uid="uid://g5m1ophyexdx" path="res://assets/models/players/anims/Running_A.res" id="6_run"]
-[ext_resource type="Animation" uid="uid://pov5i8uwksc2" path="res://assets/models/players/anims/Throw.res" id="7_attack"]
+[ext_resource type="Animation" path="res://assets/models/players/anims/Melee_1H_Attack_Slice_Diagonal.res" id="7_attack"]
 [ext_resource type="Animation" path="res://assets/models/players/anims/Hit_A.res" id="8_hit"]
+[ext_resource type="Script" path="res://combat/held_sword.gd" id="20_sword"]
 [ext_resource type="Animation" path="res://assets/models/players/anims/Death_A.res" id="9_death"]
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_skeleton_warrior"]
@@ -16,7 +17,7 @@ _data = {
 &"Hit_A": ExtResource("8_hit"),
 &"Idle_A": ExtResource("5_idle"),
 &"Running_A": ExtResource("6_run"),
-&"Throw": ExtResource("7_attack")
+&"Melee_1H_Attack_Slice_Diagonal": ExtResource("7_attack")
 }
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_skeleton"]
@@ -39,10 +40,10 @@ visual_root = NodePath("VisualRoot")
 enemy_id = "skeleton_warrior"
 anim_idle = &"Idle_A"
 anim_move = &"Running_A"
-anim_attack = &"Throw"
+anim_attack = &"Melee_1H_Attack_Slice_Diagonal"
 anim_hit = &"Hit_A"
 anim_death = &"Death_A"
-anim_attack_speed = 1.2
+anim_attack_speed = 1.82
 attack_hit_delay = 0.22
 max_hp = 130
 aggro_range = 7.5
@@ -69,6 +70,10 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="VisualRoot/Model"]
 libraries/ = SubResource("AnimationLibrary_skeleton_warrior")
+
+[node name="HeldSword" type="Node" parent="." node_paths=PackedStringArray("visual_root")]
+script = ExtResource("20_sword")
+visual_root = NodePath("../VisualRoot")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("2_health")

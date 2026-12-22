@@ -30,14 +30,16 @@ Autoloads, dans l'ordre de `project.godot` :
 Conventions :
 
 - Le modèle 3D d'une entité est placé sous `VisualRoot`. Le flash d'impact et la teinte de spécialisation s'y appliquent.
-- Les animations se règlent dans l'Inspecteur (`anim_idle`, `anim_move`, `anim_attack`, `attack_hit_delay`…), pas dans le script.
+- Les animations se règlent dans l'Inspecteur (`anim_idle`, `anim_move`, `anim_dodge`…) ou dans une ressource (`AttackStep`), pas dans le script.
+- Dans une scène, un `uid` l'emporte sur le `path`. Si tu remplaces un fichier à la main, retire ou mets à jour son `uid`.
 - Les dégâts passent par `HealthComponent.take_damage()`.
 - Les sons passent par `AudioManager.play_sfx("id")` et `play_music(&"id")`. Un nouvel identifiant s'ajoute dans `resources/audio_library.gd`, puis dans `data/audio_library.tres`.
 - Code et noms en anglais, textes du jeu et documentation en français. Variables et fonctions typées.
 
 ## Ajouter du contenu
 
-- **Arme** : créer le `.tres` dans `data/weapons/`, l'ajouter à `data/weapon_database.tres`, puis à `WEAPON_TIER_PATHS` dans `entities/npcs/blacksmith.gd` si le forgeron la vend.
+- **Arme** : créer le `.tres` dans `data/weapons/` avec sa couleur de lame (`blade_color`), l'ajouter à `data/weapon_database.tres`, puis à `WEAPON_TIER_PATHS` dans `entities/npcs/blacksmith.gd` si le forgeron la vend.
+- **Coup du joueur** : créer un `AttackStep` dans `data/attacks/`, l'ajouter à `attack_steps` dans `player.tscn` et son animation à l'`AnimationPlayer`. `anim_hit_time` est l'instant de l'impact dans l'animation.
 - **Quête** : créer le `.tres` dans `data/quests/`, puis l'ajouter à `QUEST_PATHS` et à la chaîne de son étage dans `autoloads/game_data.gd`. `target_id` doit être l'`enemy_id` de la cible.
 - **Étage** : créer la scène dans `scenes/`, l'ajouter à `FLOOR_DEFINITIONS` dans `autoloads/game_data.gd`, avec sa musique dans la bibliothèque audio.
 
@@ -59,9 +61,10 @@ Conventions :
 ```sh
 godot --headless --path . --import
 godot --headless --path . --script res://tools/check_project.gd
+godot --headless --fixed-fps 60 --path . --script res://tools/test_combat.gd
 ```
 
-`godot` désigne l'exécutable de Godot 4.7.2 ; sous Windows, utilise la version `_console.exe`. La commande doit finir par `0 échec(s)`. Elle ne teste pas le jeu lui-même : lance aussi les scènes modifiées.
+`godot` désigne l'exécutable de Godot 4.7.2 ; sous Windows, utilise la version `_console.exe`. Les deux scripts doivent finir par `0 échec(s)`. `test_combat.gd` refuse de démarrer s'il trouve une sauvegarde : lance-le avec un `APPDATA` temporaire. Lance aussi les scènes modifiées.
 
 ## État actuel
 
@@ -69,6 +72,6 @@ La v0.1 contient le village, les étages 1 et 2, deux boss, les quêtes, le forg
 
 Points ouverts :
 
-- L'attaque du joueur utilise l'animation provisoire `Throw`. Il faut une vraie animation de mêlée CC0.
-- L'esquive n'a pas d'animation (`anim_dodge` est vide).
+- Le sort du mage squelette utilise encore l'animation provisoire `Throw`.
+- Le joueur n'a pas d'animation de blessure ni de mort.
 - Il n'existe pas d'emplacement audio pour les pas ni pour la mort.

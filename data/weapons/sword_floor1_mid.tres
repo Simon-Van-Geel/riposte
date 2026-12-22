@@ -6,6 +6,7 @@
 script = ExtResource("1_weapon_data")
 name = &"Epée débutante"
 description = "Mieux que la précedente mais pas folle"
+blade_color = Color(0.85098039, 0.62745098, 0.4, 1)
 base_damage = 22.5
 attack_speed = 1.05
 sp_cost = 150
