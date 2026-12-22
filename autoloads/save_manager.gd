@@ -332,6 +332,7 @@ func reset_save() -> void:
 	if SPManager.is_sp_active():
 		SPManager.deactivate_sp()
 	SPManager.unlocked_sps.clear()
+	SPManager.unannounced_sps.clear()
 	SPManager.selected_sp_index = 0
 	SPManager.selected_sp_changed.emit(null)
 
@@ -624,6 +625,7 @@ func _restore_sps(sp_data: Dictionary) -> void:
 		SPManager.deactivate_sp()
 
 	SPManager.unlocked_sps.clear()
+	SPManager.unannounced_sps.clear()
 
 	var raw_unlocked: Variant = sp_data.get("unlocked_sps", [])
 	if raw_unlocked is Array:
@@ -643,6 +645,7 @@ func _restore_sps(sp_data: Dictionary) -> void:
 		if reward_sp != null and not SPManager.is_sp_unlocked(reward_sp.sp_id):
 			SPManager.unlocked_sps.append(reward_sp)
 			SPManager.sp_unlocked.emit(reward_sp)
+			SPManager.announce_sp(reward_sp)
 
 	var selected_sp_id: String = _as_string(sp_data.get("selected_sp_id", ""))
 	if SPManager.unlocked_sps.is_empty():

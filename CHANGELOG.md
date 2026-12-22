@@ -16,6 +16,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ### Ajouté
 - Spécialisation Assassin, donnée par la quête des mages de l'étage 2 : Pas de l'ombre, Marque et dague en main. Une partie qui a déjà rendu la quête la reçoit au chargement.
+- Message à l'écran quand une spécialisation est débloquée.
 - Animations de blessure et de mort du joueur.
 - Test automatique de l'Assassin (`tools/test_assassin.gd`).
 - L'expérience fait monter de niveau, jusqu'au niveau 20 : soin complet, éclat doré, son et message.

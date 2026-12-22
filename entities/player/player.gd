@@ -921,7 +921,10 @@ func reset_transient_state() -> void:
 func _on_player_died() -> void:
 	reset_transient_state()
 	_clear_sp_visual()
-	play_anim(String(anim_death), true)
+	if anim_player != null and anim_player.has_animation(anim_death):
+		# Reste au sol jusqu'au changement de scène, même pendant le fondu.
+		_is_playing_action_anim = true
+		play_anim(String(anim_death), true)
 
 
 func _on_leveled_up(_new_level: int) -> void:

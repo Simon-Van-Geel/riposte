@@ -40,6 +40,8 @@ func _run_tests() -> void:
 	await _test_hurt_keeps_run()
 	await _test_death_animation()
 	await _test_boss_name()
+	await _test_unlock_message()
+	await _test_old_save_message()
 	_save.call(&"reset_save")
 
 
@@ -349,12 +351,49 @@ func _test_death_animation() -> void:
 	await create_timer(1.0).timeout
 	_check(anim_player.assigned_animation == "Death_A", "il reste au sol")
 	_state.set(&"is_dead", false)
+	await create_timer(0.2).timeout
+	_check(anim_player.assigned_animation == "Death_A", "il ne se relève pas pendant le fondu")
 
 
 func _test_boss_name() -> void:
 	await _spawn_player()
 	var boss: Node = await _spawn_idle(BOSS_SCENE)
 	_check(boss.get(&"boss_display_name") == "Seigneur Squelette", "nom du boss sans crochet")
+
+
+# ── Message de déblocage ─────────────────────────────────
+
+func _test_unlock_message() -> void:
+	var hud: Node = await _spawn_hud()
+	_check(not _message(hud).visible, "pas de message sans nouvelle carte")
+	_sps.call(&"unlock_sp", ASSASSIN)
+	var text: String = (_message(hud).get_child(0) as Label).text
+	_check(_message(hud).visible and text == "SP3 Assassin débloquée !\n[R] Choisir | [T] Activer", "message de déblocage (%s)" % text)
+	await create_timer(7.0).timeout
+	_check(not _message(hud).visible, "le message disparaît seul")
+
+
+func _test_old_save_message() -> void:
+	await _spawn_player()
+	_sps.call(&"unlock_sp", "sp_guerrier")
+	_write_save(func(data: Dictionary) -> void:
+		data["quests"]["completed"] = [{"quest_id": "quest_f2_mage"}]
+	)
+	# Le menu charge la partie avant que l'écran de jeu existe.
+	_save.call(&"load_game")
+	_save.call(&"load_game")
+	var hud: Node = (load(HUD_SCENE) as PackedScene).instantiate()
+	_world.add_child(hud)
+	await process_frame
+	_check(_message(hud).visible and (_message(hud).get_child(0) as Label).text.begins_with("SP3 Assassin débloquée"),
+		"une ancienne partie annonce l'Assassin, pas les anciennes cartes")
+	hud.queue_free()
+	_save.call(&"save_game")
+	_save.call(&"load_game")
+	hud = (load(HUD_SCENE) as PackedScene).instantiate()
+	_world.add_child(hud)
+	await process_frame
+	_check(not _message(hud).visible, "l'annonce ne revient pas au chargement suivant")
 
 
 # ── Outils ───────────────────────────────────────────────
@@ -393,3 +432,7 @@ func _held(player: Node) -> String:
 
 func _anim(player: Node) -> String:
 	return (player.get(&"anim_player") as AnimationPlayer).current_animation
+
+
+func _message(hud: Node) -> Control:
+	return hud.get_node("RootControl/SPUnlockPanel")
