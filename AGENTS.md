@@ -45,6 +45,7 @@ Conventions :
 - Les animations se règlent dans l'Inspecteur (`anim_idle`, `anim_move`, `anim_dodge`…) ou dans une ressource (`AttackStep`), pas dans le script.
 - Dans une scène, un `uid` l'emporte sur le `path`. Si tu remplaces un fichier à la main, retire ou mets à jour son `uid`.
 - Les dégâts passent par `HealthComponent.take_damage()`.
+- Les autoloads existent toujours : appelle-les par leur nom (`PlayerState.add_xp(10)`), sans `get_node_or_null` ni `has_method`.
 - Les sons passent par `AudioManager.play_sfx("id")` et `play_music(&"id")`. Un nouvel identifiant s'ajoute dans `resources/audio_library.gd`, puis dans `data/audio_library.tres`.
 - Code et noms en anglais, textes du jeu et documentation en français. Variables et fonctions typées.
 
@@ -53,7 +54,7 @@ Conventions :
 - **Arme** : créer le `.tres` dans `data/weapons/` avec sa couleur de lame (`blade_color`), l'ajouter à `data/weapon_database.tres`, puis à `WEAPON_TIER_PATHS` dans `entities/npcs/blacksmith.gd` si le forgeron la vend.
 - **Coup du joueur** : créer un `AttackStep` dans `data/attacks/`, l'ajouter à `attack_steps` dans `player.tscn` et son animation à l'`AnimationPlayer`. `anim_hit_time` est l'instant de l'impact dans l'animation.
 - **Compétence** : créer un `SkillData` dans `data/skills/` et l'ajouter à `skills` dans la SP. Pour un effet nouveau, créer aussi une `SkillAction` dans `combat/skills/`, puis ajouter son type à la fin de `SkillType` et à `ACTIONS` dans `entities/player/player_skills.gd`.
-- **Quête** : créer le `.tres` dans `data/quests/`, puis l'ajouter à `QUEST_PATHS` et à la chaîne de son étage dans `autoloads/game_data.gd`. `target_id` doit être l'`enemy_id` de la cible.
+- **Quête** : créer le `.tres` dans `data/quests/`, puis l'ajouter à la chaîne de son étage, dans `FLOOR_QUEST_CHAINS` de `autoloads/game_data.gd`. `target_id` doit être l'`enemy_id` de la cible.
 - **Étage** : créer la scène dans `scenes/`, l'ajouter à `FLOOR_DEFINITIONS` dans `autoloads/game_data.gd`, avec sa musique dans la bibliothèque audio.
 
 ## Sauvegardes

@@ -62,8 +62,7 @@ func _ready() -> void:
 	elif starting_weapon != null:
 		equip_weapon(starting_weapon)
 
-	if not InventoryManager.equipped_weapon_changed.is_connected(_on_inventory_weapon_changed):
-		InventoryManager.equipped_weapon_changed.connect(_on_inventory_weapon_changed)
+	InventoryManager.equipped_weapon_changed.connect(_on_inventory_weapon_changed)
 	SPManager.sp_activated.connect(_on_sp_changed)
 	SPManager.sp_deactivated.connect(_on_sp_changed)
 

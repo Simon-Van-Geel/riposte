@@ -1,13 +1,12 @@
 ## Reusable floor selection modal overlay for choosing a destination floor from a portal.
 ##
-## Saves and restores mouse mode and tree pause state cleanly, handles Escape
-## before PauseMenu, and calls AudioManager defensively.
+## Saves and restores mouse mode and tree pause state cleanly, and handles Escape
+## before PauseMenu.
 class_name FloorSelectUI
 extends CanvasLayer
 
 # ── Constants ────────────────────────────────────────────
 const FLOOR_SELECT_LAYER: int = 60
-const AUDIO_MANAGER_PATH: NodePath = ^"/root/AudioManager"
 
 # ── Signals ──────────────────────────────────────────────
 signal floor_selected(scene_path: String)
@@ -56,7 +55,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key_event: InputEventKey = event as InputEventKey
 		if key_event.pressed and not key_event.echo and key_event.keycode == KEY_ESCAPE:
-			_play_ui_click()
+			AudioManager.play_sfx("ui_click")
 			_close_internal(true)
 			get_viewport().set_input_as_handled()
 
@@ -125,13 +124,13 @@ func open(floors: Array[Dictionary], max_unlocked_floor: int) -> void:
 # ── Signal Handlers ──────────────────────────────────────
 
 func _on_floor_button_pressed(scene_path: String) -> void:
-	_play_ui_click()
+	AudioManager.play_sfx("ui_click")
 	_close_internal(false)
 	floor_selected.emit(scene_path)
 
 
 func _on_cancel_button_pressed() -> void:
-	_play_ui_click()
+	AudioManager.play_sfx("ui_click")
 	_close_internal(true)
 
 
@@ -199,9 +198,3 @@ func _apply_button_styles(button: Button) -> void:
 	button.add_theme_stylebox_override(&"pressed", _btn_style_pressed)
 	button.add_theme_stylebox_override(&"disabled", _btn_style_disabled)
 	button.add_theme_stylebox_override(&"focus", _btn_style_focus)
-
-
-func _play_ui_click() -> void:
-	var audio_manager: Node = get_node_or_null(AUDIO_MANAGER_PATH)
-	if audio_manager != null and audio_manager.has_method(&"play_sfx"):
-		audio_manager.call(&"play_sfx", "ui_click")
