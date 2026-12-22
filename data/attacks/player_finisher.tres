@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AttackStep" format=3]
+
+[ext_resource type="Script" path="res://resources/attack_step.gd" id="1_step"]
+
+[resource]
+script = ExtResource("1_step")
+animation = &"Melee_1H_Attack_Jump_Chop"
+anim_hit_time = 0.77
+hit_delay = 0.35
+damage_mult = 1.2
+interval_mult = 1.4
+knockback_mult = 1.6
+shake = 0.6
+hitstop = 0.08
+is_heavy = true

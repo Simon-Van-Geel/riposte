@@ -5,12 +5,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Modifié
+- L'attaque du joueur est un enchaînement automatique de trois coups d'épée ; le dernier est plus fort.
+- L'impact des coups tombe au moment où l'épée touche l'ennemi.
+- Les squelettes de mêlée et le Seigneur Squelette attaquent à l'épée.
+- Les dégâts reçus s'affichent en rouge.
 - Scènes et scripts rangés par domaine (`scenes`, `entities`, `world`, `ui`, `combat`).
 - Fichiers `ennemy*` renommés en `enemy*`.
 - `GameData` activé comme premier autoload ; le catalogue d'armes est dans `data/weapon_database.tres`.
 - Origine et licence CC0 de tous les assets vérifiées.
 
 ### Ajouté
+- Épée visible en main, dont la couleur dépend de l'arme équipée.
+- Animation d'esquive.
+- Test automatique du combat (`tools/test_combat.gd`).
 - Reprise des sauvegardes v0.1 malgré le déplacement des scènes.
 - Documentation, crédits, modèles GitHub, vérification et export automatiques.
 - Règles communes aux agents dans `AGENTS.md`.

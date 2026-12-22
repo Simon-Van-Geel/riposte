@@ -155,9 +155,15 @@ func get_cooldown_duration() -> float:
 
 ## Call this from the combat loop when a hit lands.
 ## Starts the cooldown timer and blocks further hits until it expires.
-func start_cooldown() -> void:
+## [param interval_mult] stretches or shortens this hit's cooldown (combo steps).
+func start_cooldown(interval_mult: float = 1.0) -> void:
 	can_attack = false
-	_cooldown_timer.start(get_cooldown_duration())
+	_cooldown_timer.start(get_cooldown_duration() * maxf(interval_mult, 0.01))
+
+
+## Returns the time (seconds) left before the next hit can start.
+func get_cooldown_remaining() -> float:
+	return _cooldown_timer.time_left
 
 
 # ── Internals ────────────────────────────────────────────
