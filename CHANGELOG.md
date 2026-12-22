@@ -7,10 +7,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Modifié
 - Scènes et scripts rangés par domaine (`scenes`, `entities`, `world`, `ui`, `combat`).
 - Fichiers `ennemy*` renommés en `enemy*`.
+- `GameData` activé comme premier autoload ; le catalogue d'armes est dans `data/weapon_database.tres`.
+- Origine et licence CC0 de tous les assets vérifiées.
 
 ### Ajouté
 - Reprise des sauvegardes v0.1 malgré le déplacement des scènes.
 - Documentation, crédits, modèles GitHub, vérification et export automatiques.
+- Règles communes aux agents dans `AGENTS.md`.
 
 ## [0.1] - 2026-12-19
 
