@@ -11,6 +11,7 @@ required_floor = 2
 prerequisite_quest_id = "quest_f2_warrior"
 target_id = "skeleton_mage"
 required_amount = 4
+reward_sp_id = "sp_assassin"
 reward_gold = 160
 reward_xp = 500
 metadata/_custom_type_script = "uid://csn3a4lowl46c"

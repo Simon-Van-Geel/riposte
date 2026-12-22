@@ -16,6 +16,7 @@ const SP_FOLDER: String = "res://data/sps/"
 const DEFAULT_SP_PATHS: PackedStringArray = [
 	"res://data/sps/sp_guerrier.tres",
 	"res://data/sps/sp_mage.tres",
+	"res://data/sps/sp_assassin.tres",
 ]
 
 # ── State ────────────────────────────────────────────────

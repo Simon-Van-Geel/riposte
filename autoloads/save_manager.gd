@@ -270,9 +270,9 @@ func load_game() -> bool:
 	if not player_dict.has("xp"):
 		_grant_past_quest_xp()
 
-	var has_sp_section: bool = data.has("sp") and data["sp"] is Dictionary
-	var sp_dict: Dictionary = data["sp"] as Dictionary if has_sp_section else {}
-	_restore_sps(sp_dict, has_sp_section)
+	var raw_sps: Variant = data.get("sp", {})
+	var sp_dict: Dictionary = raw_sps as Dictionary if raw_sps is Dictionary else {}
+	_restore_sps(sp_dict)
 
 	if not _has_music_volume_in_settings():
 		var saved_music_vol: float = _to_float(data.get("music_volume", DEFAULT_MUSIC_VOLUME), DEFAULT_MUSIC_VOLUME)
@@ -619,7 +619,7 @@ func _restore_quests(quest_data: Dictionary) -> void:
 	QuestManager.quests_restored.emit()
 
 
-func _restore_sps(sp_data: Dictionary, has_sp_section: bool = true) -> void:
+func _restore_sps(sp_data: Dictionary) -> void:
 	if SPManager.is_sp_active():
 		SPManager.deactivate_sp()
 
@@ -635,14 +635,14 @@ func _restore_sps(sp_data: Dictionary, has_sp_section: bool = true) -> void:
 				SPManager.unlocked_sps.append(sp)
 				SPManager.sp_unlocked.emit(sp)
 
-	if not has_sp_section:
-		for quest: QuestData in QuestManager.get_completed_quests():
-			if quest == null or quest.reward_sp_id.is_empty():
-				continue
-			var reward_sp: SPData = _resolve_sp_entry(quest.reward_sp_id)
-			if reward_sp != null and not SPManager.is_sp_unlocked(reward_sp.sp_id):
-				SPManager.unlocked_sps.append(reward_sp)
-				SPManager.sp_unlocked.emit(reward_sp)
+	# Une quête déjà rendue donne sa carte, même si la récompense a été ajoutée après la sauvegarde.
+	for quest: QuestData in QuestManager.get_completed_quests():
+		if quest == null or quest.reward_sp_id.is_empty():
+			continue
+		var reward_sp: SPData = _resolve_sp_entry(quest.reward_sp_id)
+		if reward_sp != null and not SPManager.is_sp_unlocked(reward_sp.sp_id):
+			SPManager.unlocked_sps.append(reward_sp)
+			SPManager.sp_unlocked.emit(reward_sp)
 
 	var selected_sp_id: String = _as_string(sp_data.get("selected_sp_id", ""))
 	if SPManager.unlocked_sps.is_empty():
@@ -664,6 +664,10 @@ func _restore_sps(sp_data: Dictionary, has_sp_section: bool = true) -> void:
 
 	SPManager.selected_sp_index = target_index
 	SPManager.selected_sp_changed.emit(SPManager.unlocked_sps[SPManager.selected_sp_index])
+
+	var active_sp_id: String = _as_string(sp_data.get("active_sp_id", ""))
+	if SPManager.is_sp_unlocked(active_sp_id):
+		SPManager.toggle_sp(active_sp_id)
 
 
 # ── Resolution & utility helpers ─────────────────────────

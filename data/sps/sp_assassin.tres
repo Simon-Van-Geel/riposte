@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SPData" format=3]
+
+[ext_resource type="Script" path="res://resources/sp_data.gd" id="1_spdata"]
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="2_skilldata"]
+[ext_resource type="Resource" path="res://data/skills/skill_pas_ombre.tres" id="3_pas_ombre"]
+[ext_resource type="Resource" path="res://data/skills/skill_marque.tres" id="4_marque"]
+
+[resource]
+script = ExtResource("1_spdata")
+sp_id = "sp_assassin"
+sp_name = "SP3 Assassin"
+damage_multiplier = 1.4
+speed_multiplier = 1.35
+sp_color = Color(0.6, 0.3, 0.9, 1)
+tint_color = Color(0.6, 0.3, 0.9, 1)
+skills = Array[ExtResource("2_skilldata")]([ExtResource("3_pas_ombre"), ExtResource("4_marque")])
