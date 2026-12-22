@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/npcs/npc.gd" id="1_npc"]
+[ext_resource type="PackedScene" path="res://assets/models/npcs/Mage.glb" id="2_model"]
+[ext_resource type="Animation" uid="uid://cj2sb5qqoe0nr" path="res://assets/models/players/anims/Idle_A.res" id="3_idle_anim"]
+[ext_resource type="Script" path="res://ui/quest_indicator.gd" id="4_quest_indicator"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_npc"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_interaction"]
+radius = 2.8
+
+[node name="NPC" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_npc")
+idle_anim_resource = ExtResource("3_idle_anim")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_npc")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="Model" parent="VisualRoot" instance=ExtResource("2_model")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="VisualRoot/Model"]
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.96, 0.85, 1)
+outline_modulate = Color(0, 0, 0, 1)
+text = "Maître des Quêtes"
+font_size = 72
+outline_size = 18
+
+[node name="QuestIndicator" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+script = ExtResource("4_quest_indicator")
+
+[node name="InteractionZone" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("SphereShape3D_interaction")

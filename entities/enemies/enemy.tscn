@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://b1vhxm0rau3h6"]
+
+[ext_resource type="Script" uid="uid://dnnhaw5q8cw4x" path="res://entities/enemies/enemy.gd" id="1_f3frg"]
+[ext_resource type="Script" uid="uid://b2dyqovnqdsqy" path="res://combat/health_component.gd" id="2_c481b"]
+[ext_resource type="Script" uid="uid://dtxo46c5n8bb7" path="res://ui/floating_health_bar.gd" id="3_isk2f"]
+[ext_resource type="PackedScene" uid="uid://ilvn1nqlxm7d" path="res://assets/models/enemies/Blob/Mushnub.gltf" id="4_mushnub"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_hngbl"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rywg0"]
+bg_color = Color(0.05, 0.05, 0.06, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j3psd"]
+bg_color = Color(0.78, 0.08, 0.12, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hngbl"]
+radius = 6.0
+
+[node name="Ennemy" type="CharacterBody3D" unique_id=839232556 node_paths=PackedStringArray("visual_root")]
+collision_layer = 4
+script = ExtResource("1_f3frg")
+visual_root = NodePath("VisualRoot")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=905139306]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CylinderShape3D_hngbl")
+
+[node name="VisualRoot" type="Node3D" parent="." unique_id=1557147484]
+
+[node name="Model" parent="VisualRoot" unique_id=1528372971 instance=ExtResource("4_mushnub")]
+transform = Transform3D(-0.6, 0, -9.059749e-08, 0, 0.6, 0, 9.059749e-08, 0, -0.6, 0, 0, 0)
+
+[node name="HealthComponent" type="Node" parent="." unique_id=1765878965]
+script = ExtResource("2_c481b")
+
+[node name="FloatingHealth" type="Node3D" parent="." unique_id=2042177546 node_paths=PackedStringArray("health_component", "viewport", "health_bar", "health_sprite")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+script = ExtResource("3_isk2f")
+health_component = NodePath("../HealthComponent")
+viewport = NodePath("HealthViewport")
+health_bar = NodePath("HealthViewport/HealthBar")
+health_sprite = NodePath("HealthSprite")
+
+[node name="HealthViewport" type="SubViewport" parent="FloatingHealth" unique_id=232673283]
+transparent_bg = true
+size = Vector2i(200, 25)
+
+[node name="HealthBar" type="ProgressBar" parent="FloatingHealth/HealthViewport" unique_id=433232214]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_rywg0")
+theme_override_styles/fill = SubResource("StyleBoxFlat_j3psd")
+max_value = 45.0
+value = 45.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="FloatingHealth/HealthViewport/HealthBar" unique_id=2090183199]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "45/45"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HealthSprite" type="Sprite3D" parent="FloatingHealth" unique_id=496673573]
+billboard = 1
+no_depth_test = true
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=1557139460]
+
+[node name="AggroZone" type="Area3D" parent="." unique_id=126329789]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AggroZone" unique_id=256058046]
+shape = SubResource("SphereShape3D_hngbl")
+
+[connection signal="died" from="HealthComponent" to="." method="_on_health_component_died"]

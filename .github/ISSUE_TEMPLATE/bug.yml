@@ -1,0 +1,29 @@
+name: Bug
+description: Signaler un problème dans le jeu
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Que se passe-t-il ?
+      description: Décris le problème et ce que tu attendais à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Étapes pour le reproduire
+      placeholder: |
+        1. Aller à l'étage 1
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version du jeu
+      placeholder: v0.1
+  - type: textarea
+    id: complements
+    attributes:
+      label: Captures ou journaux

@@ -1,0 +1,57 @@
+name: Export Windows
+
+# Publie une release à chaque tag v*. Sur une PR qui touche à l'export, construit sans publier.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - tools/install_godot.sh
+      - export_presets.cfg
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.local/share/godot/export_templates
+          key: godot-templates-windows-${{ env.GODOT_VERSION }}
+      - name: Installer Godot et le modèle d'export
+        run: bash tools/install_godot.sh --with-windows-template
+      - name: Exporter
+        run: |
+          mkdir -p builds/ci
+          godot --headless --path . --import
+          godot --headless --path . --export-release "Windows Desktop" builds/ci/JeuTest.exe
+          test -s builds/ci/JeuTest.exe
+          cd builds/ci && zip JeuTest-windows.zip JeuTest.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: JeuTest-windows
+          path: builds/ci/JeuTest-windows.zip
+          retention-days: 7
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: JeuTest-windows
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" JeuTest-windows.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes

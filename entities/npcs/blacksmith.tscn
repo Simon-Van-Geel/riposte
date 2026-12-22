@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/npcs/blacksmith.gd" id="1_blacksmith"]
+[ext_resource type="PackedScene" path="res://assets/models/npcs/Barbarian.glb" id="2_model"]
+[ext_resource type="Animation" uid="uid://cj2sb5qqoe0nr" path="res://assets/models/players/anims/Idle_A.res" id="3_idle_anim"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_blacksmith"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_anvil"]
+albedo_color = Color(0.24, 0.25, 0.28, 1)
+metallic = 0.7
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_anvil_base"]
+material = SubResource("StandardMaterial3D_anvil")
+size = Vector3(0.55, 0.45, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_anvil_top"]
+material = SubResource("StandardMaterial3D_anvil")
+size = Vector3(0.9, 0.22, 0.45)
+
+[sub_resource type="PrismMesh" id="PrismMesh_anvil_horn"]
+material = SubResource("StandardMaterial3D_anvil")
+size = Vector3(0.35, 0.35, 0.35)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_interaction"]
+radius = 3.0
+
+[node name="Blacksmith" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_blacksmith")
+idle_anim_resource = ExtResource("3_idle_anim")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_blacksmith")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="Model" parent="VisualRoot" instance=ExtResource("2_model")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="VisualRoot/Model"]
+
+[node name="Anvil" type="Node3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.05)
+
+[node name="AnvilBase" type="MeshInstance3D" parent="VisualRoot/Anvil"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+mesh = SubResource("BoxMesh_anvil_base")
+
+[node name="AnvilTop" type="MeshInstance3D" parent="VisualRoot/Anvil"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+mesh = SubResource("BoxMesh_anvil_top")
+
+[node name="AnvilHorn" type="MeshInstance3D" parent="VisualRoot/Anvil"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.58, 0.58, 0)
+mesh = SubResource("PrismMesh_anvil_horn")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+pixel_size = 0.0055
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.96, 0.85, 1)
+outline_modulate = Color(0, 0, 0, 1)
+text = "Forgeron
+Arme +0 | Armure +0"
+font_size = 64
+outline_size = 16
+
+[node name="InteractionZone" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("SphereShape3D_interaction")

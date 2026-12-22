@@ -1,0 +1,443 @@
+[gd_scene format=3 uid="uid://bjqhi1koqqxj3"]
+
+[ext_resource type="Script" uid="uid://dd2jgopf5boa1" path="res://ui/main_menu.gd" id="1_main_menu"]
+[ext_resource type="Script" path="res://world/scene_music.gd" id="2_scene_music"]
+
+[sub_resource type="Gradient" id="Gradient_bg"]
+colors = PackedColorArray(0.05, 0.07, 0.12, 1, 0.02, 0.025, 0.045, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_bg"]
+gradient = SubResource("Gradient_bg")
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_main_panel"]
+content_margin_left = 26.0
+content_margin_top = 24.0
+content_margin_right = 26.0
+content_margin_bottom = 24.0
+bg_color = Color(0.06, 0.07, 0.1, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.28, 0.38, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.11, 0.13, 0.19, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.26, 0.31, 0.42, 0.85)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08, 0.1, 0.15, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.42, 0.58, 0.9)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.16, 0.2, 0.29, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.48, 0.65, 0.95)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disabled"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.07, 0.08, 0.12, 0.65)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16, 0.19, 0.26, 0.55)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.68, 0.92, 0.95)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quit_normal"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.2, 0.05, 0.07, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.16, 0.2, 0.85)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quit_pressed"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.14, 0.03, 0.05, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.2, 0.24, 0.9)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quit_hover"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.29, 0.07, 0.1, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.68, 0.24, 0.29, 0.95)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sub_panel"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.04, 0.05, 0.08, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.18, 0.21, 0.3, 0.7)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_bg"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.08, 0.09, 0.13, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_fill"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.26, 0.56, 0.85, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_highlight"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.36, 0.68, 0.96, 0.98)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="MainMenu" type="Control" unique_id=1444933653]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main_menu")
+
+[node name="Background" type="TextureRect" parent="." unique_id=125090595]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_bg")
+expand_mode = 1
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1225714350]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainPanel" type="PanelContainer" parent="CenterContainer" unique_id=337705049]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_main_panel")
+
+[node name="MainVBox" type="VBoxContainer" parent="CenterContainer/MainPanel" unique_id=1854467831]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderVBox" type="VBoxContainer" parent="CenterContainer/MainPanel/MainVBox" unique_id=168063508]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/MainPanel/MainVBox/HeaderVBox" unique_id=1170110939]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 32
+text = "JEU DE FOU!!!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/MainPanel/MainVBox/HeaderVBox" unique_id=2018757197]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "(nn c juste 1 test)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TitleSeparator" type="HSeparator" parent="CenterContainer/MainPanel/MainVBox" unique_id=2140441432]
+layout_mode = 2
+
+[node name="MenuButtonsVBox" type="VBoxContainer" parent="CenterContainer/MainPanel/MainVBox" unique_id=135026967]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ContinueButton" type="Button" parent="CenterContainer/MainPanel/MainVBox/MenuButtonsVBox" unique_id=494512241]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "Continuer"
+
+[node name="NewGameButton" type="Button" parent="CenterContainer/MainPanel/MainVBox/MenuButtonsVBox" unique_id=1911691242]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "Nouvelle partie"
+
+[node name="OptionsButton" type="Button" parent="CenterContainer/MainPanel/MainVBox/MenuButtonsVBox" unique_id=527189619]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "Options"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/MainPanel/MainVBox/MenuButtonsVBox" unique_id=1182059292]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_quit_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_quit_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_quit_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "Quitter"
+
+[node name="OptionsVBox" type="VBoxContainer" parent="CenterContainer/MainPanel/MainVBox" unique_id=654005199]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="OptionsTitleLabel" type="Label" parent="CenterContainer/MainPanel/MainVBox/OptionsVBox" unique_id=208742440]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.92, 0.97, 1)
+theme_override_font_sizes/font_size = 18
+text = "Options"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AudioPanel" type="PanelContainer" parent="CenterContainer/MainPanel/MainVBox/OptionsVBox" unique_id=245564929]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sub_panel")
+
+[node name="AudioVBox" type="VBoxContainer" parent="CenterContainer/MainPanel/MainVBox/OptionsVBox/AudioPanel" unique_id=1948060174]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="MasterVolumeLabel" type="Label" parent="CenterContainer/MainPanel/MainVBox/OptionsVBox/AudioPanel/AudioVBox" unique_id=1294834001]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.89, 0.95, 1)
+theme_override_font_sizes/font_size = 14
+text = "Volume Général : 100%"
+
+[node name="MasterSlider" type="HSlider" parent="CenterContainer/MainPanel/MainVBox/OptionsVBox/AudioPanel/AudioVBox" unique_id=1866056271]
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxFlat_slider_bg")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_highlight")
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="SfxVolumeLabel" type="Label" parent="CenterContainer/MainPanel/MainVBox/OptionsVBox/AudioPanel/AudioVBox" unique_id=1590916661]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.89, 0.95, 1)
+theme_override_font_sizes/font_size = 14
+text = "Volume Effets (SFX) : 100%"
+
+[node name="SfxSlider" type="HSlider" parent="CenterContainer/MainPanel/MainVBox/OptionsVBox/AudioPanel/AudioVBox" unique_id=86310780]
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxFlat_slider_bg")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_highlight")
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="MusicVolumeLabel" type="Label" parent="CenterContainer/MainPanel/MainVBox/OptionsVBox/AudioPanel/AudioVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.89, 0.95, 1)
+theme_override_font_sizes/font_size = 14
+text = "Volume Musique : 70%"
+
+[node name="MusicSlider" type="HSlider" parent="CenterContainer/MainPanel/MainVBox/OptionsVBox/AudioPanel/AudioVBox"]
+layout_mode = 2
+theme_override_styles/slider = SubResource("StyleBoxFlat_slider_bg")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_highlight")
+max_value = 1.0
+step = 0.05
+value = 0.7
+
+[node name="OptionsBackButton" type="Button" parent="CenterContainer/MainPanel/MainVBox/OptionsVBox" unique_id=116963623]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "Retour"
+
+[node name="ConfirmOverlay" type="ColorRect" parent="." unique_id=197856031]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.015, 0.03, 0.72)
+
+[node name="ConfirmCenter" type="CenterContainer" parent="ConfirmOverlay" unique_id=1513188084]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ConfirmPanel" type="PanelContainer" parent="ConfirmOverlay/ConfirmCenter" unique_id=533820815]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_main_panel")
+
+[node name="ConfirmVBox" type="VBoxContainer" parent="ConfirmOverlay/ConfirmCenter/ConfirmPanel" unique_id=1370895764]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ConfirmTitleLabel" type="Label" parent="ConfirmOverlay/ConfirmCenter/ConfirmPanel/ConfirmVBox" unique_id=703467543]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 18
+text = "Nouvelle partie"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ConfirmMessageLabel" type="Label" parent="ConfirmOverlay/ConfirmCenter/ConfirmPanel/ConfirmVBox" unique_id=1175632031]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.93, 1)
+theme_override_font_sizes/font_size = 14
+text = "Écraser la sauvegarde existante ?"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ConfirmButtonsHBox" type="HBoxContainer" parent="ConfirmOverlay/ConfirmCenter/ConfirmPanel/ConfirmVBox" unique_id=173962846]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ConfirmYesButton" type="Button" parent="ConfirmOverlay/ConfirmCenter/ConfirmPanel/ConfirmVBox/ConfirmButtonsHBox" unique_id=2008670407]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_quit_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_quit_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_quit_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "Oui"
+
+[node name="ConfirmCancelButton" type="Button" parent="ConfirmOverlay/ConfirmCenter/ConfirmPanel/ConfirmVBox/ConfirmButtonsHBox" unique_id=101800203]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "Annuler"
+
+[node name="SceneMusic" type="Node" parent="."]
+script = ExtResource("2_scene_music")
+track_id = &"menu"

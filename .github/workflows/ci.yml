@@ -1,0 +1,28 @@
+name: Vérification
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Installer Godot
+        run: bash tools/install_godot.sh
+      - name: Importer le projet
+        run: |
+          set -o pipefail
+          godot --headless --path . --import 2>&1 | tee import.log
+          ! grep -E '^(SCRIPT )?ERROR|Parse Error' import.log
+      - name: Vérifier scripts, scènes et ressources
+        run: godot --headless --path . --script res://tools/check_project.gd

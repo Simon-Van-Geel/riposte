@@ -1,0 +1,14 @@
+name: Idée
+description: Proposer une amélioration ou une fonctionnalité
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idee
+    attributes:
+      label: Quelle est ton idée ?
+    validations:
+      required: true
+  - type: textarea
+    id: interet
+    attributes:
+      label: Qu'est-ce que ça apporterait au jeu ?
