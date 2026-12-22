@@ -32,6 +32,8 @@ enum State { IDLE, MOVING, CHASING, ATTACKING, DASHING, DODGING }
 const DASH_DURATION: float = 0.15
 const SKILL_VFX_DURATION: float = 0.25
 const HIT_FLASH_DURATION: float = 0.12
+## Distingue les dégâts reçus des dégâts infligés.
+const DAMAGE_TAKEN_COLOR: Color = Color("#ff5a4d")
 const SKILL_PROJECTILE_SCENE: PackedScene = preload("res://combat/skill_projectile.tscn")
 const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage.tscn")
 
@@ -85,7 +87,7 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 @export var anim_idle: String = "Idle_A"
 @export var anim_move: String = "Running_A"
 @export var anim_blend_time: float = 0.15
-## Fondu court : l'élan du coup doit rester visible.
+## Fondu court des coups et de l'esquive : l'élan doit rester visible.
 @export var attack_blend_time: float = 0.05
 
 @export_group("Input Buffering")
@@ -933,7 +935,7 @@ func _spawn_floating_damage(amount: int) -> void:
 		parent_node = get_parent()
 	parent_node.add_child(dmg)
 	dmg.global_position = global_position + Vector3(0.0, 2.0, 0.0)
-	dmg.setup(amount, false)
+	dmg.setup(amount, false, false, DAMAGE_TAKEN_COLOR)
 
 
 # --------------------------------------------------------------------------
@@ -1389,7 +1391,9 @@ func _start_dodge() -> void:
 			and not anim_dodge.is_empty() and anim_player.has_animation(anim_dodge):
 		_is_playing_action_anim = true
 		_dodge_played_anim = true
-		play_anim(String(anim_dodge), true)
+		# Le geste dure exactement le temps de l'esquive.
+		var dodge_anim_speed: float = anim_player.get_animation(anim_dodge).length / _dodge_time_left
+		play_anim(String(anim_dodge), true, dodge_anim_speed, attack_blend_time)
 	else:
 		_apply_dodge_tilt()
 

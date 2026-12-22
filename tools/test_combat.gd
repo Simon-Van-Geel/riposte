@@ -8,6 +8,7 @@ const PLAYER_SCENE: String = "res://entities/player/player.tscn"
 const ENEMY_SCENE: String = "res://entities/enemies/enemy.tscn"
 const BOSS_SWORD: String = "res://data/weapons/sword_floor2_boss.tres"
 const GOLD: Color = Color("#ffd24d")
+const HURT_RED: Color = Color("#ff5a4d")
 const COMBO_SCRIPT: String = "res://combat/combo_tracker.gd"
 const STEP_PATHS: PackedStringArray = [
 	"res://data/attacks/player_slash.tres",
@@ -47,6 +48,8 @@ func _initialize() -> void:
 	await _test_weapon_change_resets()
 	await _test_dodge_cancels_hit()
 	await _test_run_animation_after_hit()
+	await _test_dodge_animation()
+	await _test_player_damage_is_red()
 
 	await _reset_world()
 	# Laisse finir les sons et les effets avant de quitter.
@@ -231,6 +234,31 @@ func _test_run_animation_after_hit() -> void:
 	var anim_player: AnimationPlayer = player.get(&"anim_player")
 	_check(anim_player.current_animation == "Running_A",
 		"course sans glisser après un coup : %s" % anim_player.current_animation)
+
+
+# ── Esquive et dégâts reçus ──────────────────────────────
+
+func _test_dodge_animation() -> void:
+	var player: Node3D = await _spawn_player()
+	var visual_root: Node3D = player.get(&"visual_root")
+	var tilt: float = visual_root.rotation.x
+	player.call(&"_start_dodge")
+	await process_frame
+	var anim_player: AnimationPlayer = player.get(&"anim_player")
+	_check(anim_player.current_animation == "Dodge_Forward",
+		"animation d'esquive : %s" % anim_player.current_animation)
+	_check(is_equal_approx(visual_root.rotation.x, tilt), "plus d'inclinaison de secours pendant l'esquive")
+	await create_timer(0.5).timeout
+	_check(anim_player.current_animation == "Idle_A",
+		"retour au repos après l'esquive : %s" % anim_player.current_animation)
+
+
+func _test_player_damage_is_red() -> void:
+	var player: Node3D = await _spawn_player()
+	player.get_node("HealthComponent").call(&"take_damage", 10)
+	var labels: Array[Node] = _world.find_children("*", "Label3D", false, false)
+	_check(labels.size() == 1 and (labels[0] as Label3D).modulate.is_equal_approx(HURT_RED),
+		"dégâts reçus affichés en rouge")
 
 
 # ── Outils ───────────────────────────────────────────────
