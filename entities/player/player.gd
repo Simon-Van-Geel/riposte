@@ -75,6 +75,8 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 @export_group("Combat Feel")
 @export var melee_knockback_force: float = 6.0
 @export var skill_knockback_force: float = 8.5
+## Un ennemi à cette distance du curseur compte comme visé par une compétence.
+@export var skill_aim_radius: float = 1.5
 @export var skill_hit_shake: float = 0.40
 @export var skill_hitstop_duration: float = 0.055
 @export var player_hurt_shake: float = 0.35
@@ -759,9 +761,11 @@ func _face_direction(direction: Vector3, delta: float) -> void:
 
 
 func _flat_distance_to(point: Vector3) -> float:
-	var d := point - global_position
-	d.y = 0.0
-	return d.length()
+	return _flat_distance(point, global_position)
+
+
+func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 ## Filet de sécurité : coupe net si on pousse sans avancer.
@@ -1016,6 +1020,14 @@ func _try_use_skill(slot_index: int) -> void:
 	if _state == State.DASHING or _state == State.DODGING:
 		return
 
+	# Une compétence qui vise un ennemi ne part pas, et ne se recharge pas, sans cible.
+	var target_health: HealthComponent = null
+	if skill.skill_type == SkillData.SkillType.MARK:
+		target_health = _find_skill_target(skill.dash_distance, get_viewport().get_mouse_position())
+		if target_health == null:
+			print("[Skill] %s : aucune cible à portée" % skill.skill_name)
+			return
+
 	_skill_cooldowns[cd_key] = skill.cooldown
 
 	match skill.skill_type:
@@ -1027,8 +1039,64 @@ func _try_use_skill(slot_index: int) -> void:
 			_execute_projectile_skill(skill)
 		SkillData.SkillType.TELEPORT:
 			_execute_teleport_skill(skill)
+		SkillData.SkillType.MARK:
+			_execute_mark_skill(skill, target_health)
 
 	skill_used.emit(slot_index, skill.cooldown)
+
+
+## Ennemi visé : sous le curseur, sinon près de lui, sinon celui que le joueur attaque déjà.
+## Renvoie [code]null[/code] si cet ennemi est à plus de [param max_range] mètres.
+func _find_skill_target(max_range: float, screen_pos: Vector2) -> HealthComponent:
+	var health: HealthComponent = _find_enemy_at_cursor(screen_pos)
+	if health == null and _is_target_valid():
+		health = _target_health
+	if health == null:
+		return null
+	var enemy := health.get_parent() as Node3D
+	if enemy == null or _flat_distance_to(enemy.global_position) > max_range:
+		return null
+	return health
+
+
+func _find_enemy_at_cursor(screen_pos: Vector2) -> HealthComponent:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return null
+	var picked: HealthComponent = _pick_enemy(cam, screen_pos)
+	if picked != null:
+		return picked
+
+	var hit: Variant = _get_cursor_plane_hit(screen_pos)
+	if hit == null:
+		return null
+	var cursor: Vector3 = hit as Vector3
+	var nearest: HealthComponent = null
+	var nearest_distance: float = INF
+	for health: HealthComponent in _collect_enemies_in_radius(skill_aim_radius, cursor):
+		var enemy := health.get_parent() as Node3D
+		if enemy == null:
+			continue
+		var distance: float = _flat_distance(enemy.global_position, cursor)
+		if distance <= skill_aim_radius and distance < nearest_distance:
+			nearest = health
+			nearest_distance = distance
+	return nearest
+
+
+func _execute_mark_skill(skill: SkillData, target_health: HealthComponent) -> void:
+	var enemy := target_health.get_parent() as Node3D
+	var color: Color = SPManager.active_sp.sp_color if SPManager.active_sp != null else Color.WHITE
+	target_health.apply_mark(skill.mark_bonus, skill.mark_duration)
+	MarkIndicator.attach(enemy, target_health, color, ground_height)
+	HitVFX.spawn(get_tree().current_scene, enemy.global_position + Vector3(0.0, 1.0, 0.0), color, 1.2)
+	AudioManager.play_sfx("skill_projectile")
+	print("[Skill] %s sur %s ! (+%d %% de dégâts pendant %.1fs)" % [
+		skill.skill_name,
+		enemy.name,
+		roundi(skill.mark_bonus * 100.0),
+		skill.mark_duration,
+	])
 
 
 func _execute_aoe_skill(skill: SkillData) -> void:
@@ -1063,7 +1131,7 @@ func _execute_aoe_skill(skill: SkillData) -> void:
 	])
 
 
-func _collect_enemies_in_radius(radius: float) -> Array[HealthComponent]:
+func _collect_enemies_in_radius(radius: float, center: Vector3 = global_position) -> Array[HealthComponent]:
 	var result: Array[HealthComponent] = []
 
 	# 1. Requête physique sur le layer des ennemis (enemy_mask)
@@ -1073,7 +1141,7 @@ func _collect_enemies_in_radius(radius: float) -> Array[HealthComponent]:
 
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape
-	query.transform = Transform3D(Basis.IDENTITY, global_position)
+	query.transform = Transform3D(Basis.IDENTITY, center)
 	query.collision_mask = enemy_mask
 
 	var hits: Array[Dictionary] = get_world_3d().direct_space_state.intersect_shape(query)
@@ -1088,7 +1156,7 @@ func _collect_enemies_in_radius(radius: float) -> Array[HealthComponent]:
 	# 2. Sécurité via groupe "enemy" (si un ennemi est sur un autre calque physique)
 	for enemy_node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		var enemy_3d := enemy_node as Node3D
-		if enemy_3d == null or _flat_distance_to(enemy_3d.global_position) > radius:
+		if enemy_3d == null or _flat_distance(enemy_3d.global_position, center) > radius:
 			continue
 		var health := _find_health_component(enemy_3d)
 		if health != null and health.current_health > 0 and not result.has(health):
@@ -1319,11 +1387,10 @@ func _spawn_teleport_vfx(world_pos: Vector3) -> void:
 	tween.chain().tween_callback(vfx.queue_free)
 
 
-func _get_cursor_plane_hit() -> Variant:
+func _get_cursor_plane_hit(mouse_pos: Vector2 = get_viewport().get_mouse_position()) -> Variant:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return null
-	var mouse_pos: Vector2 = get_viewport().get_mouse_position()
 	var ray_origin: Vector3 = cam.project_ray_origin(mouse_pos)
 	var ray_dir: Vector3 = cam.project_ray_normal(mouse_pos)
 	var player_plane := Plane(Vector3.UP, global_position.y)

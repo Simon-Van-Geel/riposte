@@ -19,6 +19,13 @@ func _run_tests() -> void:
 	_test_old_save_gets_assassin()
 	_test_active_sp_restored()
 	_test_impossible_active_sp()
+	await _test_mark_raises_damage()
+	await _test_mark_applies_to_melee()
+	await _test_mark_refresh()
+	await _test_mark_stops_while_paused()
+	await _test_mark_ends_with_death()
+	await _test_mark_needs_target()
+	await _test_cursor_targeting()
 	_save.call(&"reset_save")
 
 
@@ -68,6 +75,94 @@ func _test_impossible_active_sp() -> void:
 		_check(_active_id() == "", "aucune spécialisation active avec « %s »" % id)
 
 
+# ── Marque ───────────────────────────────────────────────
+
+func _test_mark_raises_damage() -> void:
+	var health: Node = _health(_spawn_enemy(await _spawn_player(), 100000))
+	health.call(&"apply_mark", 0.3, 5.0)
+	health.call(&"take_damage", 100)
+	await create_timer(4.8).timeout
+	health.call(&"take_damage", 100)
+	await create_timer(0.3).timeout
+	health.call(&"take_damage", 100)
+	_check(_losses == [130, 130, 100], "+30 % pendant 5 s seulement (%s)" % [_losses])
+
+
+func _test_mark_applies_to_melee() -> void:
+	var player: Node3D = await _spawn_player()
+	_equip(BOSS_SWORD)
+	var enemy: Node3D = _spawn_enemy(player, 100000)
+	_health(enemy).call(&"apply_mark", 0.3, 5.0)
+	_engage(player, enemy)
+	await _wait_until(func() -> bool: return not _losses.is_empty(), 1.5)
+	_check(_losses == [68], "la Marque augmente les coups d'épée (%s)" % [_losses])
+
+
+func _test_mark_refresh() -> void:
+	var player: Node3D = await _spawn_player()
+	var enemy: Node3D = _spawn_enemy(player, 100000)
+	var skill: Resource = load("res://data/skills/skill_marque.tres")
+	player.call(&"_execute_mark_skill", skill, _health(enemy))
+	await create_timer(3.0).timeout
+	player.call(&"_execute_mark_skill", skill, _health(enemy))
+	_check(_rings(enemy) == 1, "un seul anneau par ennemi")
+	await create_timer(3.0).timeout
+	_health(enemy).call(&"take_damage", 100)
+	_check(_losses == [130], "relancer la Marque repart pour 5 s, sans cumul (%s)" % [_losses])
+	await create_timer(2.3).timeout
+	_check(_rings(enemy) == 0, "l'anneau disparaît avec la Marque")
+
+
+func _test_mark_stops_while_paused() -> void:
+	var health: Node = _health(_spawn_enemy(await _spawn_player(), 100000))
+	health.call(&"apply_mark", 0.3, 5.0)
+	paused = true
+	await create_timer(6.0).timeout
+	paused = false
+	_check(health.call(&"is_marked"), "la pause arrête la durée de la Marque")
+
+
+func _test_mark_ends_with_death() -> void:
+	var health: Node = _health(_spawn_enemy(await _spawn_player(), 50))
+	health.call(&"apply_mark", 0.3, 5.0)
+	health.call(&"take_damage", 100)
+	_check(not health.call(&"is_marked"), "la mort retire la Marque")
+
+
+func _test_mark_needs_target() -> void:
+	var player: Node3D = await _spawn_player()
+	_activate(ASSASSIN)
+	player.call(&"_try_use_skill", 1)
+	_check(_cooldown(player, 1) == 0.0, "sans cible, la Marque reste prête")
+	var enemy: Node3D = _spawn_enemy(player, 100000)
+	enemy.position.z = -9.0
+	_engage(player, enemy)
+	player.call(&"_try_use_skill", 1)
+	_check(_cooldown(player, 1) == 0.0 and not _health(enemy).call(&"is_marked"), "cible à 9 m : hors de portée")
+	enemy.position.z = -7.0
+	player.call(&"_try_use_skill", 1)
+	_check(_cooldown(player, 1) == 8.0 and _health(enemy).call(&"is_marked"), "cible à 7 m : marquée")
+	_check(player.get(&"_target") == enemy, "la Marque ne coupe pas l'attaque en cours")
+
+
+func _test_cursor_targeting() -> void:
+	var player: Node3D = await _spawn_player()
+	var locked: Node3D = _spawn_enemy(player, 100000)
+	var aimed: Node3D = _spawn_enemy(player, 100000)
+	aimed.position = Vector3(4.0, 1.0, -3.0)
+	_engage(player, locked)
+	await physics_frame
+	await physics_frame
+	var camera: Camera3D = player.get_node("Camera3D")
+	var on_enemy: Vector2 = camera.unproject_position(aimed.global_position)
+	var near_enemy: Vector2 = camera.unproject_position(aimed.global_position + Vector3(1.2, 0.0, 0.0))
+	var on_ground: Vector2 = camera.unproject_position(Vector3(-5.0, 1.0, 4.0))
+	_check(player.call(&"_find_skill_target", 8.0, on_enemy) == _health(aimed), "l'ennemi sous le curseur est visé")
+	_check(player.call(&"_find_skill_target", 8.0, near_enemy) == _health(aimed), "l'ennemi proche du curseur est visé")
+	_check(player.call(&"_find_skill_target", 8.0, on_ground) == _health(locked), "sinon, l'ennemi déjà attaqué")
+	_check(player.call(&"_find_skill_target", 3.0, on_enemy) == null, "viser trop loin ne touche pas un autre ennemi")
+
+
 # ── Outils ───────────────────────────────────────────────
 
 func _activate(sp_id: String) -> void:
@@ -83,3 +178,15 @@ func _active_id() -> String:
 
 func _unlocked_ids() -> Array:
 	return (_sps.get(&"unlocked_sps") as Array).map(func(sp: Resource) -> String: return sp.get(&"sp_id"))
+
+
+func _health(enemy: Node) -> Node:
+	return enemy.get_node("HealthComponent")
+
+
+func _cooldown(player: Node, slot: int) -> float:
+	return player.call(&"get_skill_cooldown_left", slot)
+
+
+func _rings(enemy: Node) -> int:
+	return enemy.find_children("MarkIndicator*", "", false, false).size()
