@@ -18,6 +18,7 @@ const COLOR_SKILL_READY: Color = Color(0.45, 0.95, 0.55, 1.0)
 const COLOR_SKILL_CD: Color = Color(0.95, 0.55, 0.35, 1.0)
 const COLOR_POTION_READY: Color = Color(0.92, 0.92, 0.95, 1.0)
 const COLOR_POTION_EMPTY: Color = Color(0.65, 0.65, 0.70, 1.0)
+const SP_UNLOCK_HOLD_DURATION: float = 6.0
 const LEVEL_UP_HOLD_DURATION: float = 2.2
 const LEVEL_UP_FADE_DURATION: float = 0.6
 const DODGE_COOLDOWN_ALPHA: float = 0.65
@@ -32,6 +33,8 @@ const DODGE_READY_TWEEN_DURATION: float = 0.18
 @onready var xp_label: Label = $RootControl/XPBar/XPLabel
 @onready var points_reminder: Label = $RootControl/PointsReminder
 @onready var level_up_panel: PanelContainer = $RootControl/LevelUpPanel
+@onready var sp_unlock_panel: PanelContainer = $RootControl/SPUnlockPanel
+@onready var sp_unlock_label: Label = $RootControl/SPUnlockPanel/SPUnlockLabel
 @onready var level_up_label: Label = $RootControl/LevelUpPanel/LevelUpLabel
 @onready var quest_title_label: Label = $RootControl/QuestPanel/QuestVBox/QuestTitleLabel
 @onready var quest_status_label: Label = $RootControl/QuestPanel/QuestVBox/QuestStatusLabel
@@ -72,6 +75,7 @@ var _was_potion_on_cd: bool = false
 var _active_boss: Node = null
 var _save_notif_tween: Tween = null
 var _level_up_tween: Tween = null
+var _sp_unlock_tween: Tween = null
 var _dodge_key_text: String = "Espace"
 var _was_dodge_on_cd: bool = false
 var _dodge_ready_tween: Tween = null
@@ -96,6 +100,7 @@ func _ready() -> void:
 		QuestManager.quests_restored.connect(_refresh_quest_display)
 
 	SPManager.sp_unlocked.connect(_on_sp_unlocked)
+	SPManager.sp_gained.connect(_announce_new_sps)
 	SPManager.sp_toggled.connect(_on_sp_toggled)
 	SPManager.selected_sp_changed.connect(_on_selected_sp_changed)
 	InventoryManager.resource_changed.connect(_on_resource_changed)
@@ -122,6 +127,7 @@ func _ready() -> void:
 	_refresh_sp_display()
 	_refresh_skill_bar()
 	_refresh_gear_display()
+	_announce_new_sps()
 
 	dodge_indicator.pivot_offset = dodge_indicator.custom_minimum_size * 0.5
 	dodge_key_label.text = _dodge_key_text
@@ -453,6 +459,25 @@ func _on_leveled_up(new_level: int) -> void:
 	_level_up_tween.tween_interval(LEVEL_UP_HOLD_DURATION)
 	_level_up_tween.tween_property(level_up_panel, "modulate:a", 0.0, LEVEL_UP_FADE_DURATION)
 	_level_up_tween.tween_callback(level_up_panel.hide)
+
+
+## Affiche les spécialisations gagnées, y compris celles reçues au chargement.
+func _announce_new_sps() -> void:
+	var sps: Array[SPData] = SPManager.take_unannounced_sps()
+	if sps.is_empty():
+		return
+	if _sp_unlock_tween != null and _sp_unlock_tween.is_valid():
+		_sp_unlock_tween.kill()
+	var names: PackedStringArray = []
+	for sp: SPData in sps:
+		names.append("%s débloquée !" % sp.sp_name)
+	sp_unlock_label.text = "\n".join(names) + "\n[R] Choisir | [T] Activer"
+	sp_unlock_panel.modulate.a = 1.0
+	sp_unlock_panel.visible = true
+	_sp_unlock_tween = create_tween()
+	_sp_unlock_tween.tween_interval(SP_UNLOCK_HOLD_DURATION)
+	_sp_unlock_tween.tween_property(sp_unlock_panel, "modulate:a", 0.0, LEVEL_UP_FADE_DURATION)
+	_sp_unlock_tween.tween_callback(sp_unlock_panel.hide)
 
 
 func _on_potions_changed(_current: int, _max_val: int) -> void:

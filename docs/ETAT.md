@@ -4,7 +4,7 @@
 > **À mettre à jour dans chaque pull request** qui change l'avancement, l'architecture ou une façon de travailler.
 > Les règles du jeu sont dans [GDD.md](GDD.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 22/12/2026** (niveaux et fiche personnage).
+**Dernière mise à jour : 22/12/2026** (spécialisation Assassin).
 
 ## 1. Où en est le projet
 
@@ -14,7 +14,8 @@
 | Mise en place | ✅ fait | Dossiers rangés par domaine, licences vérifiées, vérification et export automatiques, règles des agents |
 | 6. Combat | ✅ fait | Enchaînement de trois coups, épée en main, esquive animée, attaque des squelettes, test automatique du combat |
 | 6.1 Niveaux et fiche personnage | ✅ fait | Expérience, 20 niveaux, points à répartir entre quatre statistiques sur la touche C, reprise des anciennes parties, test automatique de la progression |
-| 6.2 et suivants. Mécaniques | ⬜ à choisir | Inventaire et consommables variés, mini-carte ou boussole, ou troisième spécialisation (Assassin ou Archer, par exemple) |
+| 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
+| 6.3 et suivants. Mécaniques | ⬜ à choisir | Inventaire et consommables variés, mini-carte ou boussole, ou Archer (aucune animation de tir dans les packs actuels) |
 | Étage 3 | ⬜ prévu | Nouveau biome très contrasté, sa ville, ses quêtes et un nouveau type d'ennemi |
 | Équilibrage global | ⬜ prévu | Or, PV des boss, cumul améliorations + spécialisation + statistiques. À faire une fois les mécaniques fixées. L'étage 1 fini avec ses quêtes mène déjà au niveau 6, pour un niveau conseillé de 4 à l'étage 2 |
 | Habillage | ⬜ prévu | Remplacer les formes géométriques des donjons par des décors 3D CC0 cohérents avec KayKit |
@@ -22,15 +23,13 @@
 
 ### Petits travaux en attente
 
-- Animations de blessure et de mort du joueur, animation de sort du mage.
+- Animation de sort du mage.
 - Sons de pas et de mort.
 
 ### Défauts connus
 
-- Le nom du deuxième boss s'affiche « Seigneur Squelette] », avec un crochet en trop (`entities/bosses/boss_skeleton_lord.gd`, `boss_display_name`).
 - La description de la quête des shrooms annonce 7 ennemis, le jeu en demande 5.
 - Vaincre le Seigneur Squelette débloque l'étage 3, qui n'existe pas encore. Son portail ramène au village.
-- La spécialisation active n'est pas rétablie au chargement : `save_manager.gd` écrit `active_sp_id`, mais ne le relit pas. Le joueur doit appuyer de nouveau sur T.
 
 ## 2. Carte du code
 
@@ -54,11 +53,12 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 |---|---|
 | Déplacement, attaque, esquive, compétences du joueur | `entities/player/player.gd` |
 | Enchaînement des coups et réglage de chaque coup | `combat/combo_tracker.gd`, `resources/attack_step.gd`, `data/attacks/` |
-| Épée en main et sa couleur | `combat/held_sword.gd` |
+| Arme en main et sa couleur | `combat/held_sword.gd` |
 | Dégâts, vitesse et amélioration de l'arme | `combat/weapon_manager.gd` |
 | Niveaux, expérience et points des statistiques | `autoloads/player_state.gd`, `resources/progression_data.gd` |
 | Fiche personnage | `ui/character_sheet.gd` |
 | Points de vie et réception des dégâts | `combat/health_component.gd` |
+| Marque de l'Assassin | `combat/health_component.gd` (dégâts), `combat/mark_indicator.gd` (anneau) |
 | Secousses et pauses à l'impact | `combat/combat_juice.gd` |
 | Zones d'alerte au sol | `combat/attack_telegraph.gd` |
 | Ennemis au corps à corps et à distance | `entities/enemies/enemy.gd`, `enemy_ranged.gd` |
@@ -68,7 +68,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Barres, niveau, compétences et quêtes à l'écran | `ui/hud.gd` |
 | Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
-| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd` |
+| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd` |
 
 ## 3. Recettes
 

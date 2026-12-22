@@ -36,3 +36,8 @@ jobs:
           set -o pipefail
           godot --headless --fixed-fps 60 --path . --script res://tools/test_progression.gd 2>&1 | tee progression.log
           ! grep 'SCRIPT ERROR' progression.log
+      - name: Tester l'Assassin
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 --path . --script res://tools/test_assassin.gd 2>&1 | tee assassin.log
+          ! grep 'SCRIPT ERROR' assassin.log

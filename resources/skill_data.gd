@@ -4,7 +4,8 @@
 class_name SkillData
 extends Resource
 
-enum SkillType { AOE, DASH, PROJECTILE, TELEPORT }
+## À compléter par la fin : les ressources enregistrent le numéro.
+enum SkillType { AOE, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK }
 
 # ── Identity ─────────────────────────────────────────────
 ## Unique identifier for this skill.
@@ -26,8 +27,14 @@ enum SkillType { AOE, DASH, PROJECTILE, TELEPORT }
 ## Horizontal hit radius in meters (used by AOE skills).
 @export_range(0.5, 30.0, 0.25, "suffix:m") var radius: float = 4.0
 
-## Travel distance in meters (used by DASH and TELEPORT skills).
+## Travel distance in meters (DASH, TELEPORT), or targeting range (SHADOW_STEP, MARK).
 @export_range(0.5, 30.0, 0.25, "suffix:m") var dash_distance: float = 5.0
 
 ## Flight speed in m/s (used by PROJECTILE skills).
 @export_range(1.0, 60.0, 0.5, "suffix:m/s") var projectile_speed: float = 18.0
+
+## Part de dégâts en plus reçue par la cible (MARK) : 0,3 = +30 %.
+@export_range(0.0, 5.0, 0.05) var mark_bonus: float = 0.3
+
+## Durée de la Marque sur la cible (MARK).
+@export_range(0.1, 60.0, 0.1, "suffix:s") var mark_duration: float = 5.0
