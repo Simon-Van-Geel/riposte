@@ -62,11 +62,14 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 ## Fréquence de recalcul du chemin pendant la poursuite (cible mobile).
 @export var repath_interval: float = 0.25
 
+## Coups enchaînés automatiquement, dans l'ordre.
+@export var attack_steps: Array[AttackStep] = []
+## Temps laissé après le délai d'un coup avant de repartir du premier.
+@export var combo_grace_time: float = 0.6
+
 @export_group("Combat Feel")
 @export var melee_knockback_force: float = 6.0
 @export var skill_knockback_force: float = 8.5
-@export var melee_hit_shake: float = 0.25
-@export var melee_hitstop_duration: float = 0.04
 @export var skill_hit_shake: float = 0.40
 @export var skill_hitstop_duration: float = 0.055
 @export var player_hurt_shake: float = 0.35
@@ -81,10 +84,9 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 @export_group("Animations")
 @export var anim_idle: String = "Idle_A"
 @export var anim_move: String = "Running_A"
-@export var anim_attack: String = ""
 @export var anim_blend_time: float = 0.15
-@export var anim_attack_speed: float = 2.0
-@export var attack_hit_delay: float = 0.2
+## Fondu court : l'élan du coup doit rester visible.
+@export var attack_blend_time: float = 0.05
 
 @export_group("Input Buffering")
 @export var attack_buffer_time: float = 0.18
@@ -147,6 +149,7 @@ var _dash_hit_radius: float = 1.6
 var _dash_direction: Vector3 = Vector3.FORWARD
 var _dash_hit_targets: Array[HealthComponent] = []
 var _attack_sequence_id: int = 0
+var _combo: ComboTracker = null
 var _is_attack_in_progress: bool = false
 var _attack_buffer_timer: float = 0.0
 var _buffered_attack_target: Node3D = null
@@ -183,6 +186,7 @@ func _ready() -> void:
 
 	_ensure_dodge_input_action()
 
+	_combo = ComboTracker.new(attack_steps.size(), combo_grace_time)
 	weapon_manager.weapon_changed.connect(_on_weapon_changed)
 	_on_weapon_changed(weapon_manager.current_weapon)
 
@@ -265,6 +269,8 @@ func _physics_process(delta: float) -> void:
 			_buffered_attack_target = null
 			_buffered_attack_health = null
 
+	_combo.tick(delta)
+
 	if PlayerState.is_dead:
 		_has_pending_click = false
 		_attack_buffer_timer = 0.0
@@ -311,6 +317,10 @@ func _physics_process(delta: float) -> void:
 
 	if _state == State.MOVING or _state == State.CHASING:
 		_check_stuck(delta)
+
+	# Repartir après un coup coupe la fin du geste, sinon le joueur glisse.
+	if _state == State.MOVING or (_state == State.CHASING and not _is_attack_in_progress):
+		_is_playing_action_anim = false
 
 	if not _is_playing_action_anim:
 		var horizontal_speed: float = Vector2(velocity.x, velocity.z).length()
@@ -558,57 +568,68 @@ func _perform_attack() -> void:
 	_attack_sequence_id += 1
 	var seq_id: int = _attack_sequence_id
 	_is_attack_in_progress = true
-	weapon_manager.start_cooldown()
+	var step: AttackStep = _next_attack_step()
+	var attack_speed: float = weapon_manager.get_current_attack_speed()
+	weapon_manager.start_cooldown(step.interval_mult)
 	AudioManager.play_sfx("swing")
 
-	var played_attack_anim: bool = false
+	var hit_delay: float = 0.0
 	if anim_player != null and is_instance_valid(anim_player) \
-			and not anim_attack.is_empty() and anim_player.has_animation(anim_attack):
+			and not step.animation.is_empty() and anim_player.has_animation(step.animation):
 		_is_playing_action_anim = true
-		play_anim(anim_attack, true, anim_attack_speed)
-		played_attack_anim = true
+		play_anim(step.animation, true, step.get_anim_speed(attack_speed), attack_blend_time)
+		hit_delay = step.get_hit_delay(attack_speed)
 
-	if played_attack_anim and attack_hit_delay > 0.0:
-		await get_tree().create_timer(attack_hit_delay).timeout
+	if hit_delay > 0.0:
+		await get_tree().create_timer(hit_delay).timeout
 		if seq_id != _attack_sequence_id or not is_inside_tree() or PlayerState.is_dead:
 			return
-		if health_component != null and health_component.current_health <= 0:
-			_is_attack_in_progress = false
-			return
 
-	_execute_attack_hit()
+	_execute_attack_hit(step)
 	if seq_id == _attack_sequence_id:
 		_is_attack_in_progress = false
+
+
+## Coup suivant de l'enchaînement ; un coup simple si aucun n'est configuré.
+func _next_attack_step() -> AttackStep:
+	var index: int = _combo.begin_hit()
+	return attack_steps[index] if index < attack_steps.size() else AttackStep.new()
 
 
 func _cancel_attack() -> void:
 	_attack_sequence_id += 1
 	_is_attack_in_progress = false
+	_combo.cancel_hit(weapon_manager.get_cooldown_remaining())
 	if not _dodge_played_anim:
 		_is_playing_action_anim = false
 
 
-func _execute_attack_hit() -> void:
+func _execute_attack_hit(step: AttackStep) -> void:
+	var time_until_next: float = weapon_manager.get_cooldown_remaining()
 	if PlayerState.is_dead or _state == State.DODGING or _state == State.DASHING \
-			or (health_component != null and health_component.current_health <= 0):
+			or (health_component != null and health_component.current_health <= 0) \
+			or not _is_target_valid():
+		_combo.cancel_hit(time_until_next)
 		return
-	if not _is_target_valid():
-		return
+	# Avant les dégâts : la mort de la cible annule l'attaque en cours.
+	_combo.land_hit(time_until_next)
 	var target: Node3D = _target
 	var target_health: HealthComponent = _target_health
 	var hit_pos: Vector3 = target.global_position + Vector3(0.0, 1.0, 0.0)
-	var damage := weapon_manager.get_current_damage()
+	var damage: int = roundi(weapon_manager.get_current_damage() * step.damage_mult)
 	_log("Coup sur %s (%d dégâts)" % [target.name, damage])
 	attacked.emit(target)  # point d'accroche pour animation / sons / VFX
 	HitVFX.spawn(get_tree().current_scene, hit_pos, Color(1.0, 0.92, 0.6), 1.0)
+	if step.is_heavy and target.has_method("mark_next_hit_heavy"):
+		target.mark_next_hit_heavy()
 	# Peut émettre `died` -> _on_target_died() nettoie la cible.
 	target_health.take_damage(damage, self)
 	if is_instance_valid(target) and target.has_method("apply_knockback"):
 		var dir: Vector3 = target.global_position - global_position
 		dir.y = 0.0
-		target.apply_knockback(dir, melee_knockback_force)
-	CombatJuice.shake(melee_hit_shake)
-	CombatJuice.hitstop(melee_hitstop_duration)
+		target.apply_knockback(dir, melee_knockback_force * step.knockback_mult)
+	CombatJuice.shake(step.shake)
+	CombatJuice.hitstop(step.hitstop)
 
 
 func _go_idle() -> void:
@@ -740,6 +761,7 @@ func get_effective_move_speed() -> float:
 
 
 func _on_weapon_changed(weapon: WeaponData) -> void:
+	_combo.reset()
 	held_sword.set_tint(weapon.blade_color if weapon != null else Color.WHITE)
 
 
@@ -775,22 +797,30 @@ func _cache_visual_nodes() -> void:
 			anim_player.animation_finished.connect(_on_animation_finished)
 
 
-func play_anim(anim_name: String, force_restart: bool = false, speed: float = 1.0) -> void:
+func play_anim(anim_name: String, force_restart: bool = false, speed: float = 1.0, blend_time: float = -1.0) -> void:
 	if anim_player == null or not is_instance_valid(anim_player):
 		return
 	if anim_name.is_empty() or not anim_player.has_animation(anim_name):
 		return
+	var blend: float = blend_time if blend_time >= 0.0 else anim_blend_time
 	if anim_player.current_animation == anim_name and anim_player.is_playing():
 		if not force_restart:
 			return
-		anim_player.play(anim_name, anim_blend_time, speed)
+		anim_player.play(anim_name, blend, speed)
 		anim_player.seek(0.0, true)
 		return
-	anim_player.play(anim_name, anim_blend_time, speed)
+	anim_player.play(anim_name, blend, speed)
+
+
+func _is_attack_animation(anim_name: StringName) -> bool:
+	for step: AttackStep in attack_steps:
+		if step.animation == anim_name:
+			return true
+	return false
 
 
 func _on_animation_finished(anim_name: StringName) -> void:
-	if String(anim_name) == anim_attack:
+	if _is_attack_animation(anim_name):
 		_is_playing_action_anim = false
 	elif not anim_dodge.is_empty() and anim_name == anim_dodge:
 		_dodge_played_anim = false
@@ -830,6 +860,7 @@ func reset_transient_state() -> void:
 	_attack_sequence_id += 1
 	_is_attack_in_progress = false
 	stop()
+	_combo.reset()
 	_set_invulnerable(false)
 	_has_pending_click = false
 	_is_playing_action_anim = false

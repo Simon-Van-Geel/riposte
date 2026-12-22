@@ -5,12 +5,23 @@
 extends SceneTree
 
 const PLAYER_SCENE: String = "res://entities/player/player.tscn"
+const ENEMY_SCENE: String = "res://entities/enemies/enemy.tscn"
 const BOSS_SWORD: String = "res://data/weapons/sword_floor2_boss.tres"
 const GOLD: Color = Color("#ffd24d")
+const COMBO_SCRIPT: String = "res://combat/combo_tracker.gd"
+const STEP_PATHS: PackedStringArray = [
+	"res://data/attacks/player_slash.tres",
+	"res://data/attacks/player_stab.tres",
+	"res://data/attacks/player_finisher.tres",
+]
 
 var _failures: int = 0
 var _checked: int = 0
 var _world: Node3D = null
+## Dégâts reçus par l'ennemi de test, dans l'ordre.
+var _losses: Array[int] = []
+## Animation du joueur et position dans celle-ci à chaque impact.
+var _impacts: Array[Dictionary] = []
 
 
 func _initialize() -> void:
@@ -23,8 +34,23 @@ func _initialize() -> void:
 
 	await _test_sword_follows_weapon()
 	await _test_sword_tint_survives_flash()
+	_test_combo_order()
+	_test_combo_resets_after_grace()
+	_test_cancel_keeps_step()
+	_test_grace_frozen_during_windup()
+	_test_land_after_reset()
+	_test_step_totals()
+	_test_step_sync()
+	await _test_three_hits()
+	await _test_target_dies_during_windup()
+	await _test_killing_hit_advances()
+	await _test_weapon_change_resets()
+	await _test_dodge_cancels_hit()
+	await _test_run_animation_after_hit()
 
 	await _reset_world()
+	# Laisse finir les sons et les effets avant de quitter.
+	await create_timer(0.5).timeout
 	print("[test_combat] %d vérifications, %d échec(s)." % [_checked, _failures])
 	quit(1 if _failures > 0 or _checked == 0 else 0)
 
@@ -49,6 +75,162 @@ func _test_sword_tint_survives_flash() -> void:
 	await create_timer(0.3).timeout
 	_check(mesh != null and mesh.material_override == null, "flash retiré de l'épée")
 	_check(_blade_color(player).is_equal_approx(GOLD), "teinte conservée après le flash")
+
+
+# ── Enchaînement : logique ───────────────────────────────
+
+func _test_combo_order() -> void:
+	var combo: RefCounted = _new_combo()
+	if combo == null:
+		return
+	var order: Array[int] = []
+	for i: int in 4:
+		order.append(combo.call(&"begin_hit"))
+		combo.call(&"land_hit", 0.8)
+	_check(order == [0, 1, 2, 0], "coups dans l'ordre 0, 1, 2 puis retour à 0")
+
+
+func _test_combo_resets_after_grace() -> void:
+	var combo: RefCounted = _new_combo()
+	if combo == null:
+		return
+	combo.call(&"begin_hit")
+	combo.call(&"land_hit", 0.8)
+	combo.call(&"tick", 1.39)
+	_check(combo.call(&"begin_hit") == 1, "enchaînement gardé pendant le délai de grâce")
+	combo.call(&"cancel_hit", 0.8)
+	combo.call(&"tick", 1.41)
+	_check(combo.call(&"begin_hit") == 0, "retour au premier coup après le délai de grâce")
+
+
+func _test_cancel_keeps_step() -> void:
+	var combo: RefCounted = _new_combo()
+	if combo == null:
+		return
+	combo.call(&"begin_hit")
+	combo.call(&"land_hit", 0.8)
+	combo.call(&"begin_hit")
+	combo.call(&"cancel_hit", 0.5)
+	combo.call(&"tick", 1.0)
+	_check(combo.call(&"begin_hit") == 1, "un coup annulé ne fait pas avancer l'enchaînement")
+
+
+func _test_grace_frozen_during_windup() -> void:
+	var combo: RefCounted = _new_combo()
+	if combo == null:
+		return
+	combo.call(&"begin_hit")
+	combo.call(&"land_hit", 0.0)
+	combo.call(&"tick", 0.55)
+	combo.call(&"begin_hit")
+	combo.call(&"tick", 0.5)
+	combo.call(&"land_hit", 1.4)
+	_check(combo.call(&"begin_hit") == 2, "le délai de grâce est figé pendant l'élan")
+
+
+func _test_land_after_reset() -> void:
+	var combo: RefCounted = _new_combo()
+	if combo == null:
+		return
+	combo.call(&"begin_hit")
+	combo.call(&"reset")
+	combo.call(&"land_hit", 0.8)
+	_check(combo.call(&"begin_hit") == 0, "une remise à zéro pendant l'élan est conservée")
+
+
+func _test_step_totals() -> void:
+	var damage: float = 0.0
+	var interval: float = 0.0
+	for step: Resource in _load_steps():
+		damage += step.get(&"damage_mult")
+		interval += step.get(&"interval_mult")
+	_check(is_equal_approx(damage, 3.0), "dégâts totaux de trois coups normaux")
+	_check(is_equal_approx(interval, 3.0), "durée totale de trois coups normaux")
+
+
+func _test_step_sync() -> void:
+	for step: Resource in _load_steps():
+		for speed: float in [1.0, 1.2]:
+			var anim_time: float = step.call(&"get_hit_delay", speed) * step.call(&"get_anim_speed", speed)
+			_check(is_equal_approx(anim_time, step.get(&"anim_hit_time")),
+				"%s synchronisé à %.1f coup/s" % [step.get(&"animation"), speed])
+
+
+func _new_combo() -> RefCounted:
+	var exists: bool = ResourceLoader.exists(COMBO_SCRIPT)
+	_check(exists, "ComboTracker disponible")
+	return (load(COMBO_SCRIPT) as GDScript).new(3, 0.6) if exists else null
+
+
+func _load_steps() -> Array[Resource]:
+	var steps: Array[Resource] = []
+	for path: String in STEP_PATHS:
+		if ResourceLoader.exists(path):
+			steps.append(load(path))
+	_check(steps.size() == STEP_PATHS.size(), "trois coups décrits")
+	return steps
+
+
+# ── Enchaînement : en jeu ────────────────────────────────
+
+func _test_three_hits() -> void:
+	var player: Node3D = await _spawn_player()
+	_engage(player, _spawn_enemy(player, 1000))
+	await _wait_until(func() -> bool: return _losses.size() >= 3, 4.0)
+	_check(_losses == [14, 14, 18], "dégâts des trois coups : %s" % [_losses])
+
+	var steps: Array[Resource] = _load_steps()
+	for i: int in mini(_impacts.size(), steps.size()):
+		_check(_impacts[i]["animation"] == String(steps[i].get(&"animation")),
+			"animation du coup %d : %s" % [i + 1, _impacts[i]["animation"]])
+		var gap: float = absf(float(_impacts[i]["position"]) - float(steps[i].get(&"anim_hit_time")))
+		_check(gap < 0.1, "impact du coup %d calé sur l'animation (écart %.2f s)" % [i + 1, gap])
+
+
+func _test_target_dies_during_windup() -> void:
+	var player: Node3D = await _spawn_player()
+	var enemy: Node3D = _spawn_enemy(player, 1000)
+	await _start_second_hit(player, enemy)
+	enemy.get_node("HealthComponent").call(&"take_damage", 5000)
+	await create_timer(0.5).timeout
+	_check(_losses.size() == 2, "aucun coup sur une cible morte pendant l'élan")
+	_check(_next_step(player) == 1, "enchaînement inchangé si la cible meurt pendant l'élan")
+
+
+func _test_killing_hit_advances() -> void:
+	var player: Node3D = await _spawn_player()
+	_engage(player, _spawn_enemy(player, 1))
+	await _wait_until(func() -> bool: return not _losses.is_empty(), 1.5)
+	_check(_losses.size() == 1, "le premier coup tue la cible")
+	_check(_next_step(player) == 1, "un coup mortel fait avancer l'enchaînement")
+
+
+func _test_weapon_change_resets() -> void:
+	var player: Node3D = await _spawn_player()
+	_engage(player, _spawn_enemy(player, 1000))
+	await _wait_until(func() -> bool: return _losses.size() >= 2, 3.0)
+	_equip(BOSS_SWORD)
+	_check(_next_step(player) == 0, "changer d'arme ramène au premier coup")
+
+
+func _test_dodge_cancels_hit() -> void:
+	var player: Node3D = await _spawn_player()
+	await _start_second_hit(player, _spawn_enemy(player, 1000))
+	player.call(&"_start_dodge")
+	await create_timer(0.5).timeout
+	_check(_losses.size() == 1, "l'esquive annule le coup en cours")
+	_check(_next_step(player) == 1, "l'esquive garde l'enchaînement")
+
+
+func _test_run_animation_after_hit() -> void:
+	var player: Node3D = await _spawn_player()
+	_engage(player, _spawn_enemy(player, 1000))
+	await _wait_until(func() -> bool: return not _losses.is_empty(), 1.5)
+	player.call(&"move_to", Vector3(0.0, 0.0, 6.0))
+	await create_timer(0.1).timeout
+	var anim_player: AnimationPlayer = player.get(&"anim_player")
+	_check(anim_player.current_animation == "Running_A",
+		"course sans glisser après un coup : %s" % anim_player.current_animation)
 
 
 # ── Outils ───────────────────────────────────────────────
@@ -81,13 +263,69 @@ func _spawn_player() -> Node3D:
 	ground.add_child(shape)
 	_world.add_child(ground)
 
+	var nav_mesh := NavigationMesh.new()
+	nav_mesh.vertices = PackedVector3Array([
+		Vector3(-20.0, 0.0, -20.0), Vector3(-20.0, 0.0, 20.0),
+		Vector3(20.0, 0.0, 20.0), Vector3(20.0, 0.0, -20.0),
+	])
+	nav_mesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
+	var region := NavigationRegion3D.new()
+	region.navigation_mesh = nav_mesh
+	_world.add_child(region)
+
 	var player: Node3D = (load(PLAYER_SCENE) as PackedScene).instantiate()
 	player.set(&"debug_log", false)
 	player.position = Vector3(0.0, 1.0, 0.0)
 	_world.add_child(player)
-	await physics_frame
-	await physics_frame
+	for i: int in 4:
+		await physics_frame
 	return player
+
+
+## Place un ennemi immobile à portée de l'épée.
+func _spawn_enemy(player: Node3D, health: int) -> Node3D:
+	_losses.clear()
+	_impacts.clear()
+	var enemy: Node3D = (load(ENEMY_SCENE) as PackedScene).instantiate()
+	enemy.position = Vector3(0.0, 1.0, -1.3)
+	_world.add_child(enemy)
+	enemy.set_physics_process(false)
+	var enemy_health: Node = enemy.get_node("HealthComponent")
+	enemy_health.set(&"max_health", health)
+	enemy_health.set(&"current_health", health)
+	enemy_health.connect(&"damage_taken", func(amount: int, _attacker: Node3D) -> void:
+		var anim_player: AnimationPlayer = player.get(&"anim_player")
+		_losses.append(amount)
+		_impacts.append({
+			"animation": anim_player.current_animation,
+			"position": anim_player.current_animation_position if anim_player.is_playing() else -1.0,
+		})
+	)
+	return enemy
+
+
+func _engage(player: Node3D, enemy: Node3D) -> void:
+	player.call(&"_set_target", enemy, enemy.get_node("HealthComponent"))
+
+
+## Laisse porter le premier coup, puis s'arrête pendant l'élan du deuxième.
+func _start_second_hit(player: Node3D, enemy: Node3D) -> void:
+	_engage(player, enemy)
+	await _wait_until(func() -> bool: return not _losses.is_empty(), 1.5)
+	await _wait_until(func() -> bool: return not player.get(&"_is_attack_in_progress"), 0.5)
+	await _wait_until(func() -> bool: return player.get(&"_is_attack_in_progress"), 1.5)
+
+
+func _wait_until(condition: Callable, timeout: float) -> void:
+	var deadline: int = Time.get_ticks_msec() + int(timeout * 1000.0)
+	while not condition.call() and Time.get_ticks_msec() < deadline:
+		await process_frame
+
+
+## Numéro du prochain coup, ou -1 si le joueur n'a pas d'enchaînement.
+func _next_step(player: Node3D) -> int:
+	var combo: RefCounted = player.get(&"_combo")
+	return combo.call(&"begin_hit") if combo != null else -1
 
 
 func _equip(weapon_path: String) -> void:
