@@ -1,0 +1,74 @@
+# Règles du projet
+
+Règles communes à tous les agents (Claude Code, Antigravity). Le [README](README.md) décrit le jeu, les commandes et les dossiers ; ce fichier dit comment y travailler.
+
+## Vision
+
+- Action-RPG 3D solo, vue du dessus, Godot 4.7.2 et GDScript.
+- Un village principal hors du donjon. Chaque étage du donjon est un petit monde avec sa ville, ses PNJ, ses quêtes et son boss.
+- Priorités, dans l'ordre : sensations de jeu, fluidité, clarté visuelle.
+- Une publication sur Steam reste possible.
+
+## Assets
+
+- Uniquement des assets CC0 créés par des humains. Aucun visuel, son ou musique généré par IA ; seul le code peut l'être.
+- Vérifie la licence sur la page de l'auteur ou dans le `License.txt` du pack, puis ajoute la source dans `CREDITS.md` dans le même commit.
+- N'ajoute que les fichiers utilisés, jamais un pack entier.
+
+## Architecture
+
+Autoloads, dans l'ordre de `project.godot` :
+
+1. `GameData` : catalogue des armes, quêtes et étages. Toujours en premier.
+2. `QuestManager`
+3. `SPManager`
+4. `InventoryManager`
+5. `PlayerState`
+6. `AudioManager`
+7. `SaveManager` : toujours en dernier, il restaure l'état des autres dès son démarrage.
+
+Conventions :
+
+- Le modèle 3D d'une entité est placé sous `VisualRoot`. Le flash d'impact et la teinte de spécialisation s'y appliquent.
+- Les animations se règlent dans l'Inspecteur (`anim_idle`, `anim_move`, `anim_attack`, `attack_hit_delay`…), pas dans le script.
+- Les dégâts passent par `HealthComponent.take_damage()`.
+- Les sons passent par `AudioManager.play_sfx("id")` et `play_music(&"id")`. Un nouvel identifiant s'ajoute dans `resources/audio_library.gd`, puis dans `data/audio_library.tres`.
+- Code et noms en anglais, textes du jeu et documentation en français. Variables et fonctions typées.
+
+## Ajouter du contenu
+
+- **Arme** : créer le `.tres` dans `data/weapons/`, l'ajouter à `data/weapon_database.tres`, puis à `WEAPON_TIER_PATHS` dans `entities/npcs/blacksmith.gd` si le forgeron la vend.
+- **Quête** : créer le `.tres` dans `data/quests/`, puis l'ajouter à `QUEST_PATHS` et à la chaîne de son étage dans `autoloads/game_data.gd`. `target_id` doit être l'`enemy_id` de la cible.
+- **Étage** : créer la scène dans `scenes/`, l'ajouter à `FLOOR_DEFINITIONS` dans `autoloads/game_data.gd`, avec sa musique dans la bibliothèque audio.
+
+## Sauvegardes
+
+- Une sauvegarde existante doit toujours se charger. Si une scène ou une ressource change de place, ajoute l'ancien chemin à `LEGACY_SCENE_PATHS` ou une reprise équivalente dans `save_manager.gd`.
+- Les tests ne doivent pas toucher à la vraie sauvegarde (`%APPDATA%\Godot\app_userdata\JeuTest`). Lance Godot avec une variable `APPDATA` qui pointe vers un dossier temporaire.
+
+## Méthode
+
+- Une branche par lot, un commit par palier, une pull request vers `master`. Pas de commit direct sur `master`.
+- Messages de commit : `feat(lot6): …`, `fix(save): …`, `docs: …`.
+- Si plusieurs agents travaillent en parallèle, chacun a sa liste de fichiers. Deux agents ne modifient jamais le même fichier, et une phase d'intégration suit.
+- Mets `CHANGELOG.md` à jour pour tout changement visible.
+- Ne réorganise pas de code sans rapport avec la demande.
+
+## Vérifier
+
+```sh
+godot --headless --path . --import
+godot --headless --path . --script res://tools/check_project.gd
+```
+
+`godot` désigne l'exécutable de Godot 4.7.2 ; sous Windows, utilise la version `_console.exe`. La commande doit finir par `0 échec(s)`. Elle ne teste pas le jeu lui-même : lance aussi les scènes modifiées.
+
+## État actuel
+
+La v0.1 contient le village, les étages 1 et 2, deux boss, les quêtes, le forgeron, la sauvegarde, l'audio et les menus. Voir `CHANGELOG.md`.
+
+Points ouverts :
+
+- L'attaque du joueur utilise l'animation provisoire `Throw`. Il faut une vraie animation de mêlée CC0.
+- L'esquive n'a pas d'animation (`anim_dodge` est vide).
+- Il n'existe pas d'emplacement audio pour les pas ni pour la mort.
