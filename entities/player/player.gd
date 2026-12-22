@@ -99,6 +99,9 @@ const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage
 @export_group("Animations")
 @export var anim_idle: String = "Idle_A"
 @export var anim_move: String = "Running_A"
+## Joué quand le joueur est blessé à l'arrêt : ne coupe ni attaque, ni course, ni esquive.
+@export var anim_hurt: StringName = &""
+@export var anim_death: StringName = &""
 @export var anim_blend_time: float = 0.15
 ## Fondu court des coups et de l'esquive : l'élan doit rester visible.
 @export var attack_blend_time: float = 0.05
@@ -855,7 +858,7 @@ func _is_attack_animation(anim_name: StringName) -> bool:
 
 
 func _on_animation_finished(anim_name: StringName) -> void:
-	if _is_attack_animation(anim_name):
+	if _is_attack_animation(anim_name) or anim_name == anim_hurt:
 		_is_playing_action_anim = false
 	elif not anim_dodge.is_empty() and anim_name == anim_dodge:
 		_dodge_played_anim = false
@@ -918,6 +921,7 @@ func reset_transient_state() -> void:
 func _on_player_died() -> void:
 	reset_transient_state()
 	_clear_sp_visual()
+	play_anim(String(anim_death), true)
 
 
 func _on_leveled_up(_new_level: int) -> void:
@@ -939,6 +943,10 @@ func _on_player_damage_taken(amount: int, _attacker: Node3D) -> void:
 	HitVFX.spawn(get_tree().current_scene, global_position + Vector3(0.0, 1.0, 0.0), Color(1.0, 0.25, 0.2), 0.9)
 	_spawn_floating_damage(amount)
 	CombatJuice.shake(player_hurt_shake)
+	if _state == State.IDLE and not _is_playing_action_anim and anim_player != null \
+			and anim_player.has_animation(anim_hurt):
+		_is_playing_action_anim = true
+		play_anim(String(anim_hurt), true, 1.0, attack_blend_time)
 
 
 func _trigger_hit_flash() -> void:

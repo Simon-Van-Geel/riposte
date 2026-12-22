@@ -35,6 +35,11 @@ func _run_tests() -> void:
 	await _test_dagger_shown()
 	await _test_dagger_survives_flash()
 	await _test_dagger_on_spawn()
+	await _test_hurt_animation()
+	await _test_hurt_keeps_attack()
+	await _test_hurt_keeps_run()
+	await _test_death_animation()
+	await _test_boss_name()
 	_save.call(&"reset_save")
 
 
@@ -301,6 +306,57 @@ func _test_dagger_on_spawn() -> void:
 	_check(_held(player) == "dagger" and _held(second) == "dagger", "dague dès l'arrivée dans une scène")
 
 
+# ── Blessure, mort et nom du boss ────────────────────────
+
+func _test_hurt_animation() -> void:
+	var player: Node3D = await _spawn_player()
+	_health(player).call(&"take_damage", 5)
+	await physics_frame
+	await physics_frame
+	_check(_anim(player) == "Hit_A", "geste de blessure à l'arrêt (%s)" % _anim(player))
+	await _wait_until(func() -> bool: return _anim(player) == "Idle_A", 3.0)
+	_check(_anim(player) == "Idle_A", "retour au repos ensuite")
+
+
+func _test_hurt_keeps_attack() -> void:
+	var player: Node3D = await _spawn_player()
+	_engage(player, _spawn_enemy(player, 1000))
+	await _wait_until(func() -> bool: return player.get(&"_is_attack_in_progress"), 1.0)
+	_health(player).call(&"take_damage", 5)
+	await physics_frame
+	_check(_anim(player) == "Melee_1H_Attack_Slice_Horizontal", "un coup reçu ne coupe pas l'attaque")
+	await _wait_until(func() -> bool: return not _losses.is_empty(), 1.0)
+	_check(_losses.size() == 1, "l'attaque porte malgré la blessure")
+
+
+func _test_hurt_keeps_run() -> void:
+	var player: Node3D = await _spawn_player()
+	player.call(&"move_to", Vector3(8.0, 0.0, 0.0))
+	await create_timer(0.3).timeout
+	_health(player).call(&"take_damage", 5)
+	await physics_frame
+	_check(_anim(player) == "Running_A", "un coup reçu ne coupe pas la course (%s)" % _anim(player))
+
+
+func _test_death_animation() -> void:
+	var player: Node3D = await _spawn_player()
+	# Sans trigger_death(), qui chargerait le village.
+	_state.set(&"is_dead", true)
+	player.call(&"_on_player_died")
+	var anim_player: AnimationPlayer = player.get(&"anim_player")
+	await physics_frame
+	_check(_anim(player) == "Death_A", "le joueur tombe (%s)" % _anim(player))
+	await create_timer(1.0).timeout
+	_check(anim_player.assigned_animation == "Death_A", "il reste au sol")
+	_state.set(&"is_dead", false)
+
+
+func _test_boss_name() -> void:
+	await _spawn_player()
+	var boss: Node = await _spawn_idle(BOSS_SCENE)
+	_check(boss.get(&"boss_display_name") == "Seigneur Squelette", "nom du boss sans crochet")
+
+
 # ── Outils ───────────────────────────────────────────────
 
 func _activate(sp_id: String) -> void:
@@ -333,3 +389,7 @@ func _rings(enemy: Node) -> int:
 ## « dagger » ou « sword », d'après la longueur du modèle tenu.
 func _held(player: Node) -> String:
 	return "dagger" if _sword_mesh(player).mesh.get_aabb().size.y < 1.4 else "sword"
+
+
+func _anim(player: Node) -> String:
+	return (player.get(&"anim_player") as AnimationPlayer).current_animation

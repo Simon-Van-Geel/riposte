@@ -17,7 +17,7 @@ enum AttackPattern { NONE, MELEE_SLAM, ARCANE_VOLLEY }
 # ── Inspector configuration ──────────────────────────────
 @export_group("Identity")
 @export var enemy_id: String = "skeleton_lord"
-@export var boss_display_name: String = "Seigneur Squelette]"
+@export var boss_display_name: String = "Seigneur Squelette"
 
 @export_group("Combat & Stats")
 @export var max_hp: float = 360.0
