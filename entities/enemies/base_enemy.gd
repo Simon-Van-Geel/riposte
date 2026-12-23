@@ -88,6 +88,7 @@ var _attack_tween: Tween = null
 ## Attaque ou coup reçu en cours d'animation, vide sinon.
 var _action_anim: StringName = &""
 var _next_hit_is_heavy: bool = false
+var _next_number_scale: float = 1.0
 var _meshes: Array[MeshInstance3D] = []
 var _original_materials: Array[Material] = []
 var _flash_material: StandardMaterial3D = null
@@ -373,9 +374,10 @@ func _shoot(projectile_scene: PackedScene, origin: Vector3, direction: Vector3, 
 
 # ── Coups reçus ──────────────────────────────────────────
 
-## Le prochain coup reçu s'affiche comme un coup lourd.
-func mark_next_hit_heavy() -> void:
+## Le prochain coup reçu s'affiche comme un coup lourd. [param number_scale] agrandit le chiffre.
+func mark_next_hit_heavy(number_scale: float = 1.0) -> void:
 	_next_hit_is_heavy = true
+	_next_number_scale = number_scale
 
 
 ## Pousse l'ennemi à l'horizontale, selon sa résistance.
@@ -401,8 +403,10 @@ func _show_damage_number(amount: int) -> void:
 	var number: FloatingDamage = FLOATING_DAMAGE_SCENE.instantiate()
 	get_tree().current_scene.add_child(number)
 	number.global_position = global_position + Vector3(0.0, damage_number_height, 0.0)
+	number.scale = Vector3.ONE * _next_number_scale
 	number.setup(amount, amount >= BIG_DAMAGE, _next_hit_is_heavy)
 	_next_hit_is_heavy = false
+	_next_number_scale = 1.0
 
 
 ## Blanchit l'ennemi un court instant.

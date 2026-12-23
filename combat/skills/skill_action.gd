@@ -25,10 +25,20 @@ func execute() -> void:
 	pass
 
 
-## Suite d'une compétence qui dure, à chaque image physique après
-## [method PlayerController.begin_dash]. Renvoie [code]true[/code] quand elle est finie.
+## Suite d'une compétence qui dure, à chaque image physique après [method PlayerController.begin_dash]
+## ou [method PlayerController.begin_guard]. Renvoie [code]true[/code] quand elle est finie.
 func update(_delta: float) -> bool:
 	return true
+
+
+## Fin normale d'une compétence qui dure, une fois le joueur de nouveau libre.
+func finish() -> void:
+	pass
+
+
+## Fin forcée d'une compétence qui dure : mort du joueur, ou autre ordre.
+func cancel() -> void:
+	pass
 
 
 func _get_damage() -> int:
@@ -50,11 +60,18 @@ func _spawn_hit_vfx(enemy: Node3D, color: Color, size: float) -> void:
 
 
 ## Annonce un coup fort à l'ennemi, avant de le blesser.
-func _mark_heavy(enemy: Node3D) -> void:
+func _mark_heavy(enemy: Node3D, number_scale: float = 1.0) -> void:
 	if enemy.has_method("mark_next_hit_heavy"):
-		enemy.mark_next_hit_heavy()
+		enemy.mark_next_hit_heavy(number_scale)
 
 
 func _push(enemy: Node3D, direction: Vector3, force: float) -> void:
 	if enemy.has_method("apply_knockback"):
 		enemy.apply_knockback(direction, force)
+
+
+## Retarde le prochain coup d'épée, pour laisser voir le geste. [param ratio] : part du délai de l'arme.
+func _delay_next_hit(ratio: float) -> void:
+	var weapon_manager: WeaponManager = player.weapon_manager
+	if weapon_manager.get_cooldown_remaining() < weapon_manager.get_cooldown_duration() * ratio:
+		weapon_manager.start_cooldown(ratio)

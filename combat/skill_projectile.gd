@@ -10,6 +10,8 @@ var direction: Vector3 = Vector3.FORWARD
 var speed: float = 18.0
 var damage: int = 20
 var attacker: Node3D = null
+## Agrandit le chiffre des dégâts.
+var number_scale: float = 1.0
 
 var _has_hit: bool = false
 
@@ -50,7 +52,7 @@ func _on_body_entered(body: Node3D) -> void:
 	if target == null:
 		target = body
 	if is_instance_valid(target) and target.has_method("mark_next_hit_heavy"):
-		target.mark_next_hit_heavy()
+		target.mark_next_hit_heavy(number_scale)
 	HitVFX.spawn(get_tree().current_scene, global_position, Color(0.55, 0.45, 1.0), 1.2)
 	health.take_damage(damage, attacker)
 	if is_instance_valid(target) and target.has_method("apply_knockback"):

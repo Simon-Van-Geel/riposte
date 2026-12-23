@@ -129,7 +129,7 @@ func _get_effect_text(stat: StringName, points: int) -> String:
 		&"spirit":
 			return "+%d %% de dégâts des compétences" % roundi(points * settings.spirit_skill_bonus * 100.0)
 		_:
-			return "+%d %% de vitesse d'attaque et d'esquive" % roundi(points * settings.agility_speed_bonus * 100.0)
+			return "+%d %% de vitesse d'attaque et de recharge" % roundi(points * settings.agility_speed_bonus * 100.0)
 
 
 ## Garde un bouton utilisable sélectionné, pour jouer au clavier.

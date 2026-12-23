@@ -16,7 +16,7 @@ const STATS: Array[StringName] = [&"strength", &"vitality", &"spirit", &"agility
 @export_range(0, 100, 1, "suffix:PV") var vitality_hp: int = 5
 ## Bonus de dégâts des compétences.
 @export_range(0.0, 0.5, 0.005) var spirit_skill_bonus: float = 0.02
-## Bonus de vitesse d'attaque et de recharge de l'esquive.
+## Bonus de vitesse d'attaque et de recharge des compétences.
 @export_range(0.0, 0.5, 0.005) var agility_speed_bonus: float = 0.01
 
 

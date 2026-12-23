@@ -30,9 +30,12 @@ func _run_tests() -> void:
 	await _test_transfer_distance()
 	await _test_transfer_damage()
 	await _test_transfer_stays_on_ground()
-	await _test_no_skill_without_sp()
+	await _test_base_skills_without_sp()
+	await _test_sp_replaces_base_skills()
+	await _test_skill_keys()
+	await _test_agility_shortens_cooldowns()
+	await _test_skill_bar()
 	await _test_no_skill_while_dead()
-	await _test_no_skill_while_dodging()
 	await _test_cooldown_blocks_and_ends()
 	await _test_cooldown_survives_sp_change()
 	await _test_skill_cancels_attack()
@@ -46,18 +49,18 @@ func _test_whirlwind_hits_around() -> void:
 	var front: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -3.0))
 	var back: Node3D = await _place_enemy(player, Vector3(2.0, 1.0, 2.0))
 	var far: Node3D = await _place_enemy(player, Vector3(6.0, 1.0, 0.0))
-	_cast(player, 0)
+	_cast(player, 2)
 	# 58 × 1,5 × 2
 	_check(_lost(front) == 174 and _lost(back) == 174, "le Tourbillon touche tout autour (%d, %d)" % [_lost(front), _lost(back)])
 	_check(_lost(far) == 0, "le Tourbillon s'arrête à 4 m")
-	_check(_used == [[0, 5.0]] and _cooldown(player, 0) == 5.0, "recharge du Tourbillon : 5 s (%s)" % [_used])
+	_check(_used == [[2, 5.0]] and _cooldown(player, 2) == 5.0, "recharge du Tourbillon : 5 s (%s)" % [_used])
 
 
 func _test_whirlwind_knockback() -> void:
 	var player: Node3D = await _spawn_fighter(WARRIOR)
 	var right: Node3D = await _place_enemy(player, Vector3(2.0, 1.0, 0.0))
 	var left: Node3D = await _place_enemy(player, Vector3(-2.0, 1.0, 0.0))
-	_cast(player, 0)
+	_cast(player, 2)
 	_check(_knockback(right).x > 1.0 and _knockback(left).x < -1.0,
 		"le Tourbillon repousse vers l'extérieur (%s, %s)" % [_knockback(right), _knockback(left)])
 
@@ -93,9 +96,9 @@ func _test_charge_blocks_actions() -> void:
 	var player: Node3D = await _spawn_fighter(WARRIOR)
 	_aim(player, Vector3(8.0, 1.0, 0.0))
 	_cast(player, 1)
+	_cast(player, 2)
 	_cast(player, 0)
-	_check(_cooldown(player, 0) == 0.0 and _used.size() == 1, "pas de Tourbillon pendant la Charge")
-	_check(not player.call(&"_can_start_dodge"), "pas d'esquive pendant la Charge")
+	_check(_used.size() == 1, "ni Tourbillon ni Riposte pendant la Charge (%s)" % [_used])
 
 
 func _test_charge_forgets_click() -> void:
@@ -133,8 +136,8 @@ func _test_arcane_hits_first_enemy() -> void:
 	var near: Node3D = await _place_enemy(player, Vector3(4.0, 1.0, 0.0))
 	var far: Node3D = await _place_enemy(player, Vector3(7.0, 1.0, 0.0))
 	_aim(player, Vector3(8.0, 1.0, 0.0))
-	_cast(player, 0)
-	_check(_used == [[0, 2.5]], "recharge de la Boule d'Arcane : 2,5 s (%s)" % [_used])
+	_cast(player, 1)
+	_check(_used == [[1, 2.5]], "recharge de la Boule d'Arcane : 2,5 s (%s)" % [_used])
 	await create_timer(0.8).timeout
 	# 58 × 1,7 = 99, puis × 1,8.
 	_check(_lost(near) == 178 and _lost(far) == 0, "la Boule d'Arcane touche le premier ennemi (%d, %d)" % [_lost(near), _lost(far)])
@@ -143,7 +146,7 @@ func _test_arcane_hits_first_enemy() -> void:
 func _test_arcane_follows_cursor() -> void:
 	var player: Node3D = await _spawn_fighter(MAGE)
 	_aim(player, Vector3(-5.0, 1.0, 5.0))
-	_cast(player, 0)
+	_cast(player, 1)
 	var projectile: Node3D = _world.find_children("*", "SkillProjectile", true, false)[0]
 	var wanted: Vector3 = Vector3(-1.0, 0.0, 1.0).normalized()
 	_check((projectile.get(&"direction") as Vector3).dot(wanted) > 0.99 and projectile.get(&"speed") == 18.0,
@@ -156,13 +159,13 @@ func _test_arcane_follows_cursor() -> void:
 func _test_transfer_distance() -> void:
 	var player: Node3D = await _spawn_fighter(MAGE)
 	_aim(player, Vector3(9.0, 1.0, 0.0))
-	_cast(player, 1)
+	_cast(player, 2)
 	_check(player.global_position.distance_to(Vector3(6.0, 1.0, 0.0)) < 0.15, "le Transfert va à 6 m au plus (%s)" % player.global_position)
-	_check(_used == [[1, 4.5]], "recharge du Transfert : 4,5 s (%s)" % [_used])
+	_check(_used == [[2, 4.5]], "recharge du Transfert : 4,5 s (%s)" % [_used])
 
 	player = await _spawn_fighter(MAGE)
 	_aim(player, Vector3(0.0, 1.0, -3.0))
-	_cast(player, 1)
+	_cast(player, 2)
 	_check(player.global_position.distance_to(Vector3(0.0, 1.0, -3.0)) < 0.15, "le Transfert s'arrête au curseur (%s)" % player.global_position)
 
 
@@ -171,7 +174,7 @@ func _test_transfer_damage() -> void:
 	var start: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -1.5))
 	var arrival: Node3D = await _place_enemy(player, Vector3(6.0, 1.0, 1.8))
 	_aim(player, Vector3(9.0, 1.0, 0.0))
-	_cast(player, 1)
+	_cast(player, 2)
 	# 58 × 1,7
 	_check(_lost(arrival) == 99 and _lost(start) == 0, "le Transfert blesse autour de l'arrivée (%d, %d)" % [_lost(arrival), _lost(start)])
 
@@ -181,68 +184,115 @@ func _test_transfer_stays_on_ground() -> void:
 	player.global_position = Vector3(18.0, 1.0, 0.0)
 	await physics_frame
 	_aim(player, Vector3(26.0, 1.0, 0.0))
-	_cast(player, 1)
+	_cast(player, 2)
 	_check(absf(player.global_position.x - 20.0) < 0.1, "le Transfert reste sur le sol (%s)" % player.global_position)
 
 
 # ── Règles communes ──────────────────────────────────────
 
-func _test_no_skill_without_sp() -> void:
+func _test_base_skills_without_sp() -> void:
+	var player: Node3D = await _spawn_player()
+	_equip(BOSS_SWORD)
+	_watch(player)
+	_check(_skill_ids(player) == ["riposte", "charge", "tourbillon"], "trois compétences sans SP (%s)" % [_skill_ids(player)])
+	var enemy: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -2.0))
+	_cast(player, 2)
+	_check(_used == [[2, 5.0]] and _lost(enemy) == 116, "Tourbillon sans SP : 58 × 2 (%s, %d)" % [_used, _lost(enemy)])
+	_aim(player, Vector3(0.0, 1.0, -8.0))
+	_cast(player, 1)
+	_check(_used.size() == 2 and _used[1] == [1, 4.0], "Charge sans SP (%s)" % [_used])
+	await _wait_idle(player)
+	_cast(player, 3)
+	_cast(player, -1)
+	_check(_used.size() == 2, "un emplacement vide ne fait rien")
+
+
+func _test_sp_replaces_base_skills() -> void:
+	var player: Node3D = await _spawn_player()
+	for expected: Array in [[WARRIOR, "charge", "tourbillon"], [MAGE, "boule_arcane", "transfert"], [ASSASSIN, "pas_ombre", "marque"]]:
+		_activate(expected[0])
+		_check(_skill_ids(player) == ["riposte", expected[1], expected[2]],
+			"%s : ses compétences, et la Riposte sur Espace (%s)" % [expected[0], _skill_ids(player)])
+	_sps.call(&"deactivate_sp")
+	_check(_skill_ids(player) == ["riposte", "charge", "tourbillon"], "les compétences de base reviennent sans SP")
+
+
+func _test_skill_keys() -> void:
 	var player: Node3D = await _spawn_player()
 	_watch(player)
-	var enemy: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -2.0))
-	_cast(player, 0)
-	_check(_used.is_empty() and _lost(enemy) == 0, "aucune compétence sans spécialisation")
-	_activate(WARRIOR)
+	for key: Array in [[KEY_2, 2], [KEY_1, 1], [KEY_SPACE, 0]]:
+		await _press(key[0])
+		await _wait_idle(player)
+		_check(not _used.is_empty() and _used[-1][0] == key[1], "touche %s : emplacement %d (%s)" % [OS.get_keycode_string(key[0]), key[1], _used])
+
+
+func _test_agility_shortens_cooldowns() -> void:
+	var player: Node3D = await _spawn_player()
+	_state.call(&"add_xp", 1000000)
+	_spend(&"agility", 50)
+	_watch(player)
 	_cast(player, 2)
-	_cast(player, -1)
-	_check(_used.is_empty(), "un emplacement vide ne fait rien")
+	_check(is_equal_approx(_used[0][1], 5.0 / 1.5) and is_equal_approx(_cooldown(player, 2), 5.0 / 1.5),
+		"50 en Agilité : Tourbillon rechargé en 3,3 s (%s)" % [_used])
+	_spend(&"agility", 7)
+	_cast(player, 0)
+	_check(absf(_cooldown(player, 0) - 3.82) < 0.01, "57 en Agilité : Riposte rechargée en 3,8 s (%.2f)" % _cooldown(player, 0))
+
+
+func _test_skill_bar() -> void:
+	var hud: Node = await _spawn_hud()
+	var player: Node3D = get_first_node_in_group(&"player")
+	_check(_bar_texts(hud) == ["Riposte Espace", "Charge 1", "Tourbillon 2"], "barre sans SP (%s)" % [_bar_texts(hud)])
+	_cast(player, 2)
+	await process_frame
+	var labels: Array = _bar_slots(hud).map(func(slot: Node) -> bool: return (slot.get_node("CooldownLabel") as Label).visible)
+	_check(labels == [false, false, true], "seule la compétence lancée affiche sa recharge (%s)" % [labels])
+	_activate(ASSASSIN)
+	_check(_bar_texts(hud) == ["Riposte Espace", "Pas de l'ombre 1", "Marque 2"], "barre avec l'Assassin (%s)" % [_bar_texts(hud)])
+	(_sps.get(&"active_sp").get(&"skills") as Array).append(load("res://data/skills/skill_charge.tres"))
+	hud.call(&"_refresh_skill_bar")
+	_check(_bar_slots(hud).size() == 4, "la barre s'adapte au nombre de compétences")
+	(_sps.get(&"active_sp").get(&"skills") as Array).pop_back()
+	_sps.call(&"deactivate_sp")
+	_check(_bar_texts(hud)[1] == "Charge 1", "la barre de base revient sans SP")
+	hud.queue_free()
 
 
 func _test_no_skill_while_dead() -> void:
 	var player: Node3D = await _spawn_fighter(WARRIOR)
 	_state.set(&"is_dead", true)
-	_cast(player, 0)
+	_cast(player, 2)
 	_state.set(&"is_dead", false)
-	_check(_used.is_empty() and _cooldown(player, 0) == 0.0, "aucune compétence après la mort")
-
-
-func _test_no_skill_while_dodging() -> void:
-	var player: Node3D = await _spawn_fighter(WARRIOR)
-	player.call(&"_start_dodge")
-	_cast(player, 0)
-	_cast(player, 1)
-	_check(_used.is_empty() and _cooldown(player, 0) == 0.0 and _cooldown(player, 1) == 0.0,
-		"aucune compétence pendant une esquive")
+	_check(_used.is_empty() and _cooldown(player, 2) == 0.0, "aucune compétence après la mort")
 
 
 func _test_cooldown_blocks_and_ends() -> void:
 	var player: Node3D = await _spawn_fighter(MAGE)
-	_cast(player, 0)
-	_cast(player, 0)
+	_cast(player, 1)
+	_cast(player, 1)
 	_check(_used.size() == 1, "une compétence en recharge ne part pas")
 	await create_timer(2.4).timeout
-	_check(_cooldown(player, 0) > 0.0, "la recharge dure encore à 2,4 s")
+	_check(_cooldown(player, 1) > 0.0, "la recharge dure encore à 2,4 s")
 	await create_timer(0.2).timeout
-	_check(_cooldown(player, 0) == 0.0, "la recharge est finie à 2,6 s")
-	_cast(player, 0)
+	_check(_cooldown(player, 1) == 0.0, "la recharge est finie à 2,6 s")
+	_cast(player, 1)
 	_check(_used.size() == 2, "la compétence repart ensuite")
 
 
 func _test_cooldown_survives_sp_change() -> void:
 	var player: Node3D = await _spawn_fighter(WARRIOR)
-	_cast(player, 0)
+	_cast(player, 2)
 	_activate(MAGE)
-	_check(_cooldown(player, 0) == 0.0, "le Mage n'hérite pas de la recharge du Guerrier")
+	_check(_cooldown(player, 2) == 0.0, "le Mage n'hérite pas de la recharge du Guerrier")
 	await create_timer(1.0).timeout
 	_activate(WARRIOR)
-	_check(absf(_cooldown(player, 0) - 4.0) < 0.1, "la recharge continue sous une autre spécialisation (%.2f)" % _cooldown(player, 0))
+	_check(absf(_cooldown(player, 2) - 4.0) < 0.1, "la recharge continue sous une autre spécialisation (%.2f)" % _cooldown(player, 2))
 	_sps.call(&"deactivate_sp")
-	_check(_cooldown(player, 0) == 0.0, "pas de recharge affichée sans spécialisation")
+	_check(absf(_cooldown(player, 2) - 4.0) < 0.1, "retirer la SP ne recharge pas la même compétence (%.2f)" % _cooldown(player, 2))
 
 
 func _test_skill_cancels_attack() -> void:
-	for skill: Array in [[WARRIOR, 1], [MAGE, 1]]:
+	for skill: Array in [[WARRIOR, 1], [MAGE, 2]]:
 		var player: Node3D = await _spawn_fighter(skill[0])
 		var enemy: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -1.3))
 		_engage(player, enemy)
@@ -252,7 +302,7 @@ func _test_skill_cancels_attack() -> void:
 		var lost: int = _lost(enemy)
 		await create_timer(0.6).timeout
 		_check(_lost(enemy) == lost and player.get(&"current_target") == null,
-			"%s : la compétence %d annule le coup en cours" % [skill[0], skill[1] + 1])
+			"%s : la compétence %d annule le coup en cours" % skill)
 
 
 # ── Outils ───────────────────────────────────────────────
@@ -286,6 +336,19 @@ func _lost(enemy: Node) -> int:
 
 func _knockback(enemy: Node) -> Vector3:
 	return enemy.get(&"_knockback_velocity")
+
+
+func _bar_slots(hud: Node) -> Array:
+	return hud.get_node("RootControl/SkillBar").get_children()
+
+
+func _bar_texts(hud: Node) -> Array:
+	return _bar_slots(hud).map(func(slot: Node) -> String:
+		return "%s %s" % [(slot.get_node("VBox/NameLabel") as Label).text, (slot.get_node("VBox/KeyLabel") as Label).text])
+
+
+func _skill_ids(player: Node) -> Array:
+	return (_skills(player).call(&"get_skills") as Array).map(func(skill: Resource) -> String: return skill.get(&"skill_id"))
 
 
 func _screen(player: Node3D, point: Vector3) -> Vector2:

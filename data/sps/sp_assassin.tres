@@ -14,4 +14,5 @@ damage_multiplier = 1.4
 speed_multiplier = 1.35
 sp_color = Color(0.6, 0.3, 0.9, 1)
 weapon_scene = ExtResource("5_dagger")
+has_shield = false
 skills = Array[ExtResource("2_skilldata")]([ExtResource("3_pas_ombre"), ExtResource("4_marque")])

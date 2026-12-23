@@ -6,6 +6,9 @@ extends Node
 
 signal skill_used(slot_index: int, cooldown: float)
 
+## Emplacement de la défense, sur Espace. Les suivants portent le numéro de leur touche.
+const DEFENSE_SLOT: int = 0
+
 ## Effet de chaque type de compétence.
 const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 	SkillData.SkillType.AOE: preload("res://combat/skills/aoe_skill.gd"),
@@ -14,7 +17,16 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 	SkillData.SkillType.TELEPORT: preload("res://combat/skills/teleport_skill.gd"),
 	SkillData.SkillType.SHADOW_STEP: preload("res://combat/skills/shadow_step_skill.gd"),
 	SkillData.SkillType.MARK: preload("res://combat/skills/mark_skill.gd"),
+	SkillData.SkillType.RIPOSTE: preload("res://combat/skills/riposte_skill.gd"),
 }
+
+@export_group("Classe de base")
+## Défense, gardée avec toutes les SP.
+@export var defense_skill: SkillData
+## Compétences sans SP active, dans l'ordre des touches 1, 2…
+@export var base_skills: Array[SkillData] = []
+
+@export_group("Visée et impact")
 
 ## Un ennemi à cette distance du curseur compte comme visé.
 @export var aim_radius: float = 1.5
@@ -27,6 +39,15 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 @export var shadow_step_attack: AttackStep
 ## Temps avant le coup suivant, en part du délai de l'arme : laisse voir le geste.
 @export var shadow_step_recovery: float = 0.5
+
+@export_group("Riposte")
+@export var anim_guard: StringName = &""
+## Joué quand un coup est bloqué sans personne à qui le rendre.
+@export var anim_block: StringName = &""
+## Contre-coup : geste, impact, recul et secousse. Les dégâts viennent de la compétence.
+@export var riposte_attack: AttackStep
+@export var block_shake: float = 0.5
+@export var block_hitstop: float = 0.07
 
 @onready var player: PlayerController = get_parent() as PlayerController
 
@@ -43,29 +64,30 @@ func _physics_process(delta: float) -> void:
 			_cooldowns.erase(skill_id)
 
 
-## Lance la compétence de l'emplacement, si elle est prête et peut partir.
-func try_use(slot_index: int) -> void:
+## Lance la compétence de l'emplacement. Renvoie [code]false[/code] si elle ne part pas.
+func try_use(slot_index: int) -> bool:
+	if not can_use(slot_index):
+		return false
 	var skill: SkillData = _get_skill(slot_index)
-	if skill == null or PlayerState.is_dead:
-		return
-
-	var cooldown_left: float = get_cooldown_left(slot_index)
-	if cooldown_left > 0.0:
-		print("[Skill] %s en recharge (%.1fs)" % [skill.skill_name, cooldown_left])
-		return
-	if player.is_dashing_or_dodging():
-		return
-
 	var action: SkillAction = create_action(skill)
 	var blocker: String = action.get_blocker()
 	if not blocker.is_empty():
 		print("[Skill] %s : %s" % [skill.skill_name, blocker])
-		return
+		return false
 
-	_cooldowns[skill.skill_id] = skill.cooldown
-	_active = action
+	var cooldown: float = get_cooldown(slot_index)
+	_cooldowns[skill.skill_id] = cooldown
+	# Après execute() : s'arrêter pour lancer une compétence annule celle qui était en cours.
 	action.execute()
-	skill_used.emit(slot_index, skill.cooldown)
+	_active = action
+	skill_used.emit(slot_index, cooldown)
+	return true
+
+
+## Vrai si la compétence est rechargée et que le joueur est libre.
+func can_use(slot_index: int) -> bool:
+	return _get_skill(slot_index) != null and not PlayerState.is_dead \
+		and get_cooldown_left(slot_index) <= 0.0 and not player.is_busy()
 
 
 func create_action(skill: SkillData) -> SkillAction:
@@ -79,8 +101,37 @@ func update_active(delta: float) -> bool:
 	return _active == null or _active.update(delta)
 
 
-func cancel_active() -> void:
+func finish_active() -> void:
+	var action: SkillAction = _active
 	_active = null
+	if action != null:
+		action.finish()
+
+
+func cancel_active() -> void:
+	var action: SkillAction = _active
+	_active = null
+	if action != null:
+		action.cancel()
+
+
+## Compétences disponibles, dans l'ordre des emplacements : la défense, puis celles de la SP active
+## ou de la classe de base.
+func get_skills() -> Array[SkillData]:
+	var result: Array[SkillData] = [defense_skill]
+	result.append_array(_get_numbered_skills())
+	return result
+
+
+## Nom de la touche d'un emplacement.
+static func get_key_label(slot_index: int) -> String:
+	return "Espace" if slot_index == DEFENSE_SLOT else str(slot_index)
+
+
+## Temps de recharge complet, Agilité comprise.
+func get_cooldown(slot_index: int) -> float:
+	var skill: SkillData = _get_skill(slot_index)
+	return skill.cooldown * PlayerState.get_skill_cooldown_multiplier() if skill != null else 0.0
 
 
 func get_cooldown_left(slot_index: int) -> float:
@@ -88,10 +139,15 @@ func get_cooldown_left(slot_index: int) -> float:
 	return _cooldowns.get(skill.skill_id, 0.0) if skill != null else 0.0
 
 
+func _get_numbered_skills() -> Array[SkillData]:
+	return SPManager.active_sp.skills if SPManager.active_sp != null else base_skills
+
+
 func _get_skill(slot_index: int) -> SkillData:
-	if SPManager.active_sp == null or slot_index < 0 or slot_index >= SPManager.active_sp.skills.size():
-		return null
-	return SPManager.active_sp.skills[slot_index]
+	if slot_index == DEFENSE_SLOT:
+		return defense_skill
+	var numbered: Array[SkillData] = _get_numbered_skills()
+	return numbered[slot_index - 1] if slot_index > 0 and slot_index <= numbered.size() else null
 
 
 # ── Visée ────────────────────────────────────────────────

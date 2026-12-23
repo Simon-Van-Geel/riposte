@@ -5,7 +5,8 @@
 [ext_resource type="AudioStream" uid="uid://b0f8j6rtylbe1" path="res://assets/audio/combat/knifeSlice.ogg" id="2_swing"]
 [ext_resource type="AudioStream" uid="uid://cuf5wydnxkdnl" path="res://assets/audio/combat/impactSoft_heavy_000.ogg" id="3_player_hurt"]
 [ext_resource type="AudioStream" uid="uid://bu460fs0mowdx" path="res://assets/audio/combat/explosionCrunch_000.ogg" id="4_boss_slam"]
-[ext_resource type="AudioStream" uid="uid://di0qoufaxx0li" path="res://assets/audio/combat/cloth1.ogg" id="5_dodge"]
+[ext_resource type="AudioStream" path="res://assets/audio/combat/metalLatch.ogg" id="5_guard"]
+[ext_resource type="AudioStream" path="res://assets/audio/combat/impactMetal_heavy_001.ogg" id="16_guard_block"]
 [ext_resource type="AudioStream" uid="uid://ci5vd7llm2jsl" path="res://assets/audio/skills/chop.ogg" id="6_skill_aoe"]
 [ext_resource type="AudioStream" uid="uid://cw2x1islbp6ce" path="res://assets/audio/music/music_boss.ogg" id="7_kdrvg"]
 [ext_resource type="AudioStream" uid="uid://hjorcg81habg" path="res://assets/audio/skills/cloth2.ogg" id="7_skill_dash"]
@@ -28,7 +29,8 @@ hit = ExtResource("1_81dfw")
 swing = ExtResource("2_swing")
 player_hurt = ExtResource("3_player_hurt")
 boss_slam = ExtResource("4_boss_slam")
-dodge = ExtResource("5_dodge")
+guard = ExtResource("5_guard")
+guard_block = ExtResource("16_guard_block")
 skill_aoe = ExtResource("6_skill_aoe")
 skill_dash = ExtResource("7_skill_dash")
 skill_projectile = ExtResource("8_skill_projectile")

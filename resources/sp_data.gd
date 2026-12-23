@@ -25,6 +25,9 @@ extends Resource
 ## Arme tenue en main pendant la transformation (vide = l'épée habituelle).
 @export var weapon_scene: PackedScene = null
 
+## Garde le bouclier du Guerrier à la main gauche pendant la transformation.
+@export var has_shield: bool = true
+
 # ── Active Skills ────────────────────────────────────────
 ## Active skills available while this SP is transformed (slots 1, 2…).
 @export var skills: Array[SkillData] = []
