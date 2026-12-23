@@ -7,6 +7,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Modifié
 - Spécialisation Guerrier : elle a maintenant ses propres compétences, Riposte renforcée, Exécution et Coup de bouclier. La Charge et le Tourbillon restent ceux de la classe de base. Une ancienne partie garde sa carte.
 - Une compétence pressée un peu trop tôt part dès que possible.
+- Les deux boss ont trois fois plus de PV : 1080 pour le Gardien, 2160 pour le Seigneur Squelette.
 - Le personnage commence avec trois compétences, sans spécialisation : Riposte sur Espace, Charge sur 1, Tourbillon sur 2. Une ancienne partie les reçoit au chargement.
 - Tourbillon : le personnage tourne pendant 2 s en se déplaçant, traverse les groupes et frappe cinq fois tout autour, au lieu d'une seule onde.
 - Une spécialisation active remplace les compétences 1 et 2 ; la Riposte reste sur Espace.

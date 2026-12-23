@@ -54,9 +54,17 @@ Combats simulés, joueur qui bloque un quart de seconde après l'annonce, spéci
 | 3 orcs | Epée débutante | 10,7 s, 300 PV | 7,3 s, 90 PV | 7,3 s, 90 PV |
 | 3 squelettes guerriers | Epée décente | 7,5 s, 300 PV | 2,9 s, 80 PV | 5,7 s, 160 PV |
 
-- **Les boss ont trop peu de PV pour cette SP** : dans ces combats, ils ne tombent qu'une fois. Sans la Riposte, le Seigneur prend 12,1 s et 354 PV : c'est bien elle qui fait la différence.
+- **Les boss avaient trop peu de PV pour cette SP** : dans ces combats, ils ne tombent qu'une fois. Sans la Riposte, le Seigneur prend 12,1 s et 354 PV : c'est bien elle qui fait la différence.
 - **Contre un groupe rapide**, la SP est deux fois plus lente que le Tourbillon, comme prévu.
 - Un joueur qui met un quart de seconde entre chaque touche exécute un boss 0,8 s avant qu'il soit debout.
+
+**PV des boss triplés**, décision de Simon le 23 décembre 2026, après avoir vu ces mesures. Mêmes combats, le joueur ne s'écarte jamais des attaques :
+
+| Combat | Arme | Classe de base | SP Guerrier |
+|---|---|---|---|
+| Gardien, 1080 PV | Epée débutante | 30,8 s, 228 PV | 17,3 s, 114 PV, 3 chutes |
+| Seigneur Squelette, 2160 PV | Epée décente | 44,9 s, 910 PV | 25,9 s, 518 PV, 4 chutes |
+| Seigneur Squelette, 2160 PV | Epee tranchante | 33,9 s, 752 PV | 17,6 s, 360 PV, 3 chutes |
 
 ## Approches
 

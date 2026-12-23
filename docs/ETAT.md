@@ -25,7 +25,7 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 | 8. Suite du donjon | ⬜ prévu | Étage 3 et suivants avec le Guerrier : biome très contrasté, ville, quêtes et nouveau type d'ennemi à chaque étage |
 | Début de l'histoire, puis autres voies | ⬜ prévu | Arrivée en ville et choix de la guilde, puis Mage, Assassin et Archer un par un |
 | Idées sans date | ⬜ à choisir | Inventaire et consommables variés, mini-carte ou boussole |
-| Équilibrage global | ⬜ prévu | Or, PV des boss (une seule chute suffit presque à les vaincre avec la SP Guerrier), cumul améliorations + spécialisation + statistiques. À faire une fois les mécaniques fixées. L'étage 1 fini avec ses quêtes mène déjà au niveau 6, pour un niveau conseillé de 4 à l'étage 2 |
+| Équilibrage global | ⬜ prévu | Or, PV des boss (triplés le 23/12/2026, à la demande de Simon), cumul améliorations + spécialisation + statistiques. À faire une fois les mécaniques fixées. L'étage 1 fini avec ses quêtes mène déjà au niveau 6, pour un niveau conseillé de 4 à l'étage 2 |
 | Habillage | ⬜ prévu | Remplacer les formes géométriques des donjons par des décors 3D cohérents avec KayKit |
 | Sortie | ⬜ prévu | `.pck` séparé, icône et informations de l'exécutable, signature si la sortie est publique |
 
@@ -120,7 +120,7 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour en même 
 
 ## 4. Pièges connus
 
-- **Une valeur a deux endroits** : celle de la scène l'emporte sur celle du script. Par exemple, le Seigneur Squelette a 720 PV dans sa scène, alors que `base_enemy.gd` en donne 45 par défaut.
+- **Une valeur a deux endroits** : celle de la scène l'emporte sur celle du script. Par exemple, le Seigneur Squelette a 2160 PV dans sa scène, alors que `base_enemy.gd` en donne 45 par défaut.
 - **`sp_cost` est un prix en or**, malgré son nom, qui fait penser aux spécialisations.
 - **Constante `Array[PackedStringArray]`** : Godot 4.7.2 plante au démarrage. Utilise `Array[Array]`.
 - **`uid` et `path`** : dans une scène, Godot suit l'`uid` avant le chemin. Après un remplacement de fichier à la main, l'ancien fichier peut continuer à se charger.

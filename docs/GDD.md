@@ -180,7 +180,7 @@ Avant-poste, clairière, camp, puis arène. Niveau conseillé : 1.
 |---|---|---|---|
 | Shroom | 45 | 15 | Corps à corps |
 | Orc | 105 | 30 | Lent, frappe au sol annoncée |
-| **Boss** : Gardien de l'Étage 1 | 360 | 38 | Frappe en cercle et frappe en ligne, annoncées |
+| **Boss** : Gardien de l'Étage 1 | 1080 | 38 | Frappe en cercle et frappe en ligne, annoncées |
 
 ### 7.3 Étage 2, les Ruines
 
@@ -190,7 +190,7 @@ Ville des Ruines, Cour des Sentinelles, Nef des Mages, puis Sanctuaire. Niveau c
 |---|---|---|---|
 | Squelette guerrier | 130 | 20 | Rapide, corps à corps à l'épée |
 | Squelette mage | 100 | 24 | Garde ses distances et tire des projectiles |
-| **Boss** : Seigneur Squelette | 720 | 38 au corps à corps, 24 à distance | Alterne frappe annoncée et salve de 5 projectiles ; attaque plus vite sous 50 % de PV |
+| **Boss** : Seigneur Squelette | 2160 | 38 au corps à corps, 24 à distance | Alterne frappe annoncée et salve de 5 projectiles ; attaque plus vite sous 50 % de PV |
 
 ## 8. Quêtes
 
