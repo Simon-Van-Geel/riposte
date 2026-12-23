@@ -60,7 +60,7 @@ func _run_tests() -> void:
 		await _test_detection(scene_path)
 		await _test_woken_by_hit(scene_path)
 		await _test_attack(scene_path)
-		await _test_attack_dodged(scene_path)
+		await _test_attack_avoided(scene_path)
 		await _test_return_to_spawn(scene_path)
 		await _test_gives_up_on_dead_player(scene_path)
 		await _test_knockback(scene_path)
@@ -110,14 +110,14 @@ func _test_attack(scene_path: String) -> void:
 	_check(_hurts == [FOES[scene_path]["damage"]], "%s : dégâts d'une attaque (%s)" % [foe.name, _hurts])
 
 
-func _test_attack_dodged(scene_path: String) -> void:
+func _test_attack_avoided(scene_path: String) -> void:
 	var foe: Node3D = await _spawn_foe(scene_path, FOES[scene_path]["near"])
 	await _wait_attack(foe)
 	# Le mage vise jusqu'à la fin de son incantation : on part juste après.
 	await _wait(0.62 if scene_path == MAGE else 0.05)
 	_player.global_position += Vector3(10.0, 0.0, 0.0)
 	await _wait(0.95)
-	_check(_hurts.is_empty(), "%s : attaque esquivée en s'éloignant (%s)" % [foe.name, _hurts])
+	_check(_hurts.is_empty(), "%s : attaque évitée en s'éloignant (%s)" % [foe.name, _hurts])
 
 
 func _test_return_to_spawn(scene_path: String) -> void:

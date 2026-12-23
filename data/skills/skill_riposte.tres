@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+skill_id = "riposte"
+skill_name = "Riposte"
+skill_type = 6
+cooldown = 6.0
+damage_multiplier = 1.5
+radius = 4.0
+projectile_speed = 18.0
+guard_duration = 1.0
+guard_protection = 0.3

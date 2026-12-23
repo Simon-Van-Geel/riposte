@@ -21,22 +21,25 @@ func setup(
 	is_heavy: bool = false,
 	custom_color: Color = Color.TRANSPARENT
 ) -> void:
+	var strong_hit: bool = is_crit or is_heavy or amount >= CRIT_THRESHOLD
+	var color: Color = COLOR_NORMAL
+	if custom_color.a > 0.0:
+		color = custom_color
+	elif is_crit:
+		color = COLOR_CRIT
+	elif strong_hit:
+		color = COLOR_HEAVY
+	show_text("%d!" % amount if is_crit else str(amount), color, strong_hit)
+
+
+## Affiche un texte quelconque avec la même animation.
+func show_text(new_text: String, color: Color, strong_hit: bool) -> void:
 	billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	no_depth_test = true
 	outline_size = 10
 	outline_modulate = Color(0.0, 0.0, 0.0, 1.0)
-
-	var strong_hit: bool = is_crit or is_heavy or amount >= CRIT_THRESHOLD
-	text = "%d!" % amount if is_crit else str(amount)
-
-	if custom_color.a > 0.0:
-		modulate = custom_color
-	elif is_crit:
-		modulate = COLOR_CRIT
-	elif strong_hit:
-		modulate = COLOR_HEAVY
-	else:
-		modulate = COLOR_NORMAL
+	text = new_text
+	modulate = color
 
 	position += Vector3(
 		randf_range(-INITIAL_SPREAD_XZ, INITIAL_SPREAD_XZ),

@@ -3,11 +3,15 @@ extends Node
 
 signal health_changed(current_hp: int, max_hp: int)
 signal damage_taken(amount: int, attacker: Node3D)
+## Un coup vient d'être bloqué par une garde : il n'a fait aucun dégât.
+signal damage_blocked(amount: int, attacker: Node3D)
 signal died
 
 @export var max_health: int = 100
 var current_health: int = 100
 var is_invulnerable: bool = false
+## Garde levée : le prochain coup est bloqué et signalé, au lieu de blesser.
+var is_blocking: bool = false
 
 var _is_player: bool = false
 ## Part de dégâts en plus reçue pendant la Marque.
@@ -62,6 +66,9 @@ func take_damage(amount: int, attacker: Node3D = null) -> void:
 		return
 	if current_health <= 0 or (_is_player and PlayerState.is_dead):
 		return # Déjà mort
+	if is_blocking:
+		damage_blocked.emit(amount, attacker)
+		return
 
 	if is_marked():
 		amount = roundi(amount * (1.0 + _mark_bonus))

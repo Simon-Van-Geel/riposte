@@ -151,8 +151,8 @@ func get_attack_speed_multiplier() -> float:
 	return 1.0 + get_stat_points(&"agility") * PROGRESSION.agility_speed_bonus
 
 
-## Multiplicateur du temps de recharge de l'esquive (Agilité) : plus petit, donc plus rapide.
-func get_dodge_cooldown_multiplier() -> float:
+## Multiplicateur du temps de recharge des compétences (Agilité) : plus petit, donc plus rapide.
+func get_skill_cooldown_multiplier() -> float:
 	return 1.0 / get_attack_speed_multiplier()
 
 

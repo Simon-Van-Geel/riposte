@@ -1,4 +1,4 @@
-## Dodgeable linear enemy projectile moving horizontally in XZ.
+## Linear enemy projectile moving horizontally in XZ.
 class_name EnemyProjectile
 extends Area3D
 
@@ -77,12 +77,11 @@ func _on_body_entered(body: Node3D) -> void:
 				return
 			var hp_before: int = target_health.current_health
 			target_health.take_damage(final_damage, attacker_node)
-			# If player dodge i-frames blocked the damage, let the projectile pass cleanly.
-			if target_health.current_health >= hp_before:
-				return
+			# Un tir bloqué disparaît aussi, mais sans le son ni la secousse d'une blessure.
+			if target_health.current_health < hp_before:
+				AudioManager.play_sfx("hit")
+				CombatJuice.shake(0.18)
 			_spawn_impact_vfx(0.85)
-			AudioManager.play_sfx("hit")
-			CombatJuice.shake(0.18)
 			_destroy()
 			return
 

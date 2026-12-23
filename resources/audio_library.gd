@@ -9,7 +9,8 @@ extends Resource
 @export var swing: AudioStream = null
 @export var player_hurt: AudioStream = null
 @export var boss_slam: AudioStream = null
-@export var dodge: AudioStream = null
+@export var guard: AudioStream = null
+@export var guard_block: AudioStream = null
 
 @export_group("Skills")
 @export var skill_aoe: AudioStream = null
@@ -60,8 +61,10 @@ func get_stream(sfx_id: String) -> AudioStream:
 			return player_hurt
 		"boss_slam":
 			return boss_slam
-		"dodge":
-			return dodge
+		"guard":
+			return guard
+		"guard_block":
+			return guard_block
 		"ui_click":
 			return ui_click
 		"level_up":

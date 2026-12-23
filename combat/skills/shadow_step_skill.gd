@@ -38,9 +38,7 @@ func execute() -> void:
 	player.face_now(direction)
 	player.play_strike(skills.shadow_step_attack)
 
-	var weapon_manager: WeaponManager = player.weapon_manager
-	if weapon_manager.get_cooldown_remaining() < weapon_manager.get_cooldown_duration() * skills.shadow_step_recovery:
-		weapon_manager.start_cooldown(skills.shadow_step_recovery)
+	_delay_next_hit(skills.shadow_step_recovery)
 	player.set_target(enemy, _target)
 
 	_spawn_hit_vfx(enemy, HIT_COLOR, 1.25)

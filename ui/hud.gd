@@ -13,17 +13,13 @@ const COLOR_QUEST_ACTIVE: Color = Color(0.92, 0.92, 0.95, 1.0)
 const COLOR_QUEST_DONE: Color = Color(0.35, 0.95, 0.45, 1.0)
 const COLOR_SP_LOCKED: Color = Color(0.65, 0.65, 0.70, 1.0)
 const COLOR_SP_READY: Color = Color(0.95, 0.95, 1.0, 1.0)
-const COLOR_SKILL_READY: Color = Color(0.45, 0.95, 0.55, 1.0)
-const COLOR_SKILL_CD: Color = Color(0.95, 0.55, 0.35, 1.0)
+const COLOR_POTION_CD: Color = Color(0.95, 0.55, 0.35, 1.0)
 const COLOR_POTION_READY: Color = Color(0.92, 0.92, 0.95, 1.0)
 const COLOR_POTION_EMPTY: Color = Color(0.65, 0.65, 0.70, 1.0)
 const SP_UNLOCK_HOLD_DURATION: float = 6.0
 const LEVEL_UP_HOLD_DURATION: float = 2.2
 const LEVEL_UP_FADE_DURATION: float = 0.6
-const DODGE_COOLDOWN_ALPHA: float = 0.65
-const DODGE_READY_FLASH_COLOR: Color = Color(1.25, 1.3, 1.35, 1.0)
-const DODGE_READY_POP_SCALE: Vector2 = Vector2(1.08, 1.08)
-const DODGE_READY_TWEEN_DURATION: float = 0.18
+const SKILL_SLOT_SCENE: PackedScene = preload("res://ui/skill_slot.tscn")
 
 # ── UI Nodes ─────────────────────────────────────────────
 @onready var health_bar: ProgressBar = $RootControl/HealthBar
@@ -47,27 +43,10 @@ const DODGE_READY_TWEEN_DURATION: float = 0.18
 @onready var boss_hp_label: Label = $RootControl/BossPanel/BossVBox/BossHealthBar/BossHPLabel
 @onready var save_notification_panel: PanelContainer = $RootControl/SaveNotificationPanel
 @onready var save_notification_label: Label = $RootControl/SaveNotificationPanel/SaveNotificationLabel
-@onready var dodge_indicator: PanelContainer = $RootControl/DodgeIndicator
-@onready var dodge_key_label: Label = $RootControl/DodgeIndicator/DodgeVBox/KeyLabel
-@onready var dodge_cooldown_bar: ProgressBar = $RootControl/DodgeIndicator/DodgeVBox/CooldownBar
-@onready var dodge_cooldown_label: Label = $RootControl/DodgeIndicator/CooldownLabel
-
 @onready var skill_bar: HBoxContainer = $RootControl/SkillBar
-@onready var _slot_panels: Array[PanelContainer] = [
-	$RootControl/SkillBar/Slot1Panel,
-	$RootControl/SkillBar/Slot2Panel,
-]
-@onready var _slot_name_labels: Array[Label] = [
-	$RootControl/SkillBar/Slot1Panel/Slot1VBox/Slot1NameLabel,
-	$RootControl/SkillBar/Slot2Panel/Slot2VBox/Slot2NameLabel,
-]
-@onready var _slot_cd_labels: Array[Label] = [
-	$RootControl/SkillBar/Slot1Panel/Slot1VBox/Slot1CooldownLabel,
-	$RootControl/SkillBar/Slot2Panel/Slot2VBox/Slot2CooldownLabel,
-]
 
 # ── Runtime state ────────────────────────────────────────
-var _slot_cooldowns: Array[float] = [0.0, 0.0]
+var _skill_slots: Array[SkillSlot] = []
 var _weapon_manager: WeaponManager = null
 var _player_controller: PlayerController = null
 var _was_potion_on_cd: bool = false
@@ -75,9 +54,6 @@ var _active_boss: Node = null
 var _save_notif_tween: Tween = null
 var _level_up_tween: Tween = null
 var _sp_unlock_tween: Tween = null
-var _dodge_key_text: String = "Espace"
-var _was_dodge_on_cd: bool = false
-var _dodge_ready_tween: Tween = null
 
 
 # ── Lifecycle ────────────────────────────────────────────
@@ -121,10 +97,6 @@ func _ready() -> void:
 	_refresh_gear_display()
 	_announce_new_sps()
 
-	dodge_indicator.pivot_offset = dodge_indicator.custom_minimum_size * 0.5
-	dodge_key_label.text = _dodge_key_text
-	update_dodge_cooldown(0.0, 0.0)
-
 	get_tree().node_added.connect(_on_tree_node_added)
 	for boss_node: Node in get_tree().get_nodes_in_group(&"boss"):
 		_connect_boss(boss_node)
@@ -137,8 +109,6 @@ func _exit_tree() -> void:
 		_save_notif_tween.kill()
 	if _level_up_tween != null and _level_up_tween.is_valid():
 		_level_up_tween.kill()
-	if _dodge_ready_tween != null and _dodge_ready_tween.is_valid():
-		_dodge_ready_tween.kill()
 	_disconnect_player_signals()
 	if get_tree() != null and get_tree().node_added.is_connected(_on_tree_node_added):
 		get_tree().node_added.disconnect(_on_tree_node_added)
@@ -158,12 +128,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _process(delta: float) -> void:
-	for i: int in range(_slot_cooldowns.size()):
-		if _slot_cooldowns[i] > 0.0:
-			_slot_cooldowns[i] = maxf(0.0, _slot_cooldowns[i] - delta)
-			if skill_bar.visible:
-				_update_slot_cooldown_label(i)
+func _process(_delta: float) -> void:
+	_refresh_skill_cooldowns()
 
 	var potion_cd: float = PlayerState.get_potion_cooldown_left()
 	if potion_cd > 0.0:
@@ -201,15 +167,6 @@ func _bind_player(player_controller: PlayerController) -> void:
 		_disconnect_player_signals()
 		_player_controller = player_controller
 
-	if not player_controller.skills.skill_used.is_connected(_on_skill_used):
-		player_controller.skills.skill_used.connect(_on_skill_used)
-	if not player_controller.dodge_cooldown_updated.is_connected(update_dodge_cooldown):
-		player_controller.dodge_cooldown_updated.connect(update_dodge_cooldown)
-
-	set_dodge_key_label(player_controller.get_dodge_action_label())
-	update_dodge_cooldown(0.0, player_controller.dodge_cooldown)
-
-	_sync_skill_cooldowns_from_player()
 	_refresh_skill_bar()
 
 	_weapon_manager = player_controller.weapon_manager
@@ -222,11 +179,6 @@ func _bind_player(player_controller: PlayerController) -> void:
 
 
 func _disconnect_player_signals() -> void:
-	if _player_controller != null and is_instance_valid(_player_controller):
-		if _player_controller.skills.skill_used.is_connected(_on_skill_used):
-			_player_controller.skills.skill_used.disconnect(_on_skill_used)
-		if _player_controller.dodge_cooldown_updated.is_connected(update_dodge_cooldown):
-			_player_controller.dodge_cooldown_updated.disconnect(update_dodge_cooldown)
 	_player_controller = null
 
 	if _weapon_manager != null and is_instance_valid(_weapon_manager):
@@ -298,14 +250,6 @@ func _refresh_sp_display() -> void:
 	sp_label.modulate = COLOR_SP_READY
 
 
-func _sync_skill_cooldowns_from_player() -> void:
-	for i: int in range(_slot_cooldowns.size()):
-		if _player_controller != null and is_instance_valid(_player_controller):
-			_slot_cooldowns[i] = _player_controller.skills.get_cooldown_left(i)
-		else:
-			_slot_cooldowns[i] = 0.0
-
-
 func _refresh_gear_display() -> void:
 	var weapon_name: String = "Épée"
 	var level: int = InventoryManager.weapon_upgrade_level
@@ -330,7 +274,7 @@ func _refresh_potion_display() -> void:
 			PlayerState.max_potions,
 			cd,
 		]
-		potion_label.modulate = COLOR_SKILL_CD
+		potion_label.modulate = COLOR_POTION_CD
 	elif PlayerState.current_potions <= 0:
 		potion_label.text = "Potions [3] : 0/%d" % PlayerState.max_potions
 		potion_label.modulate = COLOR_POTION_EMPTY
@@ -342,80 +286,31 @@ func _refresh_potion_display() -> void:
 		potion_label.modulate = COLOR_POTION_READY
 
 
+## Une case par compétence disponible, quel que soit leur nombre.
 func _refresh_skill_bar() -> void:
-	if SPManager.active_sp == null:
-		skill_bar.visible = false
+	for slot: SkillSlot in _skill_slots:
+		skill_bar.remove_child(slot)
+		slot.queue_free()
+	_skill_slots.clear()
+	skill_bar.visible = is_instance_valid(_player_controller)
+	if not skill_bar.visible:
 		return
 
-	var skills: Array[SkillData] = SPManager.active_sp.skills
-	skill_bar.visible = not skills.is_empty()
-
-	for i: int in range(_slot_panels.size()):
-		if i < skills.size() and skills[i] != null:
-			_slot_panels[i].visible = true
-			_slot_name_labels[i].text = "[%d] %s" % [i + 1, skills[i].skill_name]
-			_update_slot_cooldown_label(i)
-		else:
-			_slot_panels[i].visible = false
+	var skills: Array[SkillData] = _player_controller.skills.get_skills()
+	for i: int in skills.size():
+		var slot: SkillSlot = SKILL_SLOT_SCENE.instantiate()
+		skill_bar.add_child(slot)
+		slot.setup(skills[i].skill_name, PlayerSkills.get_key_label(i))
+		_skill_slots.append(slot)
+	_refresh_skill_cooldowns()
 
 
-func _update_slot_cooldown_label(slot_index: int) -> void:
-	if slot_index < 0 or slot_index >= _slot_cd_labels.size():
+func _refresh_skill_cooldowns() -> void:
+	if not is_instance_valid(_player_controller):
 		return
-	var cd: float = _slot_cooldowns[slot_index]
-	var label: Label = _slot_cd_labels[slot_index]
-	if cd > 0.0:
-		label.text = "%.1fs" % cd
-		label.modulate = COLOR_SKILL_CD
-	else:
-		label.text = "Prêt"
-		label.modulate = COLOR_SKILL_READY
-
-
-# ── Dodge indicator API ──────────────────────────────────
-
-func set_dodge_key_label(key_text: String) -> void:
-	_dodge_key_text = key_text
-	if dodge_key_label != null:
-		dodge_key_label.text = key_text
-
-
-func update_dodge_cooldown(remaining: float, total: float) -> void:
-	if dodge_indicator == null:
-		return
-
-	if remaining <= 0.0 or total <= 0.0:
-		var just_finished_cd: bool = _was_dodge_on_cd
-		_was_dodge_on_cd = false
-		dodge_cooldown_bar.value = 1.0
-		dodge_cooldown_label.visible = false
-		if just_finished_cd:
-			_play_dodge_ready_feedback()
-		elif _dodge_ready_tween == null or not _dodge_ready_tween.is_valid():
-			dodge_indicator.modulate = Color.WHITE
-			dodge_indicator.scale = Vector2.ONE
-	else:
-		_was_dodge_on_cd = true
-		if _dodge_ready_tween != null and _dodge_ready_tween.is_valid():
-			_dodge_ready_tween.kill()
-			dodge_indicator.scale = Vector2.ONE
-		dodge_indicator.modulate = Color(1.0, 1.0, 1.0, DODGE_COOLDOWN_ALPHA)
-		dodge_cooldown_bar.value = clampf(1.0 - (remaining / total), 0.0, 1.0)
-		dodge_cooldown_label.text = "%.1f" % snappedf(remaining, 0.1)
-		dodge_cooldown_label.visible = true
-
-
-func _play_dodge_ready_feedback() -> void:
-	if _dodge_ready_tween != null and _dodge_ready_tween.is_valid():
-		_dodge_ready_tween.kill()
-
-	dodge_indicator.pivot_offset = dodge_indicator.size * 0.5
-	dodge_indicator.modulate = DODGE_READY_FLASH_COLOR
-	dodge_indicator.scale = DODGE_READY_POP_SCALE
-
-	_dodge_ready_tween = create_tween().set_parallel(true)
-	_dodge_ready_tween.tween_property(dodge_indicator, "modulate", Color.WHITE, DODGE_READY_TWEEN_DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_dodge_ready_tween.tween_property(dodge_indicator, "scale", Vector2.ONE, DODGE_READY_TWEEN_DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var skills: PlayerSkills = _player_controller.skills
+	for i: int in _skill_slots.size():
+		_skill_slots[i].show_cooldown(skills.get_cooldown_left(i), skills.get_cooldown(i))
 
 
 # ── Signal callbacks ─────────────────────────────────────
@@ -502,20 +397,12 @@ func _on_sp_unlocked(_sp: SPData) -> void:
 
 func _on_sp_toggled(_sp: SPData, _is_active: bool) -> void:
 	_refresh_sp_display()
-	_sync_skill_cooldowns_from_player()
 	_refresh_skill_bar()
 
 
 func _on_selected_sp_changed(_sp: SPData) -> void:
 	_refresh_sp_display()
-	_sync_skill_cooldowns_from_player()
 	_refresh_skill_bar()
-
-
-func _on_skill_used(slot_index: int, cooldown: float) -> void:
-	if slot_index >= 0 and slot_index < _slot_cooldowns.size():
-		_slot_cooldowns[slot_index] = cooldown
-		_update_slot_cooldown_label(slot_index)
 
 
 func _on_resource_changed(resource_id: String, _new_amount: int) -> void:
@@ -558,7 +445,6 @@ func _on_game_loaded() -> void:
 	_refresh_gear_display()
 	_refresh_quest_display()
 	_refresh_sp_display()
-	_sync_skill_cooldowns_from_player()
 	_refresh_skill_bar()
 	death_panel.visible = PlayerState.is_dead
 

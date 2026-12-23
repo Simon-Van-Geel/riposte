@@ -4,9 +4,9 @@ Tous les assets tiers du jeu sont sous licence [CC0](https://creativecommons.org
 
 ## Modèles 3D et animations
 
-- **KayKit, par Kay Lousberg** : personnages, épée et dague (`assets/models/players`, `assets/models/npcs`), squelettes (`assets/models/skeletons`) et animations `Rig_Medium`.
+- **KayKit, par Kay Lousberg** : personnages, épée, dague et bouclier rond (`assets/models/players`, `assets/models/npcs`), squelettes (`assets/models/skeletons`) et animations `Rig_Medium`.
   - [Adventurers 2.0](https://kaylousberg.itch.io/kaykit-adventurers), [Skeletons 1.1](https://kaylousberg.itch.io/kaykit-skeletons)
-  - [Character Animations 1.1](https://kaylousberg.itch.io/kaykit-character-animations) : attaques `Melee_1H_*` et `Dodge_Forward`
+  - [Character Animations 1.1](https://kaylousberg.itch.io/kaykit-character-animations) : attaques `Melee_1H_*`, rotation `Melee_2H_Attack_Spinning`, garde `Melee_Blocking`, `Melee_Block_Hit` et `Melee_Block_Attack`
 - **Quaternius** : monstres (`assets/models/enemies` : Mushnub, Orc, MushroomKing).
   - [Ultimate Monsters](https://quaternius.com/packs/ultimatemonsters.html)
 

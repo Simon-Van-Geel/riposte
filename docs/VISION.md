@@ -2,7 +2,7 @@
 
 **Ce document décrit le jeu visé, pas le jeu actuel.** Les règles déjà en jeu sont dans le [GDD](GDD.md), l'avancement dans [ETAT.md](ETAT.md).
 
-**Dernière mise à jour : 23/12/2026** (Guerrier d'abord, ses trois SP, fin de la roulade).
+**Dernière mise à jour : 23/12/2026** (Guerrier d'abord, ses trois SP ; Guerrier de base en jeu).
 
 - Une règle passe dans le GDD quand on la construit.
 - *(proposition)* signale une idée pas encore validée. Le reste est décidé.
@@ -40,7 +40,7 @@ Pistes *(proposition)* :
 
 ### Se défendre
 
-- **La roulade d'esquive disparaît.** Le jeu ne doit pas reposer sur elle, et l'orienter aux flèches oblige à lâcher la souris.
+- **Pas de roulade d'esquive.** Le jeu ne doit pas reposer sur elle, et l'orienter obligeait à lâcher la souris.
 - On sort en marchant des attaques annoncées au sol. Chaque attaque forte doit donc en laisser le temps.
 - Chaque style a sa propre défense. Celle de la classe de base est la Riposte, sur la touche Espace.
 
@@ -107,19 +107,18 @@ Exemples de rôles, pour donner une idée *(proposition)* :
 | Élément actuel | Dans le jeu visé |
 |---|---|
 | Combat, niveaux et statistiques, sauvegarde, audio, menus | Conservés comme base *(proposition)* |
-| Roulade d'esquive | Retirée, remplacée par une défense propre à chaque style |
-| Agilité : recharge de l'esquive | Recharge des compétences |
+| Riposte, défense commune à toutes les SP actuelles | Une défense propre à chaque style |
 | Étages, boss et quêtes | Structure conservée, contenu remplaçable *(proposition)* |
 | Village | Devient la ville construite autour du donjon |
 | Guerrier, Mage et Assassin, débloqués par quête et interchangeables | Deviennent des voies, choisies au début et définitives. En attendant leur tour, le Mage et l'Assassin actuels restent comme outils de test |
-| Compétences seulement avec une SP active, deux par SP | Trois compétences de base par voie, remplacées par les quatre de la SP active |
+| Trois compétences de base, dont deux remplacées par celles de la SP active | Trois compétences de base par voie, remplacées par les quatre de la SP active |
 
 ## 7. Étapes
 
 Chaque étape doit être jouable et amusante avant de passer à la suivante.
 
 1. **Le Guerrier complet**, joué sur l'étage 1. C'est le vrai test de l'idée. Quatre lots, dans cet ordre :
-   1. **Classe de base** : Riposte, Charge et Tourbillon disponibles dès le début, sans SP. La roulade disparaît.
+   1. **Classe de base** : Riposte, Charge et Tourbillon disponibles dès le début, sans SP. *(en jeu)*
    2. **SP 1**, avec ses quatre compétences, leurs variantes et le système d'amélioration.
    3. **SP 2, puis SP 3**, avec de plus gros groupes d'ennemis pour la SP 3.
    4. **Le choix orienté** de la première SP, une fois les trois prêtes.

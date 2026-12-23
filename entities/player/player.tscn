@@ -18,19 +18,31 @@
 [ext_resource type="Animation" path="res://assets/models/players/anims/Melee_1H_Attack_Slice_Horizontal.res" id="12_slash"]
 [ext_resource type="Animation" path="res://assets/models/players/anims/Melee_1H_Attack_Stab.res" id="13_stab"]
 [ext_resource type="Animation" path="res://assets/models/players/anims/Melee_1H_Attack_Jump_Chop.res" id="14_jump"]
-[ext_resource type="Animation" path="res://assets/models/players/anims/Dodge_Forward.res" id="15_dodge"]
+[ext_resource type="Animation" path="res://assets/models/players/anims/Melee_Blocking.res" id="15_guard"]
+[ext_resource type="Animation" path="res://assets/models/players/anims/Melee_Block_Hit.res" id="19_block"]
+[ext_resource type="Animation" path="res://assets/models/players/anims/Melee_Block_Attack.res" id="20_riposte"]
 [ext_resource type="Animation" path="res://assets/models/players/anims/Hit_A.res" id="16_hurt"]
 [ext_resource type="Animation" path="res://assets/models/players/anims/Death_A.res" id="17_death"]
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="21_skill_data"]
+[ext_resource type="Resource" path="res://data/skills/skill_riposte.tres" id="22_riposte"]
+[ext_resource type="Resource" path="res://data/skills/skill_charge.tres" id="23_charge"]
+[ext_resource type="Resource" path="res://data/skills/skill_tourbillon.tres" id="24_tourbillon"]
+[ext_resource type="Resource" path="res://data/attacks/player_riposte.tres" id="25_riposte_step"]
+[ext_resource type="Script" path="res://combat/held_shield.gd" id="26_shield"]
+[ext_resource type="Animation" path="res://assets/models/players/anims/Melee_2H_Attack_Spinning.res" id="27_spin"]
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_nvl01"]
 _data = {
 &"Death_A": ExtResource("17_death"),
-&"Dodge_Forward": ExtResource("15_dodge"),
 &"Hit_A": ExtResource("16_hurt"),
 &"Idle_A": ExtResource("3_dw050"),
 &"Melee_1H_Attack_Jump_Chop": ExtResource("14_jump"),
 &"Melee_1H_Attack_Slice_Horizontal": ExtResource("12_slash"),
 &"Melee_1H_Attack_Stab": ExtResource("13_stab"),
+&"Melee_2H_Attack_Spinning": ExtResource("27_spin"),
+&"Melee_Block_Attack": ExtResource("20_riposte"),
+&"Melee_Block_Hit": ExtResource("19_block"),
+&"Melee_Blocking": ExtResource("15_guard"),
 &"Running_A": ExtResource("4_b26j0"),
 &"Walking_A": ExtResource("5_n7ghd")
 }
@@ -46,7 +58,6 @@ attack_steps = Array[ExtResource("8_step")]([ExtResource("9_slash"), ExtResource
 visual_root = NodePath("VisualRoot")
 anim_hurt = &"Hit_A"
 anim_death = &"Death_A"
-anim_dodge = &"Dodge_Forward"
 debug_log = true
 
 [node name="VisualRoot" type="Node3D" parent="." unique_id=1182476816]
@@ -55,10 +66,15 @@ debug_log = true
 transform = Transform3D(-0.6, 0, -5.2453668e-08, 0, 0.6, 0, 5.2453668e-08, 0, -0.6, 0, -0.975, 0)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="VisualRoot/Knight" unique_id=1008272615]
+deterministic = true
 libraries/ = SubResource("AnimationLibrary_nvl01")
 
 [node name="HeldSword" type="Node" parent="." node_paths=PackedStringArray("visual_root")]
 script = ExtResource("7_sword")
+visual_root = NodePath("../VisualRoot")
+
+[node name="HeldShield" type="Node" parent="." node_paths=PackedStringArray("visual_root")]
+script = ExtResource("26_shield")
 visual_root = NodePath("../VisualRoot")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=963035179]
@@ -77,7 +93,13 @@ starting_weapon = ExtResource("3_2hs0m")
 
 [node name="Skills" type="Node" parent="."]
 script = ExtResource("18_skills")
+defense_skill = ExtResource("22_riposte")
+base_skills = Array[ExtResource("21_skill_data")]([ExtResource("23_charge"), ExtResource("24_tourbillon")])
 shadow_step_attack = ExtResource("10_stab")
+anim_spin = &"Melee_2H_Attack_Spinning"
+anim_guard = &"Melee_Blocking"
+anim_block = &"Melee_Block_Hit"
+riposte_attack = ExtResource("25_riposte_step")
 
 [node name="HealthComponent" type="Node" parent="." unique_id=1140912090]
 script = ExtResource("4_1jxqw")

@@ -17,9 +17,8 @@ Télécharge la dernière version Windows dans les [releases](https://github.com
 | Touche | Action |
 | --- | --- |
 | Clic gauche ou droit | Se déplacer, attaquer un ennemi |
-| Flèches | Orienter l'esquive |
-| Espace | Esquiver |
-| 1, 2 | Compétences |
+| Espace | Riposte : bloquer le prochain coup et le rendre |
+| 1, 2 | Compétences : Charge et Tourbillon, ou celles de la spécialisation active |
 | 3 | Boire une potion |
 | R | Changer de spécialisation (SP) |
 | T | Activer ou désactiver la spécialisation |

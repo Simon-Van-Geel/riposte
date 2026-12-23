@@ -4,7 +4,7 @@
 > **À mettre à jour dans chaque pull request ou commit direct** qui change l'avancement, l'architecture ou une façon de travailler.
 > Les règles du jeu sont dans [GDD.md](GDD.md), le jeu terminé visé dans [VISION.md](VISION.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 23/12/2026** (nouvelles étapes : Guerrier complet).
+**Dernière mise à jour : 23/12/2026** (Guerrier de base).
 
 ## 1. Où en est le projet
 
@@ -18,8 +18,8 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 | 6.1 Niveaux et fiche personnage | ✅ fait | Expérience, 20 niveaux, points à répartir entre quatre statistiques sur la touche C, reprise des anciennes parties, test automatique de la progression |
 | 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
 | Base de code | ✅ fait | Compétences, ménage, puis base commune des ennemis et des boss, sans changement en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md) |
-| **7.1 Guerrier de base** | ⬜ **prochain** | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) validée, pas encore codée |
-| 7.2 SP 1 du Guerrier | ⬜ prévu | Riposte et dégâts sur une seule cible, quatre compétences, deux variantes chacune, système d'amélioration |
+| 7.1 Guerrier de base | ✅ codé, à juger en jouant | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Joué et approuvé, [Tourbillon refait](superpowers/specs/2026-12-23-tourbillon-design.md) compris. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) |
+| **7.2 SP 1 du Guerrier** | ⬜ **prochain**, à concevoir | Riposte et dégâts sur une seule cible, quatre compétences, deux variantes chacune, système d'amélioration |
 | 7.3 SP 2, puis SP 3 du Guerrier | ⬜ prévu | Épéiste agile, puis tourbillon. Plus gros groupes d'ennemis pour la SP 3 |
 | 7.4 Choix de la première SP | ⬜ prévu | Choix orienté après le premier boss, les deux autres SP à débloquer ensuite |
 | 8. Suite du donjon | ⬜ prévu | Étage 3 et suivants avec le Guerrier : biome très contrasté, ville, quêtes et nouveau type d'ennemi à chaque étage |
@@ -33,9 +33,7 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 
 Analyse du code faite le 22/12/2026. Conclusion : garder cette base, ne pas repartir de zéro.
 
-- **Barre de compétences** : deux emplacements seulement, et aucune compétence sans SP active. Il en faut trois sans SP, puis quatre par SP, avec la possibilité d'en ajouter.
-- **Défense** : le Mage et l'Assassin actuels, gardés comme outils de test, n'en auront plus sans la roulade. Prévoir de leur laisser la Riposte *(proposition)*.
-- **Coups rapides des ennemis** : ils partent en 0,2 s, trop vite pour réagir. La Riposte doit donc être une garde qui dure, pas un geste au moment exact.
+- **Touches** : avec quatre compétences par SP, la touche 3 sera prise et la potion devra en changer (`SLOT_KEYS` et `POTION_KEYS` dans `player.gd`). La barre à l'écran s'adapte déjà.
 - **Effets sur les ennemis** : ralentir, étourdir ou empoisonner n'existe pas encore. À écrire une seule fois dans `base_enemy.gd`, quand une compétence validée en aura besoin.
 - **Quêtes** : uniquement « vaincre X ennemis », avec une chaîne écrite à la main pour chaque étage. Il manque d'autres objectifs et les dialogues.
 - **Sauvegardes** : conseil, à valider : repartir de zéro quand les voies arriveront, au lieu de convertir les parties du test technique. Il faudra alors adapter la règle d'[AGENTS.md](../AGENTS.md#sauvegardes).
@@ -71,11 +69,13 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 
 | Je cherche… | Fichier |
 |---|---|
-| Déplacement, attaque et esquive du joueur | `entities/player/player.gd` |
-| Emplacements, recharges et visée des compétences | `entities/player/player_skills.gd` |
+| Déplacement, attaque et touches du joueur | `entities/player/player.gd` |
+| Compétences de base, emplacements, recharges et visée | `entities/player/player_skills.gd` |
 | Effet de chaque compétence | `combat/skills/`, un fichier par type |
+| Riposte : garde, blocage et contre-coup | `combat/skills/riposte_skill.gd`, `guard_glow.gd` (lueur), `is_blocking` dans `combat/health_component.gd` |
+| Tourbillon : coups, trace de la lame | `combat/skills/spin_skill.gd`, `spin_trail.gd`, `begin_spin()` dans `entities/player/player.gd` |
 | Enchaînement des coups et réglage de chaque coup | `combat/combo_tracker.gd`, `resources/attack_step.gd`, `data/attacks/` |
-| Arme en main et sa couleur | `combat/held_sword.gd` |
+| Arme en main et sa couleur, bouclier | `combat/held_sword.gd`, `combat/held_shield.gd` |
 | Dégâts, vitesse et amélioration de l'arme | `combat/weapon_manager.gd` |
 | Niveaux, expérience et points des statistiques | `autoloads/player_state.gd`, `resources/progression_data.gd` |
 | Fiche personnage | `ui/character_sheet.gd` |
@@ -91,12 +91,12 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Maître des quêtes et forgeron | `entities/npcs/npc.gd`, `blacksmith.gd`, et leur base commune `base_npc.gd` |
 | Liste des armes, des quêtes et des étages | `autoloads/game_data.gd` |
 | Portail, fontaine, butin, zones | `world/` |
-| Barres, niveau, compétences et quêtes à l'écran | `ui/hud.gd` |
+| Barres, niveau, compétences et quêtes à l'écran | `ui/hud.gd`, `ui/skill_slot.gd` (une compétence) |
 | Réglages de volume des deux menus | `ui/audio_settings_panel.gd` |
 | Message « étage débloqué » | `ui/floor_unlock_banner.gd` |
 | Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
-| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd`, `tools/test_enemies.gd` |
+| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd`, `tools/test_enemies.gd`, `tools/test_riposte.gd` |
 
 ## 3. Recettes
 
@@ -120,9 +120,11 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour en même 
 - **`sp_cost` est un prix en or**, malgré son nom, qui fait penser aux spécialisations.
 - **Constante `Array[PackedStringArray]`** : Godot 4.7.2 plante au démarrage. Utilise `Array[Array]`.
 - **`uid` et `path`** : dans une scène, Godot suit l'`uid` avant le chemin. Après un remplacement de fichier à la main, l'ancien fichier peut continuer à se charger.
+- **Os oubliés par une animation** : `Running_A` et `Walking_A` n'indiquent pas l'os racine. Sans `deterministic` sur l'`AnimationPlayer`, il garde l'angle de l'animation d'avant, et le personnage court de travers après un geste qui tourne. Le réglage est actif sur le joueur, pas sur les ennemis.
 - **La vraie sauvegarde** : lancer le jeu ou un test utilise `%APPDATA%\Godot\app_userdata\JeuTest`. Pour tester, donne à Godot une variable `APPDATA` temporaire.
 - **Ctrl + Suppr** supprime la sauvegarde en jeu, sans confirmation.
 - **Anciennes quêtes** : `test_mannequin` et `quest_brutes` ne font plus partie des chaînes d'étage, mais restent chargées par `GameData` (`LEGACY_QUEST_PATHS`). Vérifie les sauvegardes avant de les retirer.
 - **`enemy_spawner.tscn` n'est utilisé dans aucun étage** : les ennemis sont placés à la main et reviennent quand on recharge la scène.
 - **Navigation dans les tests** : Godot prépare la carte de navigation en arrière-plan, et les images d'un test passent trop vite pour l'attendre. Ajoute un sol avec `_add_navigation()` de `tools/test_combat.gd`, sinon le test échoue au hasard.
+- **Pause à l'impact dans les tests** : elle suit l'horloge, pas le jeu, et fausse les durées comptées en images. Coupe-la avec `_calm()` de `tools/test_riposte.gd`.
 - **Curseur dans les tests** : sans affichage, la souris ne bouge pas seule. Utilise `_aim()` de `tools/test_skills.gd`.

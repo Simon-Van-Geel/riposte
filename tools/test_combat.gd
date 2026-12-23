@@ -1,4 +1,4 @@
-## Teste le combat avec les vraies scènes : épée, enchaînement, esquive et squelettes.
+## Teste le combat avec les vraies scènes : épée, enchaînement et squelettes.
 ## Usage : godot --headless --fixed-fps 60 --path . --script res://tools/test_combat.gd
 ## À lancer avec un APPDATA temporaire : le test s'arrête s'il trouve une sauvegarde.
 ## Code de sortie : 0 si tout est valide, 1 sinon.
@@ -63,13 +63,11 @@ func _run_tests() -> void:
 	await _test_target_dies_during_windup()
 	await _test_killing_hit_advances()
 	await _test_weapon_change_resets()
-	await _test_dodge_cancels_hit()
 	await _test_run_animation_after_hit()
 	await _test_weapon_change_during_windup()
 	await _test_retarget_during_windup()
 	await _test_target_leaves_during_windup()
 	await _test_no_hit_while_paused()
-	await _test_dodge_animation()
 	await _test_player_damage_is_red()
 	await _test_skeleton_sword_attack()
 	await _test_boss_sword_attack()
@@ -244,15 +242,6 @@ func _test_weapon_change_resets() -> void:
 	_check(_next_step(player) == 0, "changer d'arme ramène au premier coup")
 
 
-func _test_dodge_cancels_hit() -> void:
-	var player: Node3D = await _spawn_player()
-	await _start_second_hit(player, _spawn_enemy(player, 1000))
-	player.call(&"_start_dodge")
-	await create_timer(0.5).timeout
-	_check(_losses.size() == 1, "l'esquive annule le coup en cours")
-	_check(_next_step(player) == 1, "l'esquive garde l'enchaînement")
-
-
 func _test_run_animation_after_hit() -> void:
 	var player: Node3D = await _spawn_player()
 	_engage(player, _spawn_enemy(player, 1000))
@@ -311,22 +300,7 @@ func _test_no_hit_while_paused() -> void:
 	_check(_losses.size() == 2, "le coup reprend après la pause")
 
 
-# ── Esquive et dégâts reçus ──────────────────────────────
-
-func _test_dodge_animation() -> void:
-	var player: Node3D = await _spawn_player()
-	var visual_root: Node3D = player.get(&"visual_root")
-	var tilt: float = visual_root.rotation.x
-	player.call(&"_start_dodge")
-	await process_frame
-	var anim_player: AnimationPlayer = player.get(&"anim_player")
-	_check(anim_player.current_animation == "Dodge_Forward",
-		"animation d'esquive : %s" % anim_player.current_animation)
-	_check(is_equal_approx(visual_root.rotation.x, tilt), "plus d'inclinaison de secours pendant l'esquive")
-	await create_timer(0.5).timeout
-	_check(anim_player.current_animation == "Idle_A",
-		"retour au repos après l'esquive : %s" % anim_player.current_animation)
-
+# ── Dégâts reçus ─────────────────────────────────────────
 
 func _test_player_damage_is_red() -> void:
 	var player: Node3D = await _spawn_player()

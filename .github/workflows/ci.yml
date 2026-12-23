@@ -56,3 +56,8 @@ jobs:
           set -o pipefail
           godot --headless --fixed-fps 60 --path . --script res://tools/test_enemies.gd 2>&1 | tee enemies.log
           ! grep 'SCRIPT ERROR' enemies.log
+      - name: Tester la Riposte
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 --path . --script res://tools/test_riposte.gd 2>&1 | tee riposte.log
+          ! grep 'SCRIPT ERROR' riposte.log

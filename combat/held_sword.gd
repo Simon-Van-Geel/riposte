@@ -38,24 +38,30 @@ func get_mesh() -> MeshInstance3D:
 
 
 func _attach_sword() -> void:
-	if visual_root == null:
-		return
-	var skeletons: Array[Node] = visual_root.find_children("*", "Skeleton3D", true, false)
+	_mesh = attach_mesh(visual_root, HAND_BONE)
+	if _mesh != null:
+		set_model(null)
+
+
+## Ajoute un modèle vide sur [param bone], ou renvoie [code]null[/code] si l'os manque.
+static func attach_mesh(root: Node3D, bone: StringName) -> MeshInstance3D:
+	if root == null:
+		return null
+	var skeletons: Array[Node] = root.find_children("*", "Skeleton3D", true, false)
 	if skeletons.is_empty():
-		return
+		return null
 	var skeleton := skeletons[0] as Skeleton3D
-	if skeleton.find_bone(HAND_BONE) < 0:
-		push_warning("[HeldSword] Os %s introuvable sur %s." % [HAND_BONE, visual_root.get_path()])
-		return
+	if skeleton.find_bone(bone) < 0:
+		push_warning("[HeldSword] Os %s introuvable sur %s." % [bone, root.get_path()])
+		return null
 
 	var attachment := BoneAttachment3D.new()
-	attachment.name = "SwordAttachment"
-	attachment.bone_name = HAND_BONE
+	attachment.bone_name = bone
 	skeleton.add_child(attachment)
-	_mesh = MeshInstance3D.new()
-	_mesh.name = "HeldWeapon"
-	attachment.add_child(_mesh)
-	set_model(null)
+	var mesh := MeshInstance3D.new()
+	mesh.name = "HeldItem"
+	attachment.add_child(mesh)
+	return mesh
 
 
 ## Change l'arme tenue ; [code]null[/code] remet l'épée. Le nœud reste le même :

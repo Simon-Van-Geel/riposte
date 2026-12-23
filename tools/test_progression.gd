@@ -31,7 +31,6 @@ func _run_tests() -> void:
 	_test_multipliers()
 	await _test_strength_and_spirit()
 	await _test_agility_attack()
-	await _test_agility_dodge()
 	await _test_level_up_during_windup()
 	await _test_hud_xp_bar()
 	await _test_hud_level_up_message()
@@ -141,20 +140,18 @@ func _test_multipliers() -> void:
 	_check(is_equal_approx(_state.call(&"get_melee_multiplier"), 1.2), "10 en Force : +20 % sur les coups")
 	_check(is_equal_approx(_state.call(&"get_skill_multiplier"), 1.2), "10 en Esprit : +20 % sur les compétences")
 	_check(is_equal_approx(_state.call(&"get_attack_speed_multiplier"), 1.1), "10 en Agilité : +10 % de vitesse")
-	_check(is_equal_approx(_state.call(&"get_dodge_cooldown_multiplier"), 1.0 / 1.1),
-		"10 en Agilité : esquive divisée par 1,1")
+	_check(is_equal_approx(_state.call(&"get_skill_cooldown_multiplier"), 1.0 / 1.1),
+		"10 en Agilité : recharge des compétences divisée par 1,1")
 
 
 func _test_strength_and_spirit() -> void:
 	var player: Node3D = await _spawn_player()
 	_equip(BOSS_SWORD)
 	_state.call(&"add_xp", 1000000)
-	var tourbillon: Resource = load("res://data/skills/skill_tourbillon.tres")
-
 	_spend(&"strength", 25)
 	_spawn_enemy(player, 100000)
-	(player.get_node("Skills").call(&"create_action", tourbillon) as RefCounted).call(&"execute")
-	_check(_losses == [116], "la Force ne change pas les compétences (%s)" % [_losses])
+	await _spin_once(player)
+	_check(_losses == [35], "la Force ne change pas les compétences (%s)" % [_losses])
 	var enemy: Node3D = _spawn_enemy(player, 100000)
 	_engage(player, enemy)
 	await _wait_until(func() -> bool: return not _losses.is_empty(), 1.5)
@@ -165,12 +162,19 @@ func _test_strength_and_spirit() -> void:
 	_state.call(&"add_xp", 1000000)
 	_spend(&"spirit", 25)
 	_spawn_enemy(player, 100000)
-	(player.get_node("Skills").call(&"create_action", tourbillon) as RefCounted).call(&"execute")
-	_check(_losses == [174], "25 en Esprit : 58 × 1,5 × 2 (%s)" % [_losses])
+	await _spin_once(player)
+	_check(_losses == [52], "25 en Esprit : 58 × 1,5 × 0,6 (%s)" % [_losses])
 	enemy = _spawn_enemy(player, 100000)
 	_engage(player, enemy)
 	await _wait_until(func() -> bool: return not _losses.is_empty(), 1.5)
 	_check(_losses == [52], "l'Esprit ne change pas les coups (%s)" % [_losses])
+
+
+## Premier coup du Tourbillon, puis arrêt.
+func _spin_once(player: Node3D) -> void:
+	player.get_node("Skills").call(&"try_use", 2)
+	await _wait_until(func() -> bool: return not _losses.is_empty(), 1.5)
+	player.call(&"stop")
 
 
 func _test_agility_attack() -> void:
@@ -186,21 +190,6 @@ func _test_agility_attack() -> void:
 		var step: Resource = _load_steps()[i]
 		_check(absf(_impacts[i]["position"] - step.get(&"anim_hit_time")) < 0.06,
 			"impact %d synchronisé avec l'Agilité (%.2f)" % [i + 1, _impacts[i]["position"]])
-
-
-func _test_agility_dodge() -> void:
-	var player: Node3D = await _spawn_player()
-	_state.call(&"add_xp", 1000000)
-	_spend(&"agility", 50)
-	var cooldowns: Array[Vector2] = []
-	player.connect(&"dodge_cooldown_updated", func(remaining: float, total: float) -> void:
-		cooldowns.append(Vector2(remaining, total)))
-	player.call(&"_start_dodge")
-	_check(cooldowns[0].is_equal_approx(Vector2(0.95 / 1.5, 0.95 / 1.5)),
-		"50 en Agilité : esquive rechargée en 0,63 s (%s)" % cooldowns[0])
-	await physics_frame
-	await physics_frame
-	_check(is_equal_approx(cooldowns[-1].y, 0.95 / 1.5), "la jauge d'esquive suit la même durée")
 
 
 func _test_level_up_during_windup() -> void:
@@ -379,7 +368,7 @@ func _test_sheet_spends_points() -> void:
 			and _sheet_text(sheet, "SpiritEffect") == "+10 % de dégâts des compétences", "effets affichés")
 	sheet.call(&"spend", &"agility", true)
 	_check(_points(&"agility") == 4 and _unspent() == 0, "Maj + clic place ce qui reste")
-	_check(_sheet_text(sheet, "AgilityEffect") == "+4 % de vitesse d'attaque et d'esquive", "effet de l'Agilité affiché")
+	_check(_sheet_text(sheet, "AgilityEffect") == "+4 % de vitesse d'attaque et de recharge", "effet de l'Agilité affiché")
 	_check(add_strength.disabled, "+ grisé sans point à placer")
 	(_sheet_node(sheet, "ResetButton") as Button).pressed.emit()
 	_check(_unspent() == 15 and not add_strength.disabled, "Réinitialiser rend les points")
