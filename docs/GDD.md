@@ -10,6 +10,8 @@ Le jeu terminé tel qu'il est visé est décrit dans [VISION.md](VISION.md). L'a
 
 La version actuelle est un test technique des mécaniques de base.
 
+> **Décidé le 23/12/2026, pas encore en jeu** : la roulade d'esquive disparaît, le Guerrier devient la classe de départ avec trois compétences de base, et ses SP changent. Voir [VISION.md](VISION.md#3-les-guildes-et-les-voies). Les règles ci-dessous restent celles du jeu actuel ; chaque section est mise à jour quand le changement est construit.
+
 - Action-RPG 3D solo, vu du dessus, sur PC.
 - Un village principal hors du donjon. Chaque étage du donjon est un petit monde avec sa ville, ses PNJ, ses quêtes et son boss.
 - Priorités, dans l'ordre : sensations de jeu, fluidité, clarté visuelle.
@@ -45,6 +47,8 @@ Un enchaînement automatique de trois coups d'épée, qui recommence ensuite *(�
 - Une arme plus rapide accélère les délais, les gestes et l'impact.
 
 ### 3.3 Esquive
+
+*Va être retirée : ne rien construire dessus. Voir [VISION.md](VISION.md#se-défendre).*
 
 - Une roulade rapide dans la direction des flèches, sinon dans celle du déplacement ou du regard.
 - Invulnérable pendant 0,22 s, recharge de 0,95 s *(à régler)*.

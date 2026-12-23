@@ -4,11 +4,11 @@
 > **À mettre à jour dans chaque pull request ou commit direct** qui change l'avancement, l'architecture ou une façon de travailler.
 > Les règles du jeu sont dans [GDD.md](GDD.md), le jeu terminé visé dans [VISION.md](VISION.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 23/12/2026** (base commune des ennemis et des boss).
+**Dernière mise à jour : 23/12/2026** (nouvelles étapes : Guerrier complet).
 
 ## 1. Où en est le projet
 
-La version actuelle est un test technique. Les lots « à choisir » et « prévus » ci-dessous datent d'avant la [vision](VISION.md) : ils sont à revoir d'après ses [étapes](VISION.md#7-étapes) avant d'en commencer un.
+La version actuelle est un test technique. Les lots à venir suivent les [étapes de la vision](VISION.md#7-étapes).
 
 | Lot | État | Contenu |
 |---|---|---|
@@ -17,27 +17,25 @@ La version actuelle est un test technique. Les lots « à choisir » et « prév
 | 6. Combat | ✅ fait | Enchaînement de trois coups, épée en main, esquive animée, attaque des squelettes, test automatique du combat |
 | 6.1 Niveaux et fiche personnage | ✅ fait | Expérience, 20 niveaux, points à répartir entre quatre statistiques sur la touche C, reprise des anciennes parties, test automatique de la progression |
 | 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
-| 6.3 et suivants. Mécaniques | ⬜ à choisir | Inventaire et consommables variés, mini-carte ou boussole, ou Archer (aucune animation de tir dans les packs actuels) |
-| Étage 3 | ⬜ prévu | Nouveau biome très contrasté, sa ville, ses quêtes et un nouveau type d'ennemi |
+| Base de code | ✅ fait | Compétences, ménage, puis base commune des ennemis et des boss, sans changement en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md) |
+| **7.1 Guerrier de base** | ⬜ **prochain** | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Roulade retirée. L'Agilité accélère la recharge des compétences |
+| 7.2 SP 1 du Guerrier | ⬜ prévu | Riposte et dégâts sur une seule cible, quatre compétences, deux variantes chacune, système d'amélioration |
+| 7.3 SP 2, puis SP 3 du Guerrier | ⬜ prévu | Épéiste agile, puis tourbillon. Plus gros groupes d'ennemis pour la SP 3 |
+| 7.4 Choix de la première SP | ⬜ prévu | Choix orienté après le premier boss, les deux autres SP à débloquer ensuite |
+| 8. Suite du donjon | ⬜ prévu | Étage 3 et suivants avec le Guerrier : biome très contrasté, ville, quêtes et nouveau type d'ennemi à chaque étage |
+| Début de l'histoire, puis autres voies | ⬜ prévu | Arrivée en ville et choix de la guilde, puis Mage, Assassin et Archer un par un |
+| Idées sans date | ⬜ à choisir | Inventaire et consommables variés, mini-carte ou boussole |
 | Équilibrage global | ⬜ prévu | Or, PV des boss, cumul améliorations + spécialisation + statistiques. À faire une fois les mécaniques fixées. L'étage 1 fini avec ses quêtes mène déjà au niveau 6, pour un niveau conseillé de 4 à l'étage 2 |
 | Habillage | ⬜ prévu | Remplacer les formes géométriques des donjons par des décors 3D cohérents avec KayKit |
 | Sortie | ⬜ prévu | `.pck` séparé, icône et informations de l'exécutable, signature si la sortie est publique |
-
-### Dernières étapes
-
-Base de code préparée, sans rien changer en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md).
-
-1. ✅ **Compétences** : testées, puis sorties de `player.gd`.
-2. ✅ **Ménage** : code copié regroupé, précautions inutiles retirées, une seule liste de quêtes.
-3. ✅ **Ennemis et boss** : testés, puis réunis sur une base commune.
-
-Ensuite : **construire une voie complète**, de préférence l'Assassin, qui a déjà sa dague, deux compétences et son test. Les rôles de ses 3 SP restent à définir par l'auteur du projet.
 
 ### Ce que la vision demande de retravailler
 
 Analyse du code faite le 22/12/2026. Conclusion : garder cette base, ne pas repartir de zéro.
 
-- **Barre de compétences** : deux emplacements seulement, et aucune compétence sans SP active. Il faudra aussi celles de la voie.
+- **Barre de compétences** : deux emplacements seulement, et aucune compétence sans SP active. Il en faut trois sans SP, puis quatre par SP, avec la possibilité d'en ajouter.
+- **Défense** : le Mage et l'Assassin actuels, gardés comme outils de test, n'en auront plus sans la roulade. Prévoir de leur laisser la Riposte *(proposition)*.
+- **Coups rapides des ennemis** : ils partent en 0,2 s, trop vite pour réagir. La Riposte doit donc être une garde qui dure, pas un geste au moment exact.
 - **Effets sur les ennemis** : ralentir, étourdir ou empoisonner n'existe pas encore. À écrire une seule fois dans `base_enemy.gd`, quand une compétence validée en aura besoin.
 - **Quêtes** : uniquement « vaincre X ennemis », avec une chaîne écrite à la main pour chaque étage. Il manque d'autres objectifs et les dialogues.
 - **Sauvegardes** : conseil, à valider : repartir de zéro quand les voies arriveront, au lieu de convertir les parties du test technique. Il faudra alors adapter la règle d'[AGENTS.md](../AGENTS.md#sauvegardes).
