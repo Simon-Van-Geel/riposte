@@ -19,13 +19,13 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 | 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
 | Base de code | ✅ fait | Compétences, ménage, puis base commune des ennemis et des boss, sans changement en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md) |
 | 7.1 Guerrier de base | ✅ fait | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Joué et approuvé, [Tourbillon refait](superpowers/specs/2026-12-23-tourbillon-design.md) compris. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) |
-| **7.2 SP 1 du Guerrier** | ⬜ **prochain**, à concevoir | Riposte et dégâts sur une seule cible, quatre compétences, deux variantes chacune, système d'amélioration |
+| **7.2 SP 1 du Guerrier** | 🔶 **trois compétences codées**, à juger en jouant | Riposte renforcée qui met à terre, Exécution, Coup de bouclier. [Conception](superpowers/specs/2026-12-23-guerrier-sp1-design.md) et mesures. Reste : quatrième compétence, à choisir après avoir joué (idée préférée : bouclier lancé qui rebondit), puis deux variantes par compétence et système d'amélioration |
 | 7.3 SP 2, puis SP 3 du Guerrier | ⬜ prévu | Épéiste agile, puis tourbillon. Plus gros groupes d'ennemis pour la SP 3 |
 | 7.4 Choix de la première SP | ⬜ prévu | Choix orienté après le premier boss, les deux autres SP à débloquer ensuite |
 | 8. Suite du donjon | ⬜ prévu | Étage 3 et suivants avec le Guerrier : biome très contrasté, ville, quêtes et nouveau type d'ennemi à chaque étage |
 | Début de l'histoire, puis autres voies | ⬜ prévu | Arrivée en ville et choix de la guilde, puis Mage, Assassin et Archer un par un |
 | Idées sans date | ⬜ à choisir | Inventaire et consommables variés, mini-carte ou boussole |
-| Équilibrage global | ⬜ prévu | Or, PV des boss, cumul améliorations + spécialisation + statistiques. À faire une fois les mécaniques fixées. L'étage 1 fini avec ses quêtes mène déjà au niveau 6, pour un niveau conseillé de 4 à l'étage 2 |
+| Équilibrage global | ⬜ prévu | Or, PV des boss (une seule chute suffit presque à les vaincre avec la SP Guerrier), cumul améliorations + spécialisation + statistiques. À faire une fois les mécaniques fixées. L'étage 1 fini avec ses quêtes mène déjà au niveau 6, pour un niveau conseillé de 4 à l'étage 2 |
 | Habillage | ⬜ prévu | Remplacer les formes géométriques des donjons par des décors 3D cohérents avec KayKit |
 | Sortie | ⬜ prévu | `.pck` séparé, icône et informations de l'exécutable, signature si la sortie est publique |
 
@@ -74,13 +74,17 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Effet de chaque compétence | `combat/skills/`, un fichier par type |
 | Riposte : garde, blocage et contre-coup | `combat/skills/riposte_skill.gd`, `guard_glow.gd` (lueur), `is_blocking` dans `combat/health_component.gd` |
 | Tourbillon : coups, trace de la lame | `combat/skills/spin_skill.gd`, `spin_trail.gd`, `begin_spin()` dans `entities/player/player.gd` |
+| Mise à terre d'un ennemi | `knock_down()` dans `entities/enemies/base_enemy.gd`, `knockdown_resistance` dans la scène de l'ennemi |
+| Exécution : élan, impact, éclat de la lame | `combat/skills/execution_skill.gd`, `blade_glow.gd`, `begin_cast()` dans `entities/player/player.gd` |
+| Coup de bouclier : bond et fragilisation | `combat/skills/shield_bash_skill.gd` |
+| Défense propre à une spécialisation | `defense_skill` dans `resources/sp_data.gd` |
 | Enchaînement des coups et réglage de chaque coup | `combat/combo_tracker.gd`, `resources/attack_step.gd`, `data/attacks/` |
 | Arme en main et sa couleur, bouclier | `combat/held_sword.gd`, `combat/held_shield.gd` |
 | Dégâts, vitesse et amélioration de l'arme | `combat/weapon_manager.gd` |
 | Niveaux, expérience et points des statistiques | `autoloads/player_state.gd`, `resources/progression_data.gd` |
 | Fiche personnage | `ui/character_sheet.gd` |
 | Points de vie et réception des dégâts | `combat/health_component.gd` |
-| Marque de l'Assassin | `combat/health_component.gd` (dégâts), `combat/mark_indicator.gd` (anneau) |
+| Marque de l'Assassin, ennemi fragilisé | `combat/health_component.gd` (dégâts), `combat/mark_indicator.gd` (anneau) |
 | Secousses et pauses à l'impact | `combat/combat_juice.gd` |
 | Zones d'alerte au sol | `combat/attack_telegraph.gd` |
 | Ce que tous les ennemis ont en commun : détection, poursuite, retour, coups reçus, mort, butin | `entities/enemies/base_enemy.gd` |
@@ -96,7 +100,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Message « étage débloqué » | `ui/floor_unlock_banner.gd` |
 | Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
-| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd`, `tools/test_enemies.gd`, `tools/test_riposte.gd` |
+| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd`, `tools/test_enemies.gd`, `tools/test_riposte.gd`, `tools/test_warrior_sp.gd` |
 
 ## 3. Recettes
 
@@ -127,4 +131,5 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour en même 
 - **`enemy_spawner.tscn` n'est utilisé dans aucun étage** : les ennemis sont placés à la main et reviennent quand on recharge la scène.
 - **Navigation dans les tests** : Godot prépare la carte de navigation en arrière-plan, et les images d'un test passent trop vite pour l'attendre. Ajoute un sol avec `_add_navigation()` de `tools/test_combat.gd`, sinon le test échoue au hasard.
 - **Pause à l'impact dans les tests** : elle suit l'horloge, pas le jeu, et fausse les durées comptées en images. Coupe-la avec `_calm()` de `tools/test_riposte.gd`.
+- **Mort du joueur dans un test** : elle charge le village et fausse tout ce qui suit. Donne-lui assez de PV pour un combat entier.
 - **Curseur dans les tests** : sans affichage, la souris ne bouge pas seule. Utilise `_aim()` de `tools/test_skills.gd`.

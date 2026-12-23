@@ -16,7 +16,7 @@
 | `resources/skill_data.gd` | Types `EXECUTION`, `SHIELD_BASH` ; `knockdown_duration`, `grounded_multiplier` |
 | `resources/sp_data.gd` | `defense_skill` |
 | `combat/skills/riposte_skill.gd`, `combat/skill_projectile.gd` | Chute au contre-coup, de près et de loin |
-| `combat/skills/execution_skill.gd`, `shield_bash_skill.gd` | Les deux nouvelles compétences |
+| `combat/skills/execution_skill.gd`, `blade_glow.gd`, `shield_bash_skill.gd` | Les deux nouvelles compétences, et l'éclat de la lame |
 | `entities/player/player.gd` | `begin_cast()`, bond qui traverse les ennemis, touche retenue pour tous les emplacements |
 | `entities/player/player_skills.gd` | Défense de la SP, gestes, ce qui peut interrompre quoi |
 | `data/skills/`, `data/attacks/`, `data/sps/sp_guerrier.tres` | Valeurs |
@@ -32,10 +32,10 @@
 
 ## Paliers
 
-- [ ] À terre : tests sur les six ennemis, puis l'état `DOWN`.
-- [ ] Riposte renforcée, recharge partagée, tir renvoyé.
-- [ ] Exécution : élan, impact, interruption.
-- [ ] Coup de bouclier : bond, fragilisation, obstacles.
-- [ ] Carte Guerrier, tests de la Charge et du Tourbillon passés sur la classe de base.
-- [ ] Vu à l'écran sur un shroom, un mage et les deux boss ; combats simulés.
-- [ ] GDD, ETAT, CHANGELOG, README, AGENTS, vérification GitHub. Les neuf scripts : 0 échec.
+- [x] À terre : tests sur les six ennemis, puis l'état `DOWN`.
+- [x] Riposte renforcée, recharge partagée, tir renvoyé.
+- [x] Exécution : élan, impact, interruption.
+- [x] Coup de bouclier : bond, fragilisation, obstacles.
+- [x] Carte Guerrier, tests de la Charge et du Tourbillon passés sur la classe de base.
+- [x] Vu à l'écran sur un shroom, un mage et les deux boss ; combats simulés.
+- [x] GDD, ETAT, CHANGELOG, README, AGENTS, vérification GitHub. Les neuf scripts : 0 échec.

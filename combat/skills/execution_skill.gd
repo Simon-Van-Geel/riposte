@@ -9,12 +9,16 @@ const LUNGE_TIME: float = 0.15
 const LUNGE_SPEED: float = 14.0
 ## Portée en plus à l'impact, pour une cible qui recule pendant l'élan.
 const RANGE_TOLERANCE: float = 0.5
+## Onde au sol quand l'ennemi est exécuté à terre.
+const SHOCKWAVE_RADIUS: float = 2.2
+const SHOCKWAVE_DURATION: float = 0.35
 
 var _target: HealthComponent = null
 var _damage: float = 0.0
 var _time_to_hit: float = 0.0
 var _has_swung: bool = false
 var _has_hit: bool = false
+var _glow: BladeGlow = null
 
 
 func get_blocker() -> String:
@@ -29,6 +33,7 @@ func execute() -> void:
 	player.begin_cast()
 	_face_target()
 	player.play_action(step.animation, step.get_anim_speed(1.0))
+	_glow = BladeGlow.attach(player.held_sword.get_mesh(), _time_to_hit)
 	print("[Skill] %s ! (impact dans %.1fs)" % [skill.skill_name, _time_to_hit])
 
 
@@ -48,6 +53,7 @@ func update(delta: float) -> bool:
 		AudioManager.play_sfx("swing")
 	if _time_to_hit <= 0.0:
 		_has_hit = true
+		_fade_glow()
 		_strike()
 	return false
 
@@ -56,6 +62,10 @@ func update(delta: float) -> bool:
 func finish() -> void:
 	if _is_alive(_target):
 		player.set_target(_target.get_parent() as Node3D, _target)
+
+
+func cancel() -> void:
+	_fade_glow()
 
 
 func _strike() -> void:
@@ -69,16 +79,31 @@ func _strike() -> void:
 
 	var is_grounded: bool = enemy.has_method("is_down") and enemy.is_down()
 	var damage: int = roundi(_damage * (skill.grounded_multiplier if is_grounded else skill.damage_multiplier))
-	_spawn_hit_vfx(enemy, HIT_COLOR, 2.4 if is_grounded else 1.4)
+	_spawn_hit_vfx(enemy, HIT_COLOR, 1.7 if is_grounded else 1.3)
 	_mark_heavy(enemy, 2.0 if is_grounded else 1.3)
 	_target.take_damage(damage, player)
 	_push(enemy, _get_push_from_player(enemy), player.melee_knockback_force * step.knockback_mult)
 	AudioManager.play_sfx("skill_aoe")
 	if is_grounded:
 		AudioManager.play_sfx("boss_slam")
+		_spawn_shockwave(enemy.global_position)
 	CombatJuice.shake(step.shake if is_grounded else step.shake * 0.6)
 	CombatJuice.hitstop(step.hitstop if is_grounded else step.hitstop * 0.5)
 	print("[Skill] %s : %d dégâts (à terre : %s)" % [skill.skill_name, damage, is_grounded])
+
+
+func _spawn_shockwave(at: Vector3) -> void:
+	var wave: MeshInstance3D = AttackVFX.create_disc(SHOCKWAVE_RADIUS, 0.04, Color(HIT_COLOR, 0.7))
+	player.get_tree().current_scene.add_child(wave)
+	wave.global_position = Vector3(at.x, player.ground_height + 0.08, at.z)
+	wave.scale = Vector3(0.2, 1.0, 0.2)
+	AttackVFX.burst(wave, Vector3.ONE, SHOCKWAVE_DURATION)
+
+
+func _fade_glow() -> void:
+	if is_instance_valid(_glow):
+		_glow.fade()
+	_glow = null
 
 
 func _face_target() -> void:

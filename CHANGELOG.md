@@ -5,10 +5,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Modifié
+- Spécialisation Guerrier : elle a maintenant ses propres compétences, Riposte renforcée, Exécution et Coup de bouclier. La Charge et le Tourbillon restent ceux de la classe de base. Une ancienne partie garde sa carte.
+- Une compétence pressée un peu trop tôt part dès que possible.
 - Le personnage commence avec trois compétences, sans spécialisation : Riposte sur Espace, Charge sur 1, Tourbillon sur 2. Une ancienne partie les reçoit au chargement.
 - Tourbillon : le personnage tourne pendant 2 s en se déplaçant, traverse les groupes et frappe cinq fois tout autour, au lieu d'une seule onde.
 - Une spécialisation active remplace les compétences 1 et 2 ; la Riposte reste sur Espace.
-- Spécialisation Guerrier : Charge passe sur 1 et Tourbillon sur 2.
 - L'Agilité accélère la recharge de toutes les compétences.
 - Une seule barre montre la touche, le nom et la recharge de chaque compétence.
 - L'attaque du joueur est un enchaînement automatique de trois coups d'épée ; le dernier est plus fort.
@@ -21,6 +22,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Origine et licence CC0 de tous les assets vérifiées.
 
 ### Ajouté
+- Riposte renforcée (Guerrier) : l'ennemi riposté tombe à terre, boss compris.
+- Exécution (Guerrier) : un coup lent et énorme, deux fois plus fort sur un ennemi à terre.
+- Coup de bouclier (Guerrier) : un bond sur l'ennemi visé, qui reçoit ensuite 20 % de dégâts en plus.
+- Test automatique de la SP Guerrier (`tools/test_warrior_sp.gd`).
 - Riposte : une garde d'une seconde qui bloque le premier coup, boss compris, et le rend plus fort. Un tir est renvoyé.
 - Petit bouclier rond en main, sauf avec le Mage et l'Assassin.
 - Test automatique de la Riposte (`tools/test_riposte.gd`).

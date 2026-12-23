@@ -39,7 +39,24 @@ Un combat de boss : il annonce sa frappe, on la bloque, il tombe, on bondit sur 
 - La carte Guerrier actuelle devient cette SP, avec le même identifiant : une ancienne sauvegarde la garde. Dégâts × 1,5 et vitesse × 1,2 ne changent pas.
 - Charge et Tourbillon ne sont plus disponibles quand elle est active. Ils reviennent en la désactivant.
 - Les deux Ripostes partagent la même recharge, sinon changer de SP en rendrait une deuxième aussitôt †.
+- La Riposte renforcée repousse moins que celle de base : l'ennemi tombe à portée d'Exécution †.
 - Une touche 1 ou 2 pressée jusqu'à 0,3 s trop tôt est retenue, pour toutes les SP † : sans cela, celle pressée pendant le contre-coup serait perdue.
+
+## Mesures
+
+Combats simulés, joueur qui bloque un quart de seconde après l'annonce, spécialisation active, durée et PV perdus :
+
+| Combat | Arme | Épée seule | Ancienne carte (Charge, Tourbillon) | Nouvelle carte |
+|---|---|---|---|---|
+| Gardien | Epée débutante | 9,8 s, 152 PV | 7,7 s, 38 PV | 3,4 s, 0 PV |
+| Seigneur Squelette | Epée décente | 13,0 s, 354 PV | 10,7 s, 240 PV | 6,6 s, 120 PV |
+| Seigneur Squelette | Epee tranchante | 9,0 s, 316 PV | 7,1 s, 120 PV | 4,0 s, 0 PV |
+| 3 orcs | Epée débutante | 10,7 s, 300 PV | 7,3 s, 90 PV | 7,3 s, 90 PV |
+| 3 squelettes guerriers | Epée décente | 7,5 s, 300 PV | 2,9 s, 80 PV | 5,7 s, 160 PV |
+
+- **Les boss ont trop peu de PV pour cette SP** : dans ces combats, ils ne tombent qu'une fois. Sans la Riposte, le Seigneur prend 12,1 s et 354 PV : c'est bien elle qui fait la différence.
+- **Contre un groupe rapide**, la SP est deux fois plus lente que le Tourbillon, comme prévu.
+- Un joueur qui met un quart de seconde entre chaque touche exécute un boss 0,8 s avant qu'il soit debout.
 
 ## Approches
 

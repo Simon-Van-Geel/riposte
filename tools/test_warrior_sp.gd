@@ -211,6 +211,7 @@ func _test_execution_timing() -> void:
 	_player.call(&"set_target", foe, _health(foe))
 	_cast(_player, 1)
 	_check(_player.get(&"_state") == CASTING and _anim(_player) == "Melee_2H_Attack_Chop", "l'épée se lève (%s)" % _anim(_player))
+	_check(_glows() == 1, "la lame s'illumine pendant l'élan")
 	_check(absf(_cooldown(_player, 1) - 8.0) < 0.05, "Exécution : recharge de 8 s")
 	await _wait(0.55)
 	_check(_foe_lost(foe) == 0, "pas de dégâts avant 0,6 s (%d)" % _foe_lost(foe))
@@ -220,7 +221,7 @@ func _test_execution_timing() -> void:
 	await _wait(0.4)
 	_check(_player.get(&"current_target") == foe and _player.get(&"_state") == PLAYER_ATTACKING, "il continue d'attaquer cet ennemi")
 	await _wait_until(func() -> bool: return _foe_lost(foe) > WEAPON * 2, 2.0)
-	_check(_foe_lost(foe) > WEAPON * 2, "l'épée reprend ensuite")
+	_check(_foe_lost(foe) > WEAPON * 2 and _glows() == 0, "l'épée reprend ensuite, sans éclat")
 
 
 ## Le bonus se décide à l'impact : tombé pendant l'élan, il compte ; relevé à temps, non.
@@ -321,6 +322,7 @@ func _test_execution_player_dies() -> void:
 	_player.call(&"_on_player_died")
 	await _wait(0.6)
 	_check(_foe_lost(foe) == 0 and _anim(_player) == "Death_A", "mourir annule l'Exécution (%d, %s)" % [_foe_lost(foe), _anim(_player)])
+	_check(_glows() == 0, "il ne reste rien de l'élan")
 	_state.set(&"is_dead", false)
 
 
@@ -466,6 +468,10 @@ func _add_foe(scene_path: String, at: Vector3) -> Node3D:
 	for i: int in 2:
 		await physics_frame
 	return foe
+
+
+func _glows() -> int:
+	return _player.find_children("*", "BladeGlow", true, false).size()
 
 
 func _time_down_left(foe: Node) -> float:
