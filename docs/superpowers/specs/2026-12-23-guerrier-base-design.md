@@ -10,7 +10,7 @@ Se sentir Guerrier dès la première minute : trois compétences sans aucune SP,
 
 1. Une nouvelle partie commence avec une épée, un petit bouclier rond † et trois compétences à l'écran.
 2. **Espace, Riposte** : il s'arrête et lève son bouclier, entouré d'une lueur. S'il est frappé, le coup est bloqué net et il contre-attaque aussitôt.
-3. **1, Charge** et **2, Tourbillon** : comme aujourd'hui, mais sans SP.
+3. **1, Charge** et **2, Tourbillon** : comme aujourd'hui, mais sans SP. Le Tourbillon a changé ensuite : voir [sa conception](2026-12-23-tourbillon-design.md).
 4. La roulade n'existe plus. On sort des zones au sol en marchant, ou on y reste pour riposter.
 
 ## La Riposte
