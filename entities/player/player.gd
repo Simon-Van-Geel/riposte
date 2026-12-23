@@ -39,6 +39,8 @@ signal attacked(target: Node3D)
 enum State { IDLE, MOVING, CHASING, ATTACKING, DASHING, GUARDING, CASTING }
 
 const HIT_FLASH_DURATION: float = 0.12
+## Détour toléré du chemin à pied : au-delà, un mur sépare le joueur de l'ennemi.
+const MAX_DETOUR: float = 1.0
 ## Distingue les dégâts reçus des dégâts infligés.
 const DAMAGE_TAKEN_COLOR: Color = Color("#ff5a4d")
 const LEVEL_UP_COLOR: Color = Color("#ffd65c")
@@ -617,12 +619,16 @@ func _update_idle() -> void:
 	var distance: float = _flat_distance_to(body.global_position)
 	if distance > auto_attack_range:
 		return
-	# Pas de pas vers une zone de danger que le joueur vient peut-être de quitter.
-	var enemy := body as BaseEnemy
-	if distance > attack_range and enemy != null and enemy.is_preparing_attack():
+	if distance > attack_range and not _can_step_towards(body):
 		return
 	_is_auto_attack = true
 	_engage(body, health)
+
+
+## Faux vers une zone de danger que le joueur vient peut-être de quitter, ou à travers un mur.
+func _can_step_towards(body: Node3D) -> bool:
+	var enemy := body as BaseEnemy
+	return (enemy == null or not enemy.is_preparing_attack()) and has_clear_path(body)
 
 
 func _update_moving(delta: float) -> void:
@@ -806,6 +812,20 @@ func _compute_path(world_point: Vector3, check_snap: bool) -> PackedVector3Array
 	if path.size() < 2:
 		return PackedVector3Array()
 	return path
+
+
+## Vrai si on peut rejoindre [param enemy] à pied presque en ligne droite.
+func has_clear_path(enemy: Node3D) -> bool:
+	var map: RID = nav_agent.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(map) == 0:
+		return true
+	var path: PackedVector3Array = NavigationServer3D.map_get_path(map, global_position, enemy.global_position, true)
+	if path.is_empty() or PlayerSkills.get_flat_distance(path[path.size() - 1], enemy.global_position) > attack_range:
+		return false
+	var length: float = 0.0
+	for i: int in range(1, path.size()):
+		length += PlayerSkills.get_flat_distance(path[i - 1], path[i])
+	return length <= _flat_distance_to(enemy.global_position) + MAX_DETOUR
 
 
 func _repath_to_target() -> bool:

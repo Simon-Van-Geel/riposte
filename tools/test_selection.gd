@@ -26,6 +26,7 @@ func _run_tests() -> void:
 	await _test_no_automatic_chase()
 	await _test_steps_in()
 	await _test_stays_out_of_danger()
+	await _test_no_step_through_wall()
 	await _test_fights_back(MUSHNUB)
 	await _test_fights_back(BRUTE)
 	await _test_fights_back(WARRIOR)
@@ -166,6 +167,19 @@ func _test_stays_out_of_danger() -> void:
 	foe.set(&"_is_winding_up", false)
 	await _wait(0.8)
 	_check(_foe_lost(foe) > 0, "il attaque dès que l'attaque annoncée est passée")
+
+
+## Tout près, mais hors du sol navigable, comme derrière un mur.
+func _test_no_step_through_wall() -> void:
+	var foe: Node3D = await _spawn_duel(BRUTE, 6.0, true)
+	_player.global_position = Vector3(19.5, 1.0, 0.0)
+	foe.global_position = Vector3(21.9, 0.0, 0.0)
+	_hold_selection(foe)
+	var chases: int = 0
+	for i: int in 30:
+		await physics_frame
+		chases += 1 if _player.get(&"_state") != IDLE else 0
+	_check(chases == 0 and _selected() == foe, "pas de pas vers un ennemi derrière un mur (%d)" % chases)
 
 
 ## Un ennemi qui revient vers le joueur arrêté s'arrête hors de portée d'épée : le joueur doit répondre.

@@ -19,7 +19,7 @@ Cliquer sur un ennemi pour lui donner un simple coup d'épée est désagréable 
 
 ### Choix d'implémentation
 
-- **Un pas vers l'ennemi †** : le joueur frappe à 1,5 m, mais les ennemis s'arrêtent entre 1,8 et 2 m. Attendre qu'ils soient à portée le laisserait se faire frapper sans répondre. À l'arrêt, il fait donc un pas vers un ennemi sélectionné à moins de 2,5 m, sauf si cet ennemi prépare une attaque annoncée : il ne rentre jamais de lui-même dans une zone rouge. Les boss et les mages restent plus loin, il faut la touche A.
+- **Un pas vers l'ennemi †** : le joueur frappe à 1,5 m, mais les ennemis s'arrêtent entre 1,8 et 2 m. Attendre qu'ils soient à portée le laisserait se faire frapper sans répondre. À l'arrêt, il fait donc un pas vers un ennemi sélectionné à moins de 2,5 m, sauf si cet ennemi prépare une attaque annoncée, ou si un mur les sépare : il ne rentre pas de lui-même dans une zone rouge. Les boss et les mages restent plus loin, il faut la touche A.
 - **Riposte sans sélection †** : l'ennemi riposté est sélectionné, et le joueur continue de l'attaquer, comme avant.
 - **Compétence sur un autre ennemi †** : Exécution, Coup de bouclier et Pas de l'ombre le sélectionnent, puisque le joueur continue de l'attaquer. La Marque ne change pas la sélection.
 - **Boss et ennemi sélectionné en même temps †** : les deux barres s'empilent, celle du boss en haut.

@@ -368,10 +368,9 @@ func _test_bash_range_and_wall() -> void:
 	_check(_cooldown(_player, 2) == 0.0, "à plus de 6 m, le Coup de bouclier ne part pas")
 	# De l'autre côté du vide, l'ennemi est proche mais sans chemin direct.
 	foe.global_position = Vector3(0.0, 0.0, 0.0)
-	var action: RefCounted = _skills(_player).call(&"create_action", load("res://data/skills/skill_coup_bouclier.tres"))
-	_check(action.call(&"has_clear_path", foe), "chemin direct : il peut bondir")
+	_check(_player.call(&"has_clear_path", foe), "chemin direct : il peut bondir")
 	foe.global_position = Vector3(60.0, 0.0, 0.0)
-	_check(not action.call(&"has_clear_path", foe), "hors du sol navigable : il ne bondit pas")
+	_check(not _player.call(&"has_clear_path", foe), "hors du sol navigable : il ne bondit pas")
 
 
 func _test_bash_crosses_enemies() -> void:

@@ -20,6 +20,7 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 | Base de code | ✅ fait | Compétences, ménage, puis base commune des ennemis et des boss, sans changement en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md) |
 | 7.1 Guerrier de base | ✅ fait | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Joué et approuvé, [Tourbillon refait](superpowers/specs/2026-12-23-tourbillon-design.md) compris. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) |
 | **7.2 SP 1 du Guerrier** | 🔶 **trois compétences codées**, à juger en jouant | Riposte renforcée qui met à terre, Exécution, Coup de bouclier. [Conception](superpowers/specs/2026-12-23-guerrier-sp1-design.md) et mesures. Reste : quatrième compétence, à choisir après avoir joué (idée préférée : bouclier lancé qui rebondit), puis deux variantes par compétence et système d'amélioration |
+| **Sélection de l'ennemi** | 🔶 **codée**, à juger en jouant | Un ennemi cliqué reste sélectionné : barre en haut avec une croix, touche A, attaque automatique à l'arrêt. [Conception](superpowers/specs/2026-12-23-selection-design.md) |
 | 7.3 SP 2, puis SP 3 du Guerrier | ⬜ prévu | Épéiste agile, puis tourbillon. Plus gros groupes d'ennemis pour la SP 3 |
 | 7.4 Choix de la première SP | ⬜ prévu | Choix orienté après le premier boss, les deux autres SP à débloquer ensuite |
 | 8. Suite du donjon | ⬜ prévu | Étage 3 et suivants avec le Guerrier : biome très contrasté, ville, quêtes et nouveau type d'ennemi à chaque étage |
@@ -70,6 +71,8 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Je cherche… | Fichier |
 |---|---|
 | Déplacement, attaque et touches du joueur | `entities/player/player.gd` |
+| Ennemi sélectionné et son anneau | `entities/player/target_selection.gd`, `combat/selection_ring.gd` |
+| Attaque automatique à l'arrêt | `_update_idle()` et `auto_attack_range` dans `entities/player/player.gd` |
 | Compétences de base, emplacements, recharges et visée | `entities/player/player_skills.gd` |
 | Effet de chaque compétence | `combat/skills/`, un fichier par type |
 | Riposte : garde, blocage et contre-coup | `combat/skills/riposte_skill.gd`, `guard_glow.gd` (lueur), `is_blocking` dans `combat/health_component.gd` |
@@ -84,7 +87,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Niveaux, expérience et points des statistiques | `autoloads/player_state.gd`, `resources/progression_data.gd` |
 | Fiche personnage | `ui/character_sheet.gd` |
 | Points de vie et réception des dégâts | `combat/health_component.gd` |
-| Marque de l'Assassin, ennemi fragilisé | `combat/health_component.gd` (dégâts), `combat/mark_indicator.gd` (anneau) |
+| Marque de l'Assassin, ennemi fragilisé | `combat/health_component.gd` (dégâts), `combat/mark_indicator.gd` (anneau). Base commune des anneaux : `combat/ground_ring.gd` |
 | Secousses et pauses à l'impact | `combat/combat_juice.gd` |
 | Zones d'alerte au sol | `combat/attack_telegraph.gd` |
 | Ce que tous les ennemis ont en commun : détection, poursuite, retour, coups reçus, mort, butin | `entities/enemies/base_enemy.gd` |
@@ -96,11 +99,12 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Liste des armes, des quêtes et des étages | `autoloads/game_data.gd` |
 | Portail, fontaine, butin, zones | `world/` |
 | Barres, niveau, compétences et quêtes à l'écran | `ui/hud.gd`, `ui/skill_slot.gd` (une compétence) |
+| Barre de l'ennemi sélectionné | `ui/target_panel.gd` |
 | Réglages de volume des deux menus | `ui/audio_settings_panel.gd` |
 | Message « étage débloqué » | `ui/floor_unlock_banner.gd` |
 | Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
-| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd`, `tools/test_enemies.gd`, `tools/test_riposte.gd`, `tools/test_warrior_sp.gd` |
+| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd`, `tools/test_enemies.gd`, `tools/test_riposte.gd`, `tools/test_warrior_sp.gd`, `tools/test_selection.gd` |
 
 ## 3. Recettes
 

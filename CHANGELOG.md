@@ -5,6 +5,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Modifié
+- Les compétences ciblées visent d'abord l'ennemi sélectionné, puis celui sous le curseur.
+- Le nom d'une zone s'affiche un peu plus bas, sous les barres de vie.
 - Spécialisation Guerrier : elle a maintenant ses propres compétences, Riposte renforcée, Exécution et Coup de bouclier. La Charge et le Tourbillon restent ceux de la classe de base. Une ancienne partie garde sa carte.
 - Une compétence pressée un peu trop tôt part dès que possible.
 - Les deux boss ont trois fois plus de PV : 1080 pour le Gardien, 2160 pour le Seigneur Squelette.
@@ -23,6 +25,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Origine et licence CC0 de tous les assets vérifiées.
 
 ### Ajouté
+- Sélection : un ennemi cliqué reste sélectionné, même quand on s'éloigne. Sa barre de vie s'affiche en haut, avec une croix pour le désélectionner, et un anneau blanc l'entoure.
+- Touche A : repartir attaquer l'ennemi sélectionné, sans viser.
+- À l'arrêt, le personnage attaque tout seul l'ennemi sélectionné s'il est tout près.
+- Test automatique de la sélection (`tools/test_selection.gd`).
 - Riposte renforcée (Guerrier) : l'ennemi riposté tombe à terre, boss compris.
 - Exécution (Guerrier) : un coup lent et énorme, deux fois plus fort sur un ennemi à terre.
 - Coup de bouclier (Guerrier) : un bond sur l'ennemi visé, qui reçoit ensuite 20 % de dégâts en plus.

@@ -28,8 +28,17 @@ La version actuelle est un test technique des mécaniques de base.
 
 ### 3.1 Contrôles
 
-- Tout se joue à la souris : un clic au sol déplace, un clic sur un ennemi l'attaque. Le personnage s'approche seul, puis frappe tant que la cible est vivante.
+- Tout se joue à la souris : un clic au sol déplace, un clic sur un ennemi le [sélectionne](#sélection) et l'attaque. Le personnage s'approche seul, puis frappe tant que la cible est vivante.
 - Le clavier sert aux compétences, à la potion et aux interactions. La liste des touches est dans le [README](../README.md#commandes).
+
+#### Sélection
+
+- L'ennemi sélectionné a un anneau blanc à ses pieds et sa barre de vie en haut de l'écran.
+- Un clic au sol déplace le joueur sans perdre la sélection. La touche A le renvoie attaquer, sans viser.
+- **À l'arrêt**, il attaque tout seul l'ennemi sélectionné à moins de 2,5 m *(à régler)*, au besoin en faisant un pas. Il ne le poursuit pas, et ne fait pas ce pas vers un ennemi qui prépare une attaque annoncée.
+- La sélection s'arrête à la mort de l'ennemi, au changement de scène, quand on choisit un autre ennemi, ou avec la croix à côté de sa barre.
+- La Riposte frappe celui qui attaque sans changer la sélection. S'il n'y en a pas, elle le sélectionne.
+- L'Exécution, le Coup de bouclier et le Pas de l'ombre sélectionnent l'ennemi qu'ils touchent.
 
 ### 3.2 Attaque de base
 
@@ -60,7 +69,7 @@ La défense du joueur, sur Espace, avec ou sans spécialisation. Il s'arrête et
 - **Elle bloque tout**, d'où que ça vienne : coups rapides, zones au sol, projectiles et attaques des boss.
 - **Un seul coup** : la garde finit dès qu'elle a bloqué. Si rien ne vient, la recharge est perdue.
 - Près de l'attaquant, le joueur le frappe avec un fort recul. À plus de 4 m, la riposte part vers lui comme un projectile. Si l'attaquant est mort, le coup est bloqué sans être rendu.
-- Pendant la garde, le joueur ne bouge pas. Un clic est retenu et exécuté à la fin. Sans clic, il continue d'attaquer l'ennemi qu'il vient de riposter.
+- Pendant la garde, le joueur ne bouge pas. Un clic ou la touche A est retenu et exécuté à la fin. Sans ordre, il continue d'attaquer l'ennemi qu'il vient de riposter, sauf s'il en a sélectionné un autre.
 - Lever la garde annule le coup d'épée en cours. Un coup annulé avant l'impact ne fait pas de dégâts et ne fait pas avancer l'enchaînement.
 - Elle ne part pas pendant une Charge, mais une touche pressée 0,15 s trop tôt est retenue. Pour les autres compétences, c'est 0,3 s.
 - L'Esprit et les spécialisations n'augmentent que la part de l'arme, pas celle du coup bloqué.
@@ -134,7 +143,7 @@ Ces valeurs sont *(à régler)*.
 
 Toutes ces valeurs sont *(à régler)*.
 
-- **Ennemi visé** : celui sous le curseur, sinon le plus proche du curseur à moins de 1,5 m, sinon celui que le joueur attaque déjà. Sans ennemi visé à portée, la compétence ne part pas et ne se recharge pas.
+- **Ennemi visé** : celui qui est [sélectionné](#sélection). S'il est hors de portée, celui sous le curseur, sinon le plus proche du curseur à moins de 1,5 m. Sans ennemi visé à portée, la compétence ne part pas et ne se recharge pas.
 - **Tourbillon** : le joueur tourne avec son épée et frappe tout autour de lui toutes les 0,4 s. On le dirige au clic, à vitesse normale, et les ennemis ne lui barrent pas la route. Le recul est léger, puis fort au dernier coup.
 - **Pendant le Tourbillon** : ni coup d'épée normal, ni autre compétence, et aucune protection. Seule la Riposte part, et elle l'arrête. À la fin, le joueur reprend l'attaque de l'ennemi visé. La recharge compte depuis le début.
 - **Exécution** : l'épée se lève 0,6 s, puis le joueur fait un pas et l'abat. Il ne bouge pas pendant l'élan ; un clic est retenu pour la fin. Seule la Riposte peut l'interrompre, et la recharge est alors perdue. Le × 4 se décide à l'impact. Une cible partie à plus de 3,5 m n'est pas touchée.

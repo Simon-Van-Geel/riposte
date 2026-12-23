@@ -21,12 +21,12 @@
 
 ## Paliers
 
-- [ ] Sélection : clic, clic au sol, touche A, pertes de sélection, anneau
-- [ ] Attaque automatique à l'arrêt : portée, pas, zone rouge, recul de l'ennemi
-- [ ] Compétences et Riposte
-- [ ] Barres du HUD et croix
-- [ ] Vérifications à l'écran et combats simulés
-- [ ] Documentation, vérification GitHub, tous les scripts
+- [x] Sélection : clic, clic au sol, touche A, pertes de sélection, anneau
+- [x] Attaque automatique à l'arrêt : portée, pas, zone rouge, recul de l'ennemi
+- [x] Compétences et Riposte
+- [x] Barres du HUD et croix
+- [x] Vérifications à l'écran et combats simulés
+- [x] Documentation, vérification GitHub, tous les scripts
 
 ## À surveiller
 

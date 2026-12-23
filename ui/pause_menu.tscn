@@ -319,8 +319,7 @@ text = "Clic : Déplacer / Attaquer un ennemi
 [A] : Attaquer l'ennemi sélectionné
 [1] / [2] : Sorts SP
 [3] : Potion
-[R] : Changer SP
-[T] : Activer SP
+[R] / [T] : Changer / Activer SP
 [E] : Interagir / Forger Arme
 [F] : Forger Armure
 [Échap] : Pause"
