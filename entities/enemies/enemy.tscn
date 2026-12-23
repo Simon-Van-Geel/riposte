@@ -16,10 +16,12 @@ bg_color = Color(0.78, 0.08, 0.12, 1)
 [sub_resource type="SphereShape3D" id="SphereShape3D_hngbl"]
 radius = 6.0
 
-[node name="Ennemy" type="CharacterBody3D" unique_id=839232556 node_paths=PackedStringArray("visual_root")]
+[node name="Ennemy" type="CharacterBody3D" unique_id=839232556]
 collision_layer = 4
 script = ExtResource("1_f3frg")
-visual_root = NodePath("VisualRoot")
+enemy_id = "mushnub"
+anim_attack = &"Bite_Front"
+anim_hit = &"HitRecieve"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=905139306]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
@@ -80,5 +82,3 @@ collision_mask = 2
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AggroZone" unique_id=256058046]
 shape = SubResource("SphereShape3D_hngbl")
-
-[connection signal="died" from="HealthComponent" to="." method="_on_health_component_died"]

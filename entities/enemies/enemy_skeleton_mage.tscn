@@ -35,22 +35,28 @@ bg_color = Color(0.75, 0.08, 0.12, 1)
 [sub_resource type="SphereShape3D" id="SphereShape3D_aggro"]
 radius = 12.0
 
-[node name="EnemySkeletonMage" type="CharacterBody3D" node_paths=PackedStringArray("visual_root")]
+[node name="EnemySkeletonMage" type="CharacterBody3D"]
 collision_layer = 4
 script = ExtResource("1_ranged")
-visual_root = NodePath("VisualRoot")
 enemy_id = "skeleton_mage"
-max_hp = 100.0
-attack_damage = 24.0
-move_speed = 3.2
-preferred_range = 9.5
-retreat_range = 4.5
+anim_idle = &"Idle_A"
+anim_move = &"Walking_A"
+anim_attack = &"Spellcast_Shoot"
+anim_hit = &"Hit_A"
+anim_death = &"Death_A"
+max_hp = 100
 aggro_range = 12.0
-projectile_scene = ExtResource("4_projectile")
-xp_reward = 60
+move_speed = 3.2
+attack_range = 9.5
+attack_damage = 24
+attack_cooldown = 2.0
+leash_distance = 16.8
+max_chase_distance = 20.0
 gold_reward = 120
+xp_reward = 60
 drop_amount = 2
 loot_drop_chance = 0.7
+projectile_scene = ExtResource("4_projectile")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

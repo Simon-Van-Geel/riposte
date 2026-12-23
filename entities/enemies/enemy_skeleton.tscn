@@ -33,10 +33,9 @@ bg_color = Color(0.75, 0.08, 0.12, 1)
 [sub_resource type="SphereShape3D" id="SphereShape3D_aggro"]
 radius = 7.5
 
-[node name="EnemySkeleton" type="CharacterBody3D" node_paths=PackedStringArray("visual_root")]
+[node name="EnemySkeleton" type="CharacterBody3D"]
 collision_layer = 4
 script = ExtResource("1_enemy")
-visual_root = NodePath("VisualRoot")
 enemy_id = "skeleton_warrior"
 anim_idle = &"Idle_A"
 anim_move = &"Running_A"
