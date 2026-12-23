@@ -18,7 +18,7 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 | 6.1 Niveaux et fiche personnage | ✅ fait | Expérience, 20 niveaux, points à répartir entre quatre statistiques sur la touche C, reprise des anciennes parties, test automatique de la progression |
 | 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
 | Base de code | ✅ fait | Compétences, ménage, puis base commune des ennemis et des boss, sans changement en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md) |
-| **7.1 Guerrier de base** | ⬜ **prochain** | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) à relire par Simon |
+| **7.1 Guerrier de base** | ⬜ **prochain** | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) validée, pas encore codée |
 | 7.2 SP 1 du Guerrier | ⬜ prévu | Riposte et dégâts sur une seule cible, quatre compétences, deux variantes chacune, système d'amélioration |
 | 7.3 SP 2, puis SP 3 du Guerrier | ⬜ prévu | Épéiste agile, puis tourbillon. Plus gros groupes d'ennemis pour la SP 3 |
 | 7.4 Choix de la première SP | ⬜ prévu | Choix orienté après le premier boss, les deux autres SP à débloquer ensuite |
