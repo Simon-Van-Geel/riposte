@@ -37,6 +37,7 @@ radius = 7.5
 collision_layer = 4
 script = ExtResource("1_enemy")
 enemy_id = "skeleton_warrior"
+display_name = "Squelette guerrier"
 anim_idle = &"Idle_A"
 anim_move = &"Running_A"
 anim_attack = &"Melee_1H_Attack_Slice_Diagonal"

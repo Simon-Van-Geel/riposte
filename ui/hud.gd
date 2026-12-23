@@ -37,10 +37,12 @@ const SKILL_SLOT_SCENE: PackedScene = preload("res://ui/skill_slot.tscn")
 @onready var gear_label: Label = $RootControl/GearPanel/GearLabel
 @onready var potion_label: Label = $RootControl/PotionPanel/PotionLabel
 @onready var death_panel: PanelContainer = $RootControl/DeathPanel
-@onready var boss_panel: PanelContainer = $RootControl/BossPanel
-@onready var boss_name_label: Label = $RootControl/BossPanel/BossVBox/BossNameLabel
-@onready var boss_health_bar: ProgressBar = $RootControl/BossPanel/BossVBox/BossHealthBar
-@onready var boss_hp_label: Label = $RootControl/BossPanel/BossVBox/BossHealthBar/BossHPLabel
+@onready var boss_panel: PanelContainer = $RootControl/TopBars/BossPanel
+@onready var boss_name_label: Label = $RootControl/TopBars/BossPanel/BossVBox/BossNameLabel
+@onready var boss_health_bar: ProgressBar = $RootControl/TopBars/BossPanel/BossVBox/BossHealthBar
+@onready var boss_hp_label: Label = $RootControl/TopBars/BossPanel/BossVBox/BossHealthBar/BossHPLabel
+@onready var boss_deselect_button: Button = $RootControl/TopBars/BossPanel/DeselectButton
+@onready var target_panel: TargetPanel = $RootControl/TopBars/TargetPanel
 @onready var save_notification_panel: PanelContainer = $RootControl/SaveNotificationPanel
 @onready var save_notification_label: Label = $RootControl/SaveNotificationPanel/SaveNotificationLabel
 @onready var skill_bar: HBoxContainer = $RootControl/SkillBar
@@ -88,6 +90,9 @@ func _ready() -> void:
 	_refresh_potion_display()
 	death_panel.visible = PlayerState.is_dead
 	boss_panel.visible = false
+	target_panel.show_target(null)
+	target_panel.deselect_button.pressed.connect(_on_deselect_pressed)
+	boss_deselect_button.pressed.connect(_on_deselect_pressed)
 	save_notification_panel.visible = false
 	save_notification_panel.modulate.a = 0.0
 
@@ -166,6 +171,8 @@ func _bind_player(player_controller: PlayerController) -> void:
 	if _player_controller != player_controller:
 		_disconnect_player_signals()
 		_player_controller = player_controller
+		player_controller.selection.changed.connect(_on_selection_changed)
+		_on_selection_changed(player_controller.get_selected_health())
 
 	_refresh_skill_bar()
 
@@ -179,6 +186,8 @@ func _bind_player(player_controller: PlayerController) -> void:
 
 
 func _disconnect_player_signals() -> void:
+	if is_instance_valid(_player_controller) and _player_controller.selection.changed.is_connected(_on_selection_changed):
+		_player_controller.selection.changed.disconnect(_on_selection_changed)
 	_player_controller = null
 
 	if _weapon_manager != null and is_instance_valid(_weapon_manager):
@@ -473,6 +482,22 @@ func _on_tree_node_added(node: Node) -> void:
 		call_deferred(&"_connect_player")
 	if node.is_in_group(&"boss") or node.has_signal(&"boss_hp_changed"):
 		_connect_boss(node)
+
+
+## Un boss sélectionné garde sa grande barre, avec la croix en plus.
+func _on_selection_changed(health: HealthComponent) -> void:
+	var boss: BaseBoss = health.get_parent() as BaseBoss if health != null else null
+	target_panel.show_target(health if boss == null else null)
+	boss_deselect_button.visible = boss != null
+	if boss != null:
+		_on_boss_hp_changed(health.current_health, health.max_health, boss.boss_name, boss)
+	elif boss_panel.visible and _active_boss is BaseBoss and not (_active_boss as BaseBoss).is_in_combat():
+		_on_boss_defeated(_active_boss)
+
+
+func _on_deselect_pressed() -> void:
+	if is_instance_valid(_player_controller):
+		_player_controller.clear_selection()
 
 
 func _on_boss_hp_changed(current: int, max_val: int, boss_name: String, boss_node: Node) -> void:

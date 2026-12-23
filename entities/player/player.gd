@@ -11,6 +11,9 @@ extends CharacterBody3D
 ##   GUARDING  : immobile, garde levée puis contre-coup (Riposte)
 ##   CASTING   : prépare un coup lent, que seule la défense interrompt (Exécution)
 ##
+## L'ennemi sélectionné n'est pas forcément attaqué : le joueur peut s'en éloigner sans le perdre.
+## Une fois l'ordre d'attaque donné, il reprend de lui-même à l'arrêt s'il est assez près, sans le poursuivre.
+##
 ## Le Tourbillon n'est pas un état : il remplace l'épée pendant que le joueur
 ## s'arrête, court ou poursuit sa cible.
 ##
@@ -20,6 +23,7 @@ extends CharacterBody3D
 ##   ├── NavigationAgent3D   (utilisé pour récupérer la carte de navigation)
 ##   ├── Camera3D
 ##   ├── Skills (PlayerSkills : compétences de base ou de la SP active)
+##   ├── Selection (TargetSelection : ennemi sélectionné)
 ##   └── VisualRoot (Node3D, optionnel : meshes/modèle à faire pivoter)
 ##
 ## Un ennemi = un corps physique sur le Layer 3 qui possède un enfant
@@ -35,6 +39,8 @@ signal attacked(target: Node3D)
 enum State { IDLE, MOVING, CHASING, ATTACKING, DASHING, GUARDING, CASTING }
 
 const HIT_FLASH_DURATION: float = 0.12
+## Détour toléré du chemin à pied : au-delà, un mur sépare le joueur de l'ennemi.
+const MAX_DETOUR: float = 1.0
 ## Distingue les dégâts reçus des dégâts infligés.
 const DAMAGE_TAKEN_COLOR: Color = Color("#ff5a4d")
 const LEVEL_UP_COLOR: Color = Color("#ffd65c")
@@ -43,6 +49,8 @@ const FLOATING_TEXT_HEIGHT: float = 2.0
 ## Touches de chaque emplacement de compétence, dans l'ordre de la barre.
 const SLOT_KEYS: Array[Array] = [[KEY_SPACE], [KEY_1, KEY_KP_1], [KEY_2, KEY_KP_2]]
 const POTION_KEYS: Array[Key] = [KEY_3, KEY_KP_3]
+## Attaquer l'ennemi sélectionné.
+const ATTACK_KEY: Key = KEY_A
 
 @export_group("Movement")
 @export var move_speed: float = 6.0
@@ -68,6 +76,9 @@ const POTION_KEYS: Array[Key] = [KEY_3, KEY_KP_3]
 @export var attack_range: float = 1.5
 ## Marge avant de reprendre la poursuite si la cible s'éloigne (évite le yo-yo).
 @export var attack_range_leeway: float = 0.3
+## À l'arrêt, le joueur fait un pas vers l'ennemi sélectionné s'il est à moins de cette distance.
+## Les ennemis s'arrêtent entre 1,8 et 2 m, hors de portée de l'épée.
+@export var auto_attack_range: float = 2.5
 ## Portée supplémentaire à l'impact, pour une cible qui recule pendant l'élan.
 @export var hit_range_tolerance: float = 0.5
 ## Fréquence de recalcul du chemin pendant la poursuite (cible mobile).
@@ -116,6 +127,7 @@ const POTION_KEYS: Array[Key] = [KEY_3, KEY_KP_3]
 @onready var held_sword: HeldSword = $HeldSword
 @onready var held_shield: HeldShield = $HeldShield
 @onready var skills: PlayerSkills = $Skills
+@onready var selection: TargetSelection = $Selection
 
 
 var current_target: Node3D:
@@ -132,6 +144,8 @@ var _ground_plane: Plane
 var _target: Node3D
 var _target_health: HealthComponent
 var _repath_timer: float = 0.0
+## L'attaque est partie toute seule : elle s'arrête si l'ennemi s'éloigne.
+var _is_auto_attack: bool = false
 
 # Le clic est mémorisé puis traité dans _physics_process : l'accès à
 # direct_space_state (raycast) y est toujours sûr.
@@ -210,6 +224,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _is_one_of(key_event, POTION_KEYS):
 			PlayerState.use_potion()
 			return
+		# La lettre, pas l'emplacement : il change entre un clavier AZERTY et un QWERTY.
+		if key_event.keycode == ATTACK_KEY:
+			attack_selection()
+			return
 		for slot: int in SLOT_KEYS.size():
 			if _is_one_of(key_event, SLOT_KEYS[slot]):
 				_press_skill(slot)
@@ -246,12 +264,7 @@ func _physics_process(delta: float) -> void:
 
 	if _has_pending_click:
 		_has_pending_click = false
-		if _state == State.GUARDING or _state == State.CASTING:
-			_hold_click(_pending_click_pos)
-		elif _state == State.DASHING:
-			_buffer_attack_from_click(_pending_click_pos)
-		else:
-			_process_click(_pending_click_pos)
+		_process_click(_pending_click_pos)
 
 	if _skill_buffer_timer > 0.0 and skills.can_use(_buffered_slot):
 		_skill_buffer_timer = 0.0
@@ -266,6 +279,8 @@ func _physics_process(delta: float) -> void:
 		skills.finish_active()
 
 	match _state:
+		State.IDLE:
+			_update_idle()
 		State.MOVING:
 			_update_moving(delta)
 		State.CHASING:
@@ -307,18 +322,48 @@ func _process_click(screen_pos: Vector2) -> void:
 	# 1. Raycast physique, uniquement sur le calque des ennemis.
 	var health := pick_enemy(cam, screen_pos)
 	if health != null:
-		var body := health.get_parent() as Node3D
-		if body != null:
-			set_target(body, health)
-			return
+		if health == selection.get_health():
+			_order_attack(health)
+		else:
+			_select_only(health)
+		return
 
-	# 2. Aucun ennemi : intersection avec le plan du sol (annule le ciblage).
+	# 2. Aucun ennemi : intersection avec le plan du sol (arrête l'attaque, garde la sélection).
 	var hit: Variant = _pick_ground(cam, screen_pos)
 	if hit == null:
 		_log("ÉCHEC : le rayon ne coupe pas le plan Y=%s" % ground_height)
 		return
 
-	move_to(hit)
+	if _state == State.GUARDING or _state == State.CASTING:
+		_held_target = null
+		_held_point = hit
+	elif _state != State.DASHING:
+		move_to(hit)
+
+
+## Premier clic sur un ennemi : le sélectionne sans l'attaquer. Le joueur continue de marcher,
+## mais arrête d'attaquer l'ennemi d'avant.
+func _select_only(health: HealthComponent) -> void:
+	selection.select(health)
+	_held_target = null
+	_clear_attack_buffer()
+	if _is_attack_in_progress:
+		_cancel_attack()
+	_cancel_target()
+
+
+## Attaque un ennemi : tout de suite, ou à la fin de la garde, du coup lent ou du bond en cours.
+func _order_attack(health: HealthComponent) -> void:
+	var body := health.get_parent() as Node3D
+	if body == null:
+		return
+	if _state == State.GUARDING or _state == State.CASTING:
+		_held_target = health
+		_held_point = null
+	elif _state == State.DASHING:
+		_arm_attack_buffer(body, health)
+	else:
+		set_target(body, health)
 
 
 ## Point du sol sous [param screen_pos], ou [code]null[/code].
@@ -326,13 +371,7 @@ func _pick_ground(cam: Camera3D, screen_pos: Vector2) -> Variant:
 	return _ground_plane.intersects_ray(cam.project_ray_origin(screen_pos), cam.project_ray_normal(screen_pos))
 
 
-## Retient un clic fait pendant la garde ou un coup lent. L'ennemi est choisi tout de suite : il peut bouger d'ici la fin.
-func _hold_click(screen_pos: Vector2) -> void:
-	_held_target = pick_enemy(camera, screen_pos)
-	_held_point = _pick_ground(camera, screen_pos) if _held_target == null else null
-
-
-## Exécute le clic retenu, s'il y en a un.
+## Exécute l'ordre donné pendant la garde ou un coup lent, s'il y en a un.
 func _follow_held_click() -> void:
 	var health: HealthComponent = _held_target if is_instance_valid(_held_target) else null
 	var point: Variant = _held_point
@@ -370,12 +409,13 @@ func pick_enemy(cam: Camera3D, screen_pos: Vector2) -> HealthComponent:
 # --------------------------------------------------------------------------
 # API publique
 # --------------------------------------------------------------------------
-## Déplacement libre vers un point du monde (annule le ciblage en cours).
+## Déplacement libre vers un point du monde. Arrête l'attaque en cours, mais garde la sélection.
 func move_to(world_point: Vector3) -> void:
 	if not _nav_ready:
 		return
 
 	_cancel_target()
+	_clear_attack_buffer()
 
 	var path := _compute_path(world_point, true)
 	if path.is_empty():
@@ -464,9 +504,24 @@ func get_reach() -> float:
 	return attack_range - 0.1
 
 
-## Points de vie de l'ennemi verrouillé, ou [code]null[/code] s'il n'y en a pas de vivant.
-func get_target_health() -> HealthComponent:
-	return _target_health if _is_target_valid() else null
+## Points de vie de l'ennemi sélectionné, ou [code]null[/code] s'il n'y en a pas.
+func get_selected_health() -> HealthComponent:
+	return selection.get_health()
+
+
+## Repart attaquer l'ennemi sélectionné, où qu'il soit.
+func attack_selection() -> void:
+	var health: HealthComponent = selection.get_health()
+	if health != null:
+		_order_attack(health)
+
+
+## Désélectionne l'ennemi et arrête de l'attaquer.
+func clear_selection() -> void:
+	selection.clear()
+	_held_target = null
+	_clear_attack_buffer()
+	_cancel_target()
 
 
 ## Tourne aussitôt le modèle vers [param direction].
@@ -505,11 +560,14 @@ func show_text(text: String, color: Color) -> void:
 # --------------------------------------------------------------------------
 # Ciblage
 # --------------------------------------------------------------------------
-## Verrouille un ennemi : le joueur s'approche, puis l'attaque.
+## Sélectionne un ennemi et le poursuit pour l'attaquer.
 func set_target(body: Node3D, health: HealthComponent) -> void:
 	if not _nav_ready:
 		return
 
+	selection.select(health)
+	selection.is_attack_ordered = true
+	_is_auto_attack = false
 	# Re-clic sur la cible déjà verrouillée : bufferise la prochaine attaque si occupé.
 	if health == _target_health \
 			and (_state == State.CHASING or _state == State.ATTACKING):
@@ -519,7 +577,10 @@ func set_target(body: Node3D, health: HealthComponent) -> void:
 
 	if _is_attack_in_progress or not weapon_manager.can_attack:
 		_arm_attack_buffer(body, health)
+	_engage(body, health)
 
+
+func _engage(body: Node3D, health: HealthComponent) -> void:
 	_clear_target()
 	_target = body
 	_target_health = health
@@ -542,7 +603,7 @@ func _clear_target() -> void:
 	_target_health = null
 
 
-## Annule le ciblage ; si on poursuivait / attaquait, on s'arrête.
+## Arrête l'attaque en cours, sans toucher à la sélection.
 func _cancel_target() -> void:
 	_clear_target()
 	if _state == State.CHASING or _state == State.ATTACKING:
@@ -563,6 +624,27 @@ func _on_target_died() -> void:
 # --------------------------------------------------------------------------
 # États
 # --------------------------------------------------------------------------
+## À l'arrêt, reprend de lui-même l'attaque de l'ennemi sélectionné s'il est assez près.
+func _update_idle() -> void:
+	var health: HealthComponent = selection.get_health()
+	if health == null or not selection.is_attack_ordered or not _nav_ready:
+		return
+	var body := health.get_parent() as Node3D
+	var distance: float = _flat_distance_to(body.global_position)
+	if distance > auto_attack_range:
+		return
+	if distance > attack_range and not _can_step_towards(body):
+		return
+	_is_auto_attack = true
+	_engage(body, health)
+
+
+## Faux vers une zone de danger que le joueur vient peut-être de quitter, ou à travers un mur.
+func _can_step_towards(body: Node3D) -> bool:
+	var enemy := body as BaseEnemy
+	return (enemy == null or not enemy.is_preparing_attack()) and has_clear_path(body)
+
+
 func _update_moving(delta: float) -> void:
 	if _follow_path(delta):
 		_go_idle()
@@ -579,8 +661,13 @@ func _update_chase(delta: float) -> void:
 		return
 
 	# À portée : on arrête de courir et on frappe.
-	if _flat_distance_to(_target.global_position) <= attack_range:
+	var distance: float = _flat_distance_to(_target.global_position)
+	if distance <= attack_range:
 		_enter_attack()
+		return
+
+	if _is_auto_attack and distance > auto_attack_range:
+		_cancel_target()
 		return
 
 	_repath_timer -= delta
@@ -604,8 +691,11 @@ func _update_attack(delta: float) -> void:
 	to_target.y = 0.0
 	var dist := to_target.length()
 
-	# La cible s'est éloignée au-delà de la marge : on reprend la poursuite.
+	# La cible s'est éloignée au-delà de la marge : on la poursuit, sauf si l'attaque est partie toute seule.
 	if not _is_attack_in_progress and dist > attack_range + attack_range_leeway:
+		if _is_auto_attack:
+			_cancel_target()
+			return
 		_state = State.CHASING
 		_repath_timer = 0.0
 		return
@@ -736,6 +826,20 @@ func _compute_path(world_point: Vector3, check_snap: bool) -> PackedVector3Array
 	if path.size() < 2:
 		return PackedVector3Array()
 	return path
+
+
+## Vrai si on peut rejoindre [param enemy] à pied presque en ligne droite.
+func has_clear_path(enemy: Node3D) -> bool:
+	var map: RID = nav_agent.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(map) == 0:
+		return true
+	var path: PackedVector3Array = NavigationServer3D.map_get_path(map, global_position, enemy.global_position, true)
+	if path.is_empty() or PlayerSkills.get_flat_distance(path[path.size() - 1], enemy.global_position) > attack_range:
+		return false
+	var length: float = 0.0
+	for i: int in range(1, path.size()):
+		length += PlayerSkills.get_flat_distance(path[i - 1], path[i])
+	return length <= _flat_distance_to(enemy.global_position) + MAX_DETOUR
 
 
 func _repath_to_target() -> bool:
@@ -926,6 +1030,7 @@ func reset_transient_state() -> void:
 	_attack_sequence_id += 1
 	_is_attack_in_progress = false
 	stop()
+	selection.clear()
 	_combo.reset()
 	_has_pending_click = false
 	_is_playing_action_anim = false
@@ -1033,18 +1138,6 @@ func _clear_attack_buffer() -> void:
 	_attack_buffer_timer = 0.0
 	_buffered_attack_target = null
 	_buffered_attack_health = null
-
-
-func _buffer_attack_from_click(screen_pos: Vector2) -> void:
-	var cam := get_viewport().get_camera_3d()
-	if cam == null:
-		return
-	var health := pick_enemy(cam, screen_pos)
-	if health == null:
-		return
-	var body := health.get_parent() as Node3D
-	if body != null:
-		_arm_attack_buffer(body, health)
 
 
 func _can_execute_buffered_attack() -> bool:

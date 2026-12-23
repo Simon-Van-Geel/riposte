@@ -42,6 +42,12 @@ func cancel() -> void:
 	pass
 
 
+## Continue d'attaquer [param target], s'il a survécu et que le joueur ne l'a pas désélectionné entre-temps.
+func _keep_attacking(target: Variant) -> void:
+	if _is_alive(target) and player.get_selected_health() == target:
+		player.set_target((target as HealthComponent).get_parent() as Node3D, target as HealthComponent)
+
+
 func _get_damage() -> int:
 	return roundi(player.weapon_manager.get_skill_damage() * skill.damage_multiplier)
 

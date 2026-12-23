@@ -16,7 +16,8 @@ Télécharge la dernière version Windows dans les [releases](https://github.com
 
 | Touche | Action |
 | --- | --- |
-| Clic gauche ou droit | Se déplacer, attaquer un ennemi |
+| Clic gauche ou droit | Se déplacer, sélectionner un ennemi |
+| A, ou un deuxième clic | Attaquer l'ennemi sélectionné |
 | Espace | Riposte : bloquer le prochain coup et le rendre |
 | 1, 2 | Compétences : Charge et Tourbillon, ou celles de la spécialisation active |
 | 3 | Boire une potion |

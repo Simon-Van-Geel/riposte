@@ -31,6 +31,7 @@ func execute() -> void:
 	_damage = player.weapon_manager.get_skill_damage()
 	_time_to_hit = step.get_hit_delay(1.0)
 	player.begin_cast()
+	player.selection.select(_target)
 	_face_target()
 	player.play_action(step.animation, step.get_anim_speed(1.0))
 	_glow = BladeGlow.attach(player.held_sword.get_mesh(), _time_to_hit)
@@ -58,10 +59,8 @@ func update(delta: float) -> bool:
 	return false
 
 
-## Continue d'attaquer la cible, si elle a survécu.
 func finish() -> void:
-	if _is_alive(_target):
-		player.set_target(_target.get_parent() as Node3D, _target)
+	_keep_attacking(_target)
 
 
 func cancel() -> void:

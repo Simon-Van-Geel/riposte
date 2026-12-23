@@ -20,6 +20,7 @@ radius = 6.0
 collision_layer = 4
 script = ExtResource("1_f3frg")
 enemy_id = "mushnub"
+display_name = "Shroom"
 anim_attack = &"Bite_Front"
 anim_hit = &"HitRecieve"
 

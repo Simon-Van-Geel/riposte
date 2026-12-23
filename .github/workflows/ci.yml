@@ -66,3 +66,8 @@ jobs:
           set -o pipefail
           godot --headless --fixed-fps 60 --path . --script res://tools/test_warrior_sp.gd 2>&1 | tee warrior_sp.log
           ! grep 'SCRIPT ERROR' warrior_sp.log
+      - name: Tester la sélection
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 --path . --script res://tools/test_selection.gd 2>&1 | tee selection.log
+          ! grep 'SCRIPT ERROR' selection.log

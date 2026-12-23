@@ -14,6 +14,8 @@ enum State { IDLE, CHASE, ATTACK, RETURNING, DEAD, DOWN }
 @export_group("Identity")
 ## Identifiant suivi par les quêtes.
 @export var enemy_id: String = ""
+## Nom montré au joueur.
+@export var display_name: String = "Ennemi"
 
 @export_group("Animations")
 @export var anim_idle: StringName = &"Idle"
@@ -190,6 +192,16 @@ func _cancel_attack() -> void:
 	if is_instance_valid(_attack_vfx):
 		_attack_vfx.queue_free()
 	_attack_vfx = null
+
+
+## Vrai pendant l'élan d'une attaque annoncée au sol.
+func is_preparing_attack() -> bool:
+	return _is_winding_up
+
+
+## Vrai s'il a remarqué le joueur et le combat encore.
+func is_in_combat() -> bool:
+	return is_instance_valid(_target)
 
 
 ## Vrai si un coup reçu ou un déplacement ne doit pas changer l'animation en cours.

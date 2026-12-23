@@ -9,8 +9,6 @@ const MAX_DURATION: float = 0.3
 const ARRIVAL_GAP: float = 0.05
 ## Écart encore accepté si un obstacle a freiné le bond.
 const MAX_HIT_GAP: float = 0.8
-## Détour toléré du chemin à pied : au-delà, un mur sépare les deux.
-const MAX_DETOUR: float = 1.0
 const PUSH: float = 2.0
 
 var _target: HealthComponent = null
@@ -22,12 +20,13 @@ func get_blocker() -> String:
 	_target = skills.find_target(skill.dash_distance)
 	if _target == null:
 		return "aucune cible à portée"
-	return "" if has_clear_path(_target.get_parent() as Node3D) else "cible inatteignable"
+	return "" if player.has_clear_path(_target.get_parent() as Node3D) else "cible inatteignable"
 
 
 func execute() -> void:
 	_damage = _get_damage()
 	player.interrupt()
+	player.selection.select(_target)
 	player.begin_dash(true)
 	player.play_action(skills.anim_guard)
 	AudioManager.play_sfx("skill_dash")
@@ -56,29 +55,13 @@ func update(delta: float) -> bool:
 	return false
 
 
-## Continue d'attaquer la cible, si elle a survécu.
 func finish() -> void:
 	player.end_dash()
-	if _is_alive(_target):
-		player.set_target(_target.get_parent() as Node3D, _target)
+	_keep_attacking(_target)
 
 
 func cancel() -> void:
 	player.end_dash()
-
-
-## Vrai si on peut rejoindre [param enemy] à pied presque en ligne droite.
-func has_clear_path(enemy: Node3D) -> bool:
-	var map: RID = player.get_world_3d().navigation_map
-	if NavigationServer3D.map_get_iteration_id(map) == 0:
-		return true
-	var path: PackedVector3Array = NavigationServer3D.map_get_path(map, player.global_position, enemy.global_position, true)
-	if path.is_empty() or PlayerSkills.get_flat_distance(path[path.size() - 1], enemy.global_position) > player.attack_range:
-		return false
-	var length: float = 0.0
-	for i: int in range(1, path.size()):
-		length += PlayerSkills.get_flat_distance(path[i - 1], path[i])
-	return length <= _get_push_from_player(enemy).length() + MAX_DETOUR
 
 
 func _hit(direction: Vector3) -> void:

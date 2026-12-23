@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://4jatt46in2su" path="res://ui/hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="2_pause_menu"]
 [ext_resource type="PackedScene" path="res://ui/character_sheet.tscn" id="3_character_sheet"]
+[ext_resource type="Script" path="res://ui/target_panel.gd" id="4_target_panel"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
 bg_color = Color(0.08, 0.08, 0.1, 0.78)
@@ -49,6 +50,20 @@ corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_hp_fill"]
 bg_color = Color(0.62, 0.08, 0.24, 0.96)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cross"]
+bg_color = Color(0.2, 0.22, 0.28, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cross_hover"]
+bg_color = Color(0.62, 0.16, 0.18, 0.95)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -307,8 +322,7 @@ Retour au village..."
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BossPanel" type="PanelContainer" parent="RootControl" unique_id=1421000001]
-visible = false
+[node name="TopBars" type="VBoxContainer" parent="RootControl"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -319,20 +333,26 @@ offset_right = 260.0
 offset_bottom = 84.0
 grow_horizontal = 2
 mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="BossPanel" type="PanelContainer" parent="RootControl/TopBars" unique_id=1421000001]
+visible = false
+layout_mode = 2
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="BossVBox" type="VBoxContainer" parent="RootControl/BossPanel" unique_id=1421000002]
+[node name="BossVBox" type="VBoxContainer" parent="RootControl/TopBars/BossPanel" unique_id=1421000002]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="BossNameLabel" type="Label" parent="RootControl/BossPanel/BossVBox" unique_id=1421000003]
+[node name="BossNameLabel" type="Label" parent="RootControl/TopBars/BossPanel/BossVBox" unique_id=1421000003]
 layout_mode = 2
 mouse_filter = 2
 text = "Boss"
 horizontal_alignment = 1
 
-[node name="BossHealthBar" type="ProgressBar" parent="RootControl/BossPanel/BossVBox" unique_id=1421000004]
+[node name="BossHealthBar" type="ProgressBar" parent="RootControl/TopBars/BossPanel/BossVBox" unique_id=1421000004]
 custom_minimum_size = Vector2(496, 22)
 layout_mode = 2
 mouse_filter = 2
@@ -341,7 +361,7 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_boss_hp_fill")
 value = 100.0
 show_percentage = false
 
-[node name="BossHPLabel" type="Label" parent="RootControl/BossPanel/BossVBox/BossHealthBar" unique_id=1421000005]
+[node name="BossHPLabel" type="Label" parent="RootControl/TopBars/BossPanel/BossVBox/BossHealthBar" unique_id=1421000005]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -352,6 +372,74 @@ mouse_filter = 2
 text = "100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="DeselectButton" type="Button" parent="RootControl/TopBars/BossPanel"]
+visible = false
+custom_minimum_size = Vector2(28, 26)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+tooltip_text = "Désélectionner"
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_cross")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cross_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cross_hover")
+text = "✕"
+
+[node name="TargetPanel" type="PanelContainer" parent="RootControl/TopBars"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+script = ExtResource("4_target_panel")
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/TopBars/TargetPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="NameLabel" type="Label" parent="RootControl/TopBars/TargetPanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+text = "Ennemi"
+horizontal_alignment = 1
+
+[node name="HealthBar" type="ProgressBar" parent="RootControl/TopBars/TargetPanel/VBox"]
+custom_minimum_size = Vector2(320, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_boss_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_boss_hp_fill")
+value = 100.0
+show_percentage = false
+
+[node name="HPLabel" type="Label" parent="RootControl/TopBars/TargetPanel/VBox/HealthBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 14
+text = "100 / 100"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DeselectButton" type="Button" parent="RootControl/TopBars/TargetPanel"]
+custom_minimum_size = Vector2(28, 26)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+tooltip_text = "Désélectionner"
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_cross")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cross_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cross_hover")
+text = "✕"
 
 [node name="SaveNotificationPanel" type="PanelContainer" parent="RootControl" unique_id=1421000006]
 visible = false
