@@ -42,7 +42,7 @@ Autoloads, dans l'ordre de `project.godot` :
 Conventions :
 
 - Le modèle 3D d'une entité est placé sous `VisualRoot`. Le flash d'impact et la teinte de spécialisation s'y appliquent.
-- Les animations se règlent dans l'Inspecteur (`anim_idle`, `anim_move`, `anim_dodge`…) ou dans une ressource (`AttackStep`), pas dans le script.
+- Les animations se règlent dans l'Inspecteur (`anim_idle`, `anim_move`, `anim_hurt`…) ou dans une ressource (`AttackStep`), pas dans le script.
 - Dans une scène, un `uid` l'emporte sur le `path`. Si tu remplaces un fichier à la main, retire ou mets à jour son `uid`.
 - Les dégâts passent par `HealthComponent.take_damage()`.
 - Les autoloads existent toujours : appelle-les par leur nom (`PlayerState.add_xp(10)`), sans `get_node_or_null` ni `has_method`.
@@ -53,7 +53,7 @@ Conventions :
 
 - **Arme** : créer le `.tres` dans `data/weapons/` avec sa couleur de lame (`blade_color`), l'ajouter à `data/weapon_database.tres`, puis à `WEAPON_TIER_PATHS` dans `entities/npcs/blacksmith.gd` si le forgeron la vend.
 - **Coup du joueur** : créer un `AttackStep` dans `data/attacks/`, l'ajouter à `attack_steps` dans `player.tscn` et son animation à l'`AnimationPlayer`. `anim_hit_time` est l'instant de l'impact dans l'animation.
-- **Compétence** : créer un `SkillData` dans `data/skills/` et l'ajouter à `skills` dans la SP. Pour un effet nouveau, créer aussi une `SkillAction` dans `combat/skills/`, puis ajouter son type à la fin de `SkillType` et à `ACTIONS` dans `entities/player/player_skills.gd`.
+- **Compétence** : créer un `SkillData` dans `data/skills/` et l'ajouter à `skills` dans la SP, ou à `base_skills` du nœud `Skills` de `player.tscn` pour la classe de base. Pour un effet nouveau, créer aussi une `SkillAction` dans `combat/skills/`, puis ajouter son type à la fin de `SkillType` et à `ACTIONS` dans `entities/player/player_skills.gd`.
 - **Quête** : créer le `.tres` dans `data/quests/`, puis l'ajouter à la chaîne de son étage, dans `FLOOR_QUEST_CHAINS` de `autoloads/game_data.gd`. `target_id` doit être l'`enemy_id` de la cible.
 - **Ennemi ou boss** : créer un script qui hérite de `BaseEnemy` ou de `BaseBoss`, avec seulement ses attaques (`_start_attack()`), puis sa scène dans `entities/`. Copie la scène d'un ennemi proche : les nœuds attendus sont listés en haut de `base_enemy.gd`. Règle ses valeurs dans la scène, et ajoute-le à `FOES` dans `tools/test_enemies.gd`.
 - **Étage** : créer la scène dans `scenes/`, l'ajouter à `FLOOR_DEFINITIONS` dans `autoloads/game_data.gd`, avec sa musique dans la bibliothèque audio.
@@ -85,9 +85,10 @@ godot --headless --fixed-fps 60 --path . --script res://tools/test_assassin.gd
 godot --headless --fixed-fps 60 --path . --script res://tools/test_skills.gd
 godot --headless --fixed-fps 60 --path . --script res://tools/test_world.gd
 godot --headless --fixed-fps 60 --path . --script res://tools/test_enemies.gd
+godot --headless --fixed-fps 60 --path . --script res://tools/test_riposte.gd
 ```
 
-`godot` désigne l'exécutable de Godot 4.7.2 ; sous Windows, utilise la version `_console.exe`. Les sept scripts doivent finir par `0 échec(s)`, sans `SCRIPT ERROR`. Les six tests refusent de démarrer s'ils trouvent une sauvegarde : lance-les avec un `APPDATA` temporaire, un dossier différent pour chacun. Lance aussi les scènes modifiées.
+`godot` désigne l'exécutable de Godot 4.7.2 ; sous Windows, utilise la version `_console.exe`. Les huit scripts doivent finir par `0 échec(s)`, sans `SCRIPT ERROR`. Les sept tests refusent de démarrer s'ils trouvent une sauvegarde : lance-les avec un `APPDATA` temporaire, un dossier différent pour chacun. Lance aussi les scènes modifiées.
 
 ## État actuel
 

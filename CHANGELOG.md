@@ -5,6 +5,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Modifié
+- Le personnage commence avec trois compétences, sans spécialisation : Riposte sur Espace, Charge sur 1, Tourbillon sur 2. Une ancienne partie les reçoit au chargement.
+- Une spécialisation active remplace les compétences 1 et 2 ; la Riposte reste sur Espace.
+- Spécialisation Guerrier : Charge passe sur 1 et Tourbillon sur 2.
+- L'Agilité accélère la recharge de toutes les compétences.
+- Une seule barre montre la touche, le nom et la recharge de chaque compétence.
 - L'attaque du joueur est un enchaînement automatique de trois coups d'épée ; le dernier est plus fort.
 - L'impact des coups tombe au moment où l'épée touche l'ennemi.
 - Les squelettes de mêlée et le Seigneur Squelette attaquent à l'épée.
@@ -15,6 +20,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Origine et licence CC0 de tous les assets vérifiées.
 
 ### Ajouté
+- Riposte : une garde d'une seconde qui bloque le premier coup, boss compris, et le rend plus fort. Un tir est renvoyé.
+- Petit bouclier rond en main, sauf avec le Mage et l'Assassin.
+- Test automatique de la Riposte (`tools/test_riposte.gd`).
 - Spécialisation Assassin, donnée par la quête des mages de l'étage 2 : Pas de l'ombre, Marque et dague en main. Une partie qui a déjà rendu la quête la reçoit au chargement.
 - Message à l'écran quand une spécialisation est débloquée.
 - Animations de blessure et de mort du joueur.
@@ -25,12 +33,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Une ancienne partie reçoit l'expérience de ses quêtes déjà rendues.
 - Test automatique de la progression (`tools/test_progression.gd`).
 - Épée visible en main, dont la couleur dépend de l'arme équipée.
-- Animation d'esquive.
 - Test automatique du combat (`tools/test_combat.gd`).
 - Reprise des sauvegardes v0.1 malgré le déplacement des scènes.
 - Documentation, crédits, modèles GitHub, vérification et export automatiques.
 - Règles communes aux agents dans `AGENTS.md`.
 - Règles du jeu dans `docs/GDD.md` et état du projet dans `docs/ETAT.md`.
+
+### Retiré
+- La roulade d'esquive et son orientation aux flèches.
 
 ### Corrigé
 - La spécialisation active est conservée au chargement de la partie.

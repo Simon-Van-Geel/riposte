@@ -10,7 +10,7 @@ Le jeu terminé tel qu'il est visé est décrit dans [VISION.md](VISION.md). L'a
 
 La version actuelle est un test technique des mécaniques de base.
 
-> **Décidé le 23/12/2026, pas encore en jeu** : la roulade d'esquive disparaît, le Guerrier devient la classe de départ avec trois compétences de base, et ses SP changent. Voir [VISION.md](VISION.md#3-les-guildes-et-les-voies). Les règles ci-dessous restent celles du jeu actuel ; chaque section est mise à jour quand le changement est construit.
+> **Décidé le 23/12/2026, pas encore en jeu** : les SP du Guerrier changent et arrivent autrement. Voir [VISION.md](VISION.md#3-les-guildes-et-les-voies). Les règles ci-dessous restent celles du jeu actuel ; chaque section est mise à jour quand le changement est construit.
 
 - Action-RPG 3D solo, vu du dessus, sur PC.
 - Un village principal hors du donjon. Chaque étage du donjon est un petit monde avec sa ville, ses PNJ, ses quêtes et son boss.
@@ -29,7 +29,7 @@ La version actuelle est un test technique des mécaniques de base.
 ### 3.1 Contrôles
 
 - Tout se joue à la souris : un clic au sol déplace, un clic sur un ennemi l'attaque. Le personnage s'approche seul, puis frappe tant que la cible est vivante.
-- Le clavier sert à l'esquive, aux compétences, à la potion et aux interactions. La liste des touches est dans le [README](../README.md#commandes).
+- Le clavier sert aux compétences, à la potion et aux interactions. La liste des touches est dans le [README](../README.md#commandes).
 
 ### 3.2 Attaque de base
 
@@ -46,18 +46,31 @@ Un enchaînement automatique de trois coups d'épée, qui recommence ensuite *(�
 - L'enchaînement passe d'un ennemi à l'autre. Il revient au premier coup après 0,6 s sans frapper, un changement d'arme, une mort ou un changement de scène.
 - Une arme plus rapide accélère les délais, les gestes et l'impact.
 
-### 3.3 Esquive
+### 3.3 Riposte
 
-*Va être retirée : ne rien construire dessus. Voir [VISION.md](VISION.md#se-défendre).*
+La défense du joueur, sur Espace, avec ou sans spécialisation. Il s'arrête et lève sa garde.
 
-- Une roulade rapide dans la direction des flèches, sinon dans celle du déplacement ou du regard.
-- Invulnérable pendant 0,22 s, recharge de 0,95 s *(à régler)*.
-- Elle annule le coup en cours. Un coup annulé avant l'impact ne fait pas de dégâts et ne fait pas avancer l'enchaînement.
+| | Valeur *(à régler)* |
+|---|---|
+| Durée de la garde | 1 s au plus |
+| Recharge | 6 s, comptée depuis le début de la garde |
+| Dégâts rendus | Les dégâts bloqués, plus × 1,5 les dégâts de l'arme |
+| Protection après un blocage | 0,3 s, le temps du contre-coup |
+
+- **Elle bloque tout**, d'où que ça vienne : coups rapides, zones au sol, projectiles et attaques des boss.
+- **Un seul coup** : la garde finit dès qu'elle a bloqué. Si rien ne vient, la recharge est perdue.
+- Près de l'attaquant, le joueur le frappe avec un fort recul. À plus de 4 m, la riposte part vers lui comme un projectile. Si l'attaquant est mort, le coup est bloqué sans être rendu.
+- Pendant la garde, le joueur ne bouge pas. Un clic est retenu et exécuté à la fin. Sans clic, il continue d'attaquer l'ennemi qu'il vient de riposter.
+- Lever la garde annule le coup d'épée en cours. Un coup annulé avant l'impact ne fait pas de dégâts et ne fait pas avancer l'enchaînement.
+- Elle ne part pas pendant une Charge, mais une touche pressée 0,15 s trop tôt est retenue.
+- L'Esprit et les spécialisations n'augmentent que la part de l'arme, pas celle du coup bloqué.
+- Il n'y a pas d'esquive : on sort en marchant des attaques annoncées. Collé à l'ennemi, il doit rester au moins 0,3 s pour réagir.
 
 ### 3.4 Lisibilité
 
 - Les attaques fortes des ennemis sont annoncées au sol avant de tomber : le joueur doit pouvoir les éviter.
-- Les dégâts reçus s'affichent en rouge. Le geste de blessure ne coupe ni une attaque, ni une course, ni une esquive.
+- Les dégâts reçus s'affichent en rouge. Le geste de blessure ne coupe ni une attaque, ni une course, ni une garde.
+- Une lueur entoure le joueur pendant la garde et baisse jusqu'à sa fin. Un coup bloqué affiche « Bloqué ! » à la place des dégâts.
 - Un anneau violet au sol montre l'ennemi marqué par l'Assassin.
 - Sans spécialisation active, la couleur de la lame indique l'arme équipée.
 
@@ -84,7 +97,7 @@ Chaque niveau gagné donne 3 points à répartir dans la fiche personnage (touch
 | Force | +2 % de dégâts des coups d'épée |
 | Vitalité | +5 PV |
 | Esprit | +2 % de dégâts des compétences |
-| Agilité | +1 % de vitesse d'attaque et de recharge de l'esquive |
+| Agilité | +1 % de vitesse d'attaque et de recharge des compétences |
 
 Ces valeurs sont *(à régler)*.
 
@@ -94,15 +107,18 @@ Ces valeurs sont *(à régler)*.
 - La fiche met le jeu en pause.
 - Une partie d'avant les niveaux reçoit l'expérience de ses quêtes déjà rendues.
 
-## 5. Spécialisations (SP)
+## 5. Compétences et spécialisations (SP)
+
+- **Classe de base** : le Guerrier. Il a trois compétences dès le début : la [Riposte](#33-riposte) sur Espace, la **Charge** sur 1 et le **Tourbillon** sur 2.
 
 - Une spécialisation se débloque en récompense de quête. On l'active et la désactive librement ; une seule est active à la fois.
-- Active, elle change la couleur du personnage, augmente ses dégâts et sa vitesse, et donne deux compétences. Sans spécialisation active, il n'y a pas de compétence.
+- Active, elle change la couleur du personnage, augmente ses dégâts et sa vitesse, et remplace les compétences 1 et 2. La Riposte reste sur Espace.
 - Les dégâts des compétences partent de ceux de l'arme.
 
 | Spécialisation | Dégâts | Vitesse | Compétence 1 | Compétence 2 |
 |---|---|---|---|---|
-| Guerrier | × 1,5 | × 1,2 | **Tourbillon** : zone de 4 m autour de soi, × 2, recharge 5 s | **Charge** : ruée de 5 m, × 1,5, recharge 4 s |
+| Aucune | × 1 | × 1 | **Charge** | **Tourbillon** |
+| Guerrier | × 1,5 | × 1,2 | **Charge** : ruée de 5 m, × 1,5, recharge 4 s | **Tourbillon** : zone de 4 m autour de soi, × 2, recharge 5 s |
 | Mage | × 1,7 | × 1,15 | **Boule d'Arcane** : projectile, × 1,8, recharge 2,5 s | **Transfert** : téléportation de 6 m, × 1 autour de l'arrivée, recharge 4,5 s |
 | Assassin | × 1,4 | × 1,35 | **Pas de l'ombre** : apparaît derrière l'ennemi visé et le frappe, × 1,6, portée 8 m, recharge 4 s | **Marque** : l'ennemi visé reçoit + 30 % de dégâts pendant 5 s, portée 8 m, recharge 8 s |
 
@@ -111,7 +127,7 @@ Toutes ces valeurs sont *(à régler)*.
 - **Ennemi visé** : celui sous le curseur, sinon le plus proche du curseur à moins de 1,5 m, sinon celui que le joueur attaque déjà. Sans ennemi visé à portée, la compétence ne part pas et ne se recharge pas.
 - **Pas de l'ombre** : le joueur arrive du côté opposé, ou sur un côté libre si un mur gêne, puis continue d'attaquer. Un ennemi inatteignable à pied ne peut pas être visé.
 - **Marque** : elle augmente tous les dégâts reçus, même après un changement de spécialisation. La relancer remet la durée à 5 s, sans cumul.
-- L'Assassin tient une dague à la place de l'épée.
+- L'Assassin tient une dague à la place de l'épée. Le Mage et l'Assassin n'ont pas de bouclier : seule la lueur montre leur garde.
 - La spécialisation active est conservée au chargement de la partie.
 
 ## 6. Équipement et économie

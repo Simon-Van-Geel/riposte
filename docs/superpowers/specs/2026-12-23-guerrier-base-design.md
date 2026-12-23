@@ -1,6 +1,6 @@
 # Conception : Guerrier de base (lot 7.1)
 
-Statut : choix principaux validés par Simon le 23 décembre 2026 : bouclier rond, dégâts rendus selon le coup bloqué, tirs renvoyés, immobile pendant la garde. Rien n'est codé. Les autres points marqués † sont des précisions ajoutées à l'écriture, à juger en jouant.
+Statut : choix principaux validés par Simon le 23 décembre 2026 : bouclier rond, dégâts rendus selon le coup bloqué, tirs renvoyés, immobile pendant la garde. Codé le même jour. Les autres points marqués † sont des précisions ajoutées à l'écriture, à juger en jouant.
 
 ## But
 
