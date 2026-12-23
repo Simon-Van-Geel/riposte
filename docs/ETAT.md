@@ -18,7 +18,7 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 | 6.1 Niveaux et fiche personnage | ✅ fait | Expérience, 20 niveaux, points à répartir entre quatre statistiques sur la touche C, reprise des anciennes parties, test automatique de la progression |
 | 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
 | Base de code | ✅ fait | Compétences, ménage, puis base commune des ennemis et des boss, sans changement en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md) |
-| 7.1 Guerrier de base | ✅ codé, à juger en jouant | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Riposte et Charge jouées et approuvées ; [Tourbillon refait](superpowers/specs/2026-12-23-tourbillon-design.md) pour durer et se déplacer. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) |
+| 7.1 Guerrier de base | ✅ codé, à juger en jouant | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Joué et approuvé, [Tourbillon refait](superpowers/specs/2026-12-23-tourbillon-design.md) compris. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) |
 | **7.2 SP 1 du Guerrier** | ⬜ **prochain**, à concevoir | Riposte et dégâts sur une seule cible, quatre compétences, deux variantes chacune, système d'amélioration |
 | 7.3 SP 2, puis SP 3 du Guerrier | ⬜ prévu | Épéiste agile, puis tourbillon. Plus gros groupes d'ennemis pour la SP 3 |
 | 7.4 Choix de la première SP | ⬜ prévu | Choix orienté après le premier boss, les deux autres SP à débloquer ensuite |
@@ -120,6 +120,7 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour en même 
 - **`sp_cost` est un prix en or**, malgré son nom, qui fait penser aux spécialisations.
 - **Constante `Array[PackedStringArray]`** : Godot 4.7.2 plante au démarrage. Utilise `Array[Array]`.
 - **`uid` et `path`** : dans une scène, Godot suit l'`uid` avant le chemin. Après un remplacement de fichier à la main, l'ancien fichier peut continuer à se charger.
+- **Os oubliés par une animation** : `Running_A` et `Walking_A` n'indiquent pas l'os racine. Sans `deterministic` sur l'`AnimationPlayer`, il garde l'angle de l'animation d'avant, et le personnage court de travers après un geste qui tourne. Le réglage est actif sur le joueur, pas sur les ennemis.
 - **La vraie sauvegarde** : lancer le jeu ou un test utilise `%APPDATA%\Godot\app_userdata\JeuTest`. Pour tester, donne à Godot une variable `APPDATA` temporaire.
 - **Ctrl + Suppr** supprime la sauvegarde en jeu, sans confirmation.
 - **Anciennes quêtes** : `test_mannequin` et `quest_brutes` ne font plus partie des chaînes d'étage, mais restent chargées par `GameData` (`LEGACY_QUEST_PATHS`). Vérifie les sauvegardes avant de les retirer.

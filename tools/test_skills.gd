@@ -23,6 +23,7 @@ func _run_tests() -> void:
 	await _test_whirlwind_knockback()
 	await _test_whirlwind_only_hits_inside()
 	await _test_whirlwind_follows_clicks()
+	await _test_whirlwind_leaves_body_straight()
 	await _test_whirlwind_crosses_group()
 	await _test_whirlwind_ends_inside_enemy()
 	await _test_whirlwind_replaces_sword()
@@ -119,6 +120,22 @@ func _test_whirlwind_follows_clicks() -> void:
 	_click(player, Vector3(0.0, 0.0, 0.0))
 	await _wait(0.6)
 	_check(not _is_spinning(player) and _anim(player) == "Running_A", "la course reprend après le Tourbillon (%s)" % _anim(player))
+
+
+## Le geste fait tourner l'os racine : la course doit le remettre droit, sinon il court de travers.
+func _test_whirlwind_leaves_body_straight() -> void:
+	for has_guard: bool in [false, true]:
+		var player: Node3D = await _spawn_fighter(WARRIOR)
+		_cast(player, 2)
+		await _wait(1.2)
+		if has_guard:
+			_cast(player, 0)
+			await _wait(0.7)
+		_click(player, Vector3(12.0, 0.0, 0.0))
+		await _wait(1.0)
+		var yaw: float = _body_yaw(player)
+		_check(_anim(player) == "Running_A" and absf(yaw) < 5.0,
+			"il court droit après le Tourbillon (garde : %s, %s, %d°)" % [has_guard, _anim(player), yaw])
 
 
 ## Un clic derrière un groupe : les corps ennemis ne doivent pas l'arrêter.
@@ -531,6 +548,12 @@ func _click(player: Node3D, point: Vector3) -> void:
 
 func _is_spinning(player: Node) -> bool:
 	return player.call(&"is_spinning")
+
+
+## Angle du corps par rapport à la direction du joueur, en degrés.
+func _body_yaw(player: Node) -> float:
+	var skeleton: Skeleton3D = player.get_node("VisualRoot").find_children("*", "Skeleton3D", true, false)[0]
+	return rad_to_deg(skeleton.get_bone_global_pose(skeleton.find_bone("hips")).basis.get_euler().y)
 
 
 func _trails(player: Node) -> int:
