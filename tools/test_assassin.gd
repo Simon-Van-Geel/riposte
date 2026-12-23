@@ -357,7 +357,7 @@ func _test_death_animation() -> void:
 func _test_boss_name() -> void:
 	await _spawn_player()
 	var boss: Node = await _spawn_idle(BOSS_SCENE)
-	_check(boss.get(&"boss_display_name") == "Seigneur Squelette", "nom du boss sans crochet")
+	_check(boss.get(&"boss_name") == "Seigneur Squelette", "nom du boss sans crochet")
 
 
 # ── Message de déblocage ─────────────────────────────────

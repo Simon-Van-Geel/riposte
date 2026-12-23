@@ -4,7 +4,7 @@
 > **À mettre à jour dans chaque pull request ou commit direct** qui change l'avancement, l'architecture ou une façon de travailler.
 > Les règles du jeu sont dans [GDD.md](GDD.md), le jeu terminé visé dans [VISION.md](VISION.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 23/12/2026** (code copié regroupé, une seule liste de quêtes).
+**Dernière mise à jour : 23/12/2026** (base commune des ennemis et des boss).
 
 ## 1. Où en est le projet
 
@@ -23,13 +23,13 @@ La version actuelle est un test technique. Les lots « à choisir » et « prév
 | Habillage | ⬜ prévu | Remplacer les formes géométriques des donjons par des décors 3D cohérents avec KayKit |
 | Sortie | ⬜ prévu | `.pck` séparé, icône et informations de l'exécutable, signature si la sortie est publique |
 
-### Étapes en cours
+### Dernières étapes
 
-Préparer la base de code, sans rien changer en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md).
+Base de code préparée, sans rien changer en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md).
 
 1. ✅ **Compétences** : testées, puis sorties de `player.gd`.
-2. ✅ **Ménage** : code copié regroupé, précautions inutiles retirées, une seule liste de quêtes. Celles des ennemis et des boss partent à l'étape 3.
-3. ⬜ **Ennemis et boss** : tests, puis base commune.
+2. ✅ **Ménage** : code copié regroupé, précautions inutiles retirées, une seule liste de quêtes.
+3. ✅ **Ennemis et boss** : testés, puis réunis sur une base commune.
 
 Ensuite : **construire une voie complète**, de préférence l'Assassin, qui a déjà sa dague, deux compétences et son test. Les rôles de ses 3 SP restent à définir par l'auteur du projet.
 
@@ -38,7 +38,7 @@ Ensuite : **construire une voie complète**, de préférence l'Assassin, qui a d
 Analyse du code faite le 22/12/2026. Conclusion : garder cette base, ne pas repartir de zéro.
 
 - **Barre de compétences** : deux emplacements seulement, et aucune compétence sans SP active. Il faudra aussi celles de la voie.
-- **Ennemis et boss** : quatre scripts séparés. Environ la moitié du code des deux boss est identique. Prévoir une base commune avant d'en ajouter.
+- **Effets sur les ennemis** : ralentir, étourdir ou empoisonner n'existe pas encore. À écrire une seule fois dans `base_enemy.gd`, quand une compétence validée en aura besoin.
 - **Quêtes** : uniquement « vaincre X ennemis », avec une chaîne écrite à la main pour chaque étage. Il manque d'autres objectifs et les dialogues.
 - **Sauvegardes** : conseil, à valider : repartir de zéro quand les voies arriveront, au lieu de convertir les parties du test technique. Il faudra alors adapter la règle d'[AGENTS.md](../AGENTS.md#sauvegardes).
 
@@ -85,8 +85,11 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Marque de l'Assassin | `combat/health_component.gd` (dégâts), `combat/mark_indicator.gd` (anneau) |
 | Secousses et pauses à l'impact | `combat/combat_juice.gd` |
 | Zones d'alerte au sol | `combat/attack_telegraph.gd` |
-| Ennemis au corps à corps et à distance | `entities/enemies/enemy.gd`, `enemy_ranged.gd` |
-| Boss | `entities/bosses/boss_guardian.gd`, `boss_skeleton_lord.gd` |
+| Ce que tous les ennemis ont en commun : détection, poursuite, retour, coups reçus, mort, butin | `entities/enemies/base_enemy.gd` |
+| Attaques des ennemis au corps à corps et à distance | `entities/enemies/enemy.gd`, `enemy_ranged.gd` |
+| Ce que les boss ont en plus : barre de vie, musique, étage débloqué | `entities/bosses/base_boss.gd` |
+| Attaques de chaque boss | `entities/bosses/boss_guardian.gd`, `boss_skeleton_lord.gd` |
+| Formes lumineuses des attaques ennemies | `combat/attack_vfx.gd` |
 | Maître des quêtes et forgeron | `entities/npcs/npc.gd`, `blacksmith.gd`, et leur base commune `base_npc.gd` |
 | Liste des armes, des quêtes et des étages | `autoloads/game_data.gd` |
 | Portail, fontaine, butin, zones | `world/` |
@@ -99,7 +102,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 
 ## 3. Recettes
 
-Ajouter une arme, une quête ou un étage : voir [AGENTS.md](../AGENTS.md#ajouter-du-contenu).
+Ajouter une arme, une quête, un ennemi ou un étage : voir [AGENTS.md](../AGENTS.md#ajouter-du-contenu).
 
 | Je veux… | Je fais… |
 |---|---|
@@ -115,7 +118,7 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour en même 
 
 ## 4. Pièges connus
 
-- **Une valeur a deux endroits** : celle de la scène l'emporte sur celle du script. Par exemple, le Seigneur Squelette a 720 PV dans sa scène et 360 par défaut dans son script.
+- **Une valeur a deux endroits** : celle de la scène l'emporte sur celle du script. Par exemple, le Seigneur Squelette a 720 PV dans sa scène, alors que `base_enemy.gd` en donne 45 par défaut.
 - **`sp_cost` est un prix en or**, malgré son nom, qui fait penser aux spécialisations.
 - **Constante `Array[PackedStringArray]`** : Godot 4.7.2 plante au démarrage. Utilise `Array[Array]`.
 - **`uid` et `path`** : dans une scène, Godot suit l'`uid` avant le chemin. Après un remplacement de fichier à la main, l'ancien fichier peut continuer à se charger.

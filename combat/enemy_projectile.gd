@@ -64,7 +64,7 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	if is_instance_valid(_shooter) and body == _shooter:
 		return
-	if body.is_in_group(&"enemy") or body.is_in_group(&"enemies"):
+	if body.is_in_group(&"enemy"):
 		return
 
 	if body.is_in_group(&"player") or body is PlayerController:

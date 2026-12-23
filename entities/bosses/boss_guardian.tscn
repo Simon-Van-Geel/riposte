@@ -18,15 +18,30 @@ bg_color = Color(0.75, 0.08, 0.12, 1)
 [sub_resource type="SphereShape3D" id="SphereShape3D_aggro"]
 radius = 10.0
 
-[node name="BossGuardian" type="CharacterBody3D" groups=["boss", "enemy"] node_paths=PackedStringArray("visual_root")]
+[node name="BossGuardian" type="CharacterBody3D"]
 collision_layer = 4
 script = ExtResource("1_boss")
-visual_root = NodePath("VisualRoot")
 enemy_id = "boss_guardian"
-drop_amount = 8
-loot_drop_chance = 1.0
+anim_move = &"Run"
+anim_attack = &"Punch"
+max_hp = 360
+aggro_range = 10.0
+move_speed = 3.2
+turn_speed = 8.0
+attack_range = 3.6
+attack_range_leeway = 0.35
+attack_damage = 38
+attack_cooldown = 2.0
+leash_distance = 22.0
+max_chase_distance = 22.0
 gold_reward = 90
 xp_reward = 250
+drop_amount = 8
+loot_drop_chance = 1.0
+damage_number_height = 3.5
+knockback_resistance = 0.85
+boss_name = "Gardien de l'Étage 1"
+unlock_message = "Etage 2 débloqué"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
