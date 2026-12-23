@@ -28,6 +28,7 @@ func get_blocker() -> String:
 func execute() -> void:
 	_damage = _get_damage()
 	player.interrupt()
+	player.selection.select(_target)
 	player.begin_dash(true)
 	player.play_action(skills.anim_guard)
 	AudioManager.play_sfx("skill_dash")
@@ -56,11 +57,9 @@ func update(delta: float) -> bool:
 	return false
 
 
-## Continue d'attaquer la cible, si elle a survécu.
 func finish() -> void:
 	player.end_dash()
-	if _is_alive(_target):
-		player.set_target(_target.get_parent() as Node3D, _target)
+	_keep_attacking(_target)
 
 
 func cancel() -> void:

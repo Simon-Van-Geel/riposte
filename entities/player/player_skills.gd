@@ -180,16 +180,19 @@ func _get_skill(slot_index: int) -> SkillData:
 
 # ── Visée ────────────────────────────────────────────────
 
-## Ennemi visé : sous le curseur, sinon près de lui, sinon celui que le joueur attaque déjà.
-## Renvoie [code]null[/code] si cet ennemi est à plus de [param max_range] mètres.
+## Ennemi visé à moins de [param max_range] mètres : celui qui est sélectionné, sinon celui sous
+## le curseur ou près de lui. Renvoie [code]null[/code] s'il n'y en a pas.
 func find_target(max_range: float, screen_pos: Vector2 = _get_cursor_screen_pos()) -> HealthComponent:
-	var health: HealthComponent = _find_enemy_at_cursor(screen_pos)
-	if health == null:
-		health = player.get_target_health()
-	if health == null:
-		return null
-	var enemy := health.get_parent() as Node3D
-	return health if get_flat_distance(enemy.global_position, player.global_position) <= max_range else null
+	var selected: HealthComponent = player.get_selected_health()
+	if _is_within(selected, max_range):
+		return selected
+	var aimed: HealthComponent = _find_enemy_at_cursor(screen_pos)
+	return aimed if _is_within(aimed, max_range) else null
+
+
+func _is_within(health: HealthComponent, max_range: float) -> bool:
+	return health != null \
+		and get_flat_distance((health.get_parent() as Node3D).global_position, player.global_position) <= max_range
 
 
 func _find_enemy_at_cursor(screen_pos: Vector2) -> HealthComponent:

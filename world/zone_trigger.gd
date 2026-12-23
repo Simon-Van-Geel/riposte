@@ -76,8 +76,9 @@ func _show_banner() -> void:
 	top_center.anchor_top = 0.0
 	top_center.anchor_right = 1.0
 	top_center.anchor_bottom = 0.0
-	top_center.offset_top = 28.0
-	top_center.offset_bottom = 96.0
+	# Sous les barres de l'ennemi sélectionné et du boss.
+	top_center.offset_top = 100.0
+	top_center.offset_bottom = 168.0
 	top_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root_control.add_child(top_center)
 

@@ -165,7 +165,6 @@ func _test_cursor_targeting() -> void:
 	var locked: Node3D = _spawn_enemy(player, 100000)
 	var aimed: Node3D = _spawn_enemy(player, 100000)
 	aimed.position = Vector3(4.0, 1.0, -3.0)
-	_engage(player, locked)
 	await physics_frame
 	await physics_frame
 	var camera: Camera3D = player.get_node("Camera3D")
@@ -174,8 +173,10 @@ func _test_cursor_targeting() -> void:
 	var on_ground: Vector2 = camera.unproject_position(Vector3(-5.0, 1.0, 4.0))
 	_check(_skills(player).call(&"find_target", 8.0, on_enemy) == _health(aimed), "l'ennemi sous le curseur est visé")
 	_check(_skills(player).call(&"find_target", 8.0, near_enemy) == _health(aimed), "l'ennemi proche du curseur est visé")
-	_check(_skills(player).call(&"find_target", 8.0, on_ground) == _health(locked), "sinon, l'ennemi déjà attaqué")
+	_check(_skills(player).call(&"find_target", 8.0, on_ground) == null, "sans sélection, personne loin du curseur")
 	_check(_skills(player).call(&"find_target", 3.0, on_enemy) == null, "viser trop loin ne touche pas un autre ennemi")
+	_engage(player, locked)
+	_check(_skills(player).call(&"find_target", 8.0, on_enemy) == _health(locked), "l'ennemi sélectionné passe avant le curseur")
 
 
 # ── Pas de l'ombre ───────────────────────────────────────

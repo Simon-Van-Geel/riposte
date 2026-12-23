@@ -39,6 +39,7 @@ radius = 12.0
 collision_layer = 4
 script = ExtResource("1_ranged")
 enemy_id = "skeleton_mage"
+display_name = "Squelette mage"
 anim_idle = &"Idle_A"
 anim_move = &"Walking_A"
 anim_attack = &"Spellcast_Shoot"

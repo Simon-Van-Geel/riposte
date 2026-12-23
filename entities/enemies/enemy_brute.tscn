@@ -22,6 +22,7 @@ radius = 7.0
 collision_layer = 4
 script = ExtResource("1_enemy")
 enemy_id = "brute"
+display_name = "Orc"
 anim_idle = &"Idle"
 anim_move = &"Walk"
 anim_attack = &"Punch"

@@ -43,12 +43,15 @@ func update(delta: float) -> bool:
 	return _time_left <= 0.0
 
 
-## Continue d'attaquer l'ennemi, s'il a survécu.
+## Continue d'attaquer l'ennemi, s'il a survécu et que le joueur n'en a pas sélectionné un autre.
 func finish() -> void:
 	if _health.is_blocking:
 		player.stop_action()
 	_end()
-	if _is_attacker_alive():
+	if not _is_attacker_alive():
+		return
+	var selected: HealthComponent = player.get_selected_health()
+	if selected == null or selected == _attacker:
 		player.set_target(_attacker.get_parent() as Node3D, _attacker)
 
 
