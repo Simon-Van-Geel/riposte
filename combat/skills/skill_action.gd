@@ -25,8 +25,8 @@ func execute() -> void:
 	pass
 
 
-## Suite d'une compétence qui dure, à chaque image physique après [method PlayerController.begin_dash]
-## ou [method PlayerController.begin_guard]. Renvoie [code]true[/code] quand elle est finie.
+## Suite d'une compétence qui dure, à chaque image physique après [method PlayerController.begin_dash],
+## [method PlayerController.begin_guard] ou [method PlayerController.begin_spin]. Renvoie [code]true[/code] quand elle est finie.
 func update(_delta: float) -> bool:
 	return true
 

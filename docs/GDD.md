@@ -118,13 +118,15 @@ Ces valeurs sont *(à régler)*.
 | Spécialisation | Dégâts | Vitesse | Compétence 1 | Compétence 2 |
 |---|---|---|---|---|
 | Aucune | × 1 | × 1 | **Charge** | **Tourbillon** |
-| Guerrier | × 1,5 | × 1,2 | **Charge** : ruée de 5 m, × 1,5, recharge 4 s | **Tourbillon** : zone de 4 m autour de soi, × 2, recharge 5 s |
+| Guerrier | × 1,5 | × 1,2 | **Charge** : ruée de 5 m, × 1,5, recharge 4 s | **Tourbillon** : tourne 2 s, 5 coups à × 0,6 à moins de 2,5 m, recharge 6 s |
 | Mage | × 1,7 | × 1,15 | **Boule d'Arcane** : projectile, × 1,8, recharge 2,5 s | **Transfert** : téléportation de 6 m, × 1 autour de l'arrivée, recharge 4,5 s |
 | Assassin | × 1,4 | × 1,35 | **Pas de l'ombre** : apparaît derrière l'ennemi visé et le frappe, × 1,6, portée 8 m, recharge 4 s | **Marque** : l'ennemi visé reçoit + 30 % de dégâts pendant 5 s, portée 8 m, recharge 8 s |
 
 Toutes ces valeurs sont *(à régler)*.
 
 - **Ennemi visé** : celui sous le curseur, sinon le plus proche du curseur à moins de 1,5 m, sinon celui que le joueur attaque déjà. Sans ennemi visé à portée, la compétence ne part pas et ne se recharge pas.
+- **Tourbillon** : le joueur tourne avec son épée et frappe tout autour de lui toutes les 0,4 s. On le dirige au clic, à vitesse normale, et les ennemis ne lui barrent pas la route. Le recul est léger, puis fort au dernier coup.
+- **Pendant le Tourbillon** : ni coup d'épée normal, ni autre compétence, et aucune protection. Seule la Riposte part, et elle l'arrête. À la fin, le joueur reprend l'attaque de l'ennemi visé. La recharge compte depuis le début.
 - **Pas de l'ombre** : le joueur arrive du côté opposé, ou sur un côté libre si un mur gêne, puis continue d'attaquer. Un ennemi inatteignable à pied ne peut pas être visé.
 - **Marque** : elle augmente tous les dégâts reçus, même après un changement de spécialisation. La relancer remet la durée à 5 s, sans cumul.
 - L'Assassin tient une dague à la place de l'épée. Le Mage et l'Assassin n'ont pas de bouclier : seule la lueur montre leur garde.

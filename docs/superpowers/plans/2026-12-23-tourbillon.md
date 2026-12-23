@@ -26,7 +26,7 @@
 
 ## Paliers
 
-- [ ] Tests du Tourbillon dans `test_skills` et `test_progression`, qui échouent.
-- [ ] Rotation, dégâts, recul, arrêt par la Riposte.
-- [ ] Animation, trace, sons, vus de la caméra du jeu contre un groupe et contre le Gardien.
-- [ ] GDD, ETAT, CHANGELOG, CREDITS. Les huit scripts : 0 échec.
+- [x] Tests du Tourbillon dans `test_skills` et `test_progression`, qui échouent.
+- [x] Rotation, dégâts, recul, arrêt par la Riposte.
+- [x] Animation, trace, sons, vus de la caméra du jeu contre un groupe et contre le Gardien.
+- [x] GDD, ETAT, CHANGELOG, CREDITS. Les huit scripts : 0 échec.

@@ -10,6 +10,9 @@ extends CharacterBody3D
 ##   DASHING   : déplacé par une compétence (Charge)
 ##   GUARDING  : immobile, garde levée puis contre-coup (Riposte)
 ##
+## Le Tourbillon n'est pas un état : il remplace l'épée pendant que le joueur
+## s'arrête, court ou poursuit sa cible.
+##
 ## Scène attendue :
 ##   Player (CharacterBody3D, ce script)
 ##   ├── CollisionShape3D (capsule)
@@ -138,6 +141,7 @@ var _original_materials: Array[Material] = []
 var _flash_material: StandardMaterial3D
 var _flash_tween: Tween = null
 var _attack_sequence_id: int = 0
+var _is_spinning: bool = false
 var _combo: ComboTracker = null
 var _is_attack_in_progress: bool = false
 var _attack_buffer_timer: float = 0.0
@@ -253,6 +257,9 @@ func _physics_process(delta: float) -> void:
 
 	_apply_gravity(delta)
 
+	if _is_spinning and skills.update_active(delta):
+		skills.finish_active()
+
 	match _state:
 		State.MOVING:
 			_update_moving(delta)
@@ -272,7 +279,7 @@ func _physics_process(delta: float) -> void:
 		_check_stuck(delta)
 
 	# Repartir après un coup coupe la fin du geste, sinon le joueur glisse.
-	if _state == State.MOVING or (_state == State.CHASING and not _is_attack_in_progress):
+	if not _is_spinning and (_state == State.MOVING or (_state == State.CHASING and not _is_attack_in_progress)):
 		_is_playing_action_anim = false
 
 	if not _is_playing_action_anim:
@@ -403,7 +410,29 @@ func begin_guard() -> void:
 	_state = State.GUARDING
 
 
-## Vrai pendant une compétence qui dure : aucune autre action ne peut partir.
+## Tourne sur lui-même jusqu'à [method end_spin], sans changer de cible ni de direction.
+## Les ennemis ne lui barrent plus la route : il traverse les groupes.
+## [param turn_duration] : durée d'un tour.
+func begin_spin(anim_name: StringName, turn_duration: float) -> void:
+	_cancel_attack()
+	_clear_attack_buffer()
+	_is_spinning = true
+	collision_mask &= ~enemy_mask
+	if anim_player != null and anim_player.has_animation(anim_name):
+		play_action(anim_name, anim_player.get_animation(anim_name).length / turn_duration)
+
+
+func end_spin() -> void:
+	_is_spinning = false
+	collision_mask |= enemy_mask
+	stop_action()
+
+
+func is_spinning() -> bool:
+	return _is_spinning
+
+
+## Vrai pendant une compétence qui dure et dirige le joueur : aucune autre action ne peut partir.
 func is_busy() -> bool:
 	return _state == State.DASHING or _state == State.GUARDING
 
@@ -558,7 +587,7 @@ func _update_attack(delta: float) -> void:
 	if dist > 0.001:
 		_face_direction(to_target / dist, delta)
 
-	if weapon_manager.can_attack and not _is_attack_in_progress:
+	if weapon_manager.can_attack and not _is_attack_in_progress and not _is_spinning:
 		_perform_attack()
 
 
@@ -992,6 +1021,7 @@ func _can_execute_buffered_attack() -> bool:
 		and not get_tree().paused \
 		and (health_component == null or health_component.current_health > 0) \
 		and not is_busy() \
+		and not _is_spinning \
 		and not _is_attack_in_progress \
 		and weapon_manager.can_attack
 

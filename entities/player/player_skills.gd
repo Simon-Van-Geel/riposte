@@ -11,7 +11,7 @@ const DEFENSE_SLOT: int = 0
 
 ## Effet de chaque type de compétence.
 const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
-	SkillData.SkillType.AOE: preload("res://combat/skills/aoe_skill.gd"),
+	SkillData.SkillType.SPIN: preload("res://combat/skills/spin_skill.gd"),
 	SkillData.SkillType.DASH: preload("res://combat/skills/dash_skill.gd"),
 	SkillData.SkillType.PROJECTILE: preload("res://combat/skills/projectile_skill.gd"),
 	SkillData.SkillType.TELEPORT: preload("res://combat/skills/teleport_skill.gd"),
@@ -40,6 +40,14 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 ## Temps avant le coup suivant, en part du délai de l'arme : laisse voir le geste.
 @export var shadow_step_recovery: float = 0.5
 
+@export_group("Tourbillon")
+## Un tour complet, en boucle. Il est accéléré pour durer autant que le temps entre deux coups.
+@export var anim_spin: StringName = &""
+## Recul de chaque coup, sauf le dernier : assez léger pour garder les ennemis dans la zone.
+@export var spin_push: float = 2.0
+@export var spin_shake: float = 0.12
+@export var spin_hitstop: float = 0.02
+
 @export_group("Riposte")
 @export var anim_guard: StringName = &""
 ## Joué quand un coup est bloqué sans personne à qui le rendre.
@@ -53,7 +61,7 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 
 ## skill_id -> temps de recharge restant.
 var _cooldowns: Dictionary[String, float] = {}
-## Compétence qui dure, comme la Charge.
+## Compétence qui dure, comme la Charge ou le Tourbillon.
 var _active: SkillAction = null
 
 
@@ -84,10 +92,11 @@ func try_use(slot_index: int) -> bool:
 	return true
 
 
-## Vrai si la compétence est rechargée et que le joueur est libre.
+## Vrai si la compétence est rechargée et que le joueur est libre. La défense coupe le Tourbillon.
 func can_use(slot_index: int) -> bool:
 	return _get_skill(slot_index) != null and not PlayerState.is_dead \
-		and get_cooldown_left(slot_index) <= 0.0 and not player.is_busy()
+		and get_cooldown_left(slot_index) <= 0.0 and not player.is_busy() \
+		and (slot_index == DEFENSE_SLOT or not player.is_spinning())
 
 
 func create_action(skill: SkillData) -> SkillAction:

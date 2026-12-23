@@ -148,12 +148,10 @@ func _test_strength_and_spirit() -> void:
 	var player: Node3D = await _spawn_player()
 	_equip(BOSS_SWORD)
 	_state.call(&"add_xp", 1000000)
-	var tourbillon: Resource = load("res://data/skills/skill_tourbillon.tres")
-
 	_spend(&"strength", 25)
 	_spawn_enemy(player, 100000)
-	(player.get_node("Skills").call(&"create_action", tourbillon) as RefCounted).call(&"execute")
-	_check(_losses == [116], "la Force ne change pas les compétences (%s)" % [_losses])
+	await _spin_once(player)
+	_check(_losses == [35], "la Force ne change pas les compétences (%s)" % [_losses])
 	var enemy: Node3D = _spawn_enemy(player, 100000)
 	_engage(player, enemy)
 	await _wait_until(func() -> bool: return not _losses.is_empty(), 1.5)
@@ -164,12 +162,19 @@ func _test_strength_and_spirit() -> void:
 	_state.call(&"add_xp", 1000000)
 	_spend(&"spirit", 25)
 	_spawn_enemy(player, 100000)
-	(player.get_node("Skills").call(&"create_action", tourbillon) as RefCounted).call(&"execute")
-	_check(_losses == [174], "25 en Esprit : 58 × 1,5 × 2 (%s)" % [_losses])
+	await _spin_once(player)
+	_check(_losses == [52], "25 en Esprit : 58 × 1,5 × 0,6 (%s)" % [_losses])
 	enemy = _spawn_enemy(player, 100000)
 	_engage(player, enemy)
 	await _wait_until(func() -> bool: return not _losses.is_empty(), 1.5)
 	_check(_losses == [52], "l'Esprit ne change pas les coups (%s)" % [_losses])
+
+
+## Premier coup du Tourbillon, puis arrêt.
+func _spin_once(player: Node3D) -> void:
+	player.get_node("Skills").call(&"try_use", 2)
+	await _wait_until(func() -> bool: return not _losses.is_empty(), 1.5)
+	player.call(&"stop")
 
 
 func _test_agility_attack() -> void:

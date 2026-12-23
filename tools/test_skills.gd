@@ -7,6 +7,7 @@ extends "res://tools/test_assassin.gd"
 const WARRIOR: String = "sp_guerrier"
 const MAGE: String = "sp_mage"
 const FAR_ENEMY_HP: int = 100000
+const SPIN_ANIM: String = "Melee_2H_Attack_Spinning"
 
 ## Emplacement et recharge de chaque compétence lancée, dans l'ordre.
 var _used: Array[Array] = []
@@ -18,8 +19,19 @@ func _run_tests() -> void:
 	_save = root.get_node("SaveManager")
 	_sps = root.get_node("SPManager")
 
-	await _test_whirlwind_hits_around()
+	await _test_whirlwind_rhythm()
 	await _test_whirlwind_knockback()
+	await _test_whirlwind_only_hits_inside()
+	await _test_whirlwind_follows_clicks()
+	await _test_whirlwind_crosses_group()
+	await _test_whirlwind_ends_inside_enemy()
+	await _test_whirlwind_replaces_sword()
+	await _test_whirlwind_kills_target()
+	await _test_whirlwind_blocks_skills()
+	await _test_riposte_stops_whirlwind()
+	await _test_whirlwind_does_not_protect()
+	await _test_whirlwind_interrupted()
+	await _test_whirlwind_pause_and_sp_change()
 	await _test_charge_distance()
 	await _test_charge_hits_once()
 	await _test_charge_blocks_actions()
@@ -44,16 +56,26 @@ func _run_tests() -> void:
 
 # ── Tourbillon ───────────────────────────────────────────
 
-func _test_whirlwind_hits_around() -> void:
+func _test_whirlwind_rhythm() -> void:
 	var player: Node3D = await _spawn_fighter(WARRIOR)
-	var front: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -3.0))
-	var back: Node3D = await _place_enemy(player, Vector3(2.0, 1.0, 2.0))
-	var far: Node3D = await _place_enemy(player, Vector3(6.0, 1.0, 0.0))
+	var front: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -2.0))
+	var back: Node3D = await _place_enemy(player, Vector3(1.5, 1.0, 1.5))
+	var far: Node3D = await _place_enemy(player, Vector3(4.0, 1.0, 0.0))
 	_cast(player, 2)
-	# 58 × 1,5 × 2
-	_check(_lost(front) == 174 and _lost(back) == 174, "le Tourbillon touche tout autour (%d, %d)" % [_lost(front), _lost(back)])
-	_check(_lost(far) == 0, "le Tourbillon s'arrête à 4 m")
-	_check(_used == [[2, 5.0]] and _cooldown(player, 2) == 5.0, "recharge du Tourbillon : 5 s (%s)" % [_used])
+	_check(_used == [[2, 6.0]] and _cooldown(player, 2) == 6.0, "recharge du Tourbillon : 6 s (%s)" % [_used])
+	_check(_lost(front) == 0, "le premier coup laisse voir le geste")
+	# 58 × 1,5 × 0,6 par coup
+	for step: Array in [[0.3, 1], [0.4, 2], [0.4, 3], [0.4, 4], [0.4, 5]]:
+		await _wait(step[0])
+		_check(_lost(front) == 52 * step[1] and _lost(back) == 52 * step[1],
+			"Tourbillon : %d coup(s) (%d, %d)" % [step[1], _lost(front), _lost(back)])
+	_check(_is_spinning(player) and _anim(player) == SPIN_ANIM, "il tourne encore à 1,9 s (%s)" % _anim(player))
+	await _wait(0.2)
+	_check(not _is_spinning(player), "il s'arrête après 2 s")
+	await _wait(1.0)
+	_check(_lost(front) == 260 and _lost(back) == 260, "cinq coups en tout (%d, %d)" % [_lost(front), _lost(back)])
+	_check(_lost(far) == 0, "le Tourbillon s'arrête à 2,5 m")
+	_check(_anim(player) == "Idle_A" and _trails(player) == 0, "retour au repos après le Tourbillon (%s)" % _anim(player))
 
 
 func _test_whirlwind_knockback() -> void:
@@ -61,8 +83,166 @@ func _test_whirlwind_knockback() -> void:
 	var right: Node3D = await _place_enemy(player, Vector3(2.0, 1.0, 0.0))
 	var left: Node3D = await _place_enemy(player, Vector3(-2.0, 1.0, 0.0))
 	_cast(player, 2)
-	_check(_knockback(right).x > 1.0 and _knockback(left).x < -1.0,
-		"le Tourbillon repousse vers l'extérieur (%s, %s)" % [_knockback(right), _knockback(left)])
+	await _wait(0.3)
+	var light: float = _knockback(right).x
+	_check(light > 0.5 and light < 4.0 and _knockback(left).x < -0.5, "recul léger vers l'extérieur (%s, %s)" % [_knockback(right), _knockback(left)])
+	for enemy: Node3D in [right, left]:
+		enemy.set(&"_knockback_velocity", Vector3.ZERO)
+	await _wait(1.6)
+	_check(_knockback(right).x > 8.0 and _knockback(left).x < -8.0, "fort recul au dernier coup (%s, %s)" % [_knockback(right), _knockback(left)])
+
+
+func _test_whirlwind_only_hits_inside() -> void:
+	var player: Node3D = await _spawn_fighter(WARRIOR)
+	var leaving: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -2.0))
+	var coming: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, 8.0))
+	_cast(player, 2)
+	await _wait(0.9)
+	leaving.global_position.z = -8.0
+	coming.global_position.z = 2.0
+	await _wait(1.5)
+	_check(_lost(leaving) == 52 * 2 and _lost(coming) == 52 * 3,
+		"seuls les coups reçus dans la zone comptent (%d, %d)" % [_lost(leaving), _lost(coming)])
+
+
+func _test_whirlwind_follows_clicks() -> void:
+	var player: Node3D = await _spawn_fighter(WARRIOR)
+	var enemy: Node3D = await _place_enemy(player, Vector3(8.0, 1.0, 1.5))
+	_cast(player, 2)
+	await _wait(0.1)
+	_click(player, Vector3(8.0, 0.0, 0.0))
+	await _wait(0.5)
+	_check(player.global_position.x > 2.5 and _is_spinning(player) and _anim(player) == SPIN_ANIM,
+		"il avance en tournant (%s, %s)" % [player.global_position, _anim(player)])
+	await _wait(1.0)
+	_check(absf(player.global_position.x - 8.0) < 0.3 and _lost(enemy) > 0, "il va où on clique et frappe en arrivant (%s)" % player.global_position)
+	_click(player, Vector3(0.0, 0.0, 0.0))
+	await _wait(0.6)
+	_check(not _is_spinning(player) and _anim(player) == "Running_A", "la course reprend après le Tourbillon (%s)" % _anim(player))
+
+
+## Un clic derrière un groupe : les corps ennemis ne doivent pas l'arrêter.
+func _test_whirlwind_crosses_group() -> void:
+	var player: Node3D = await _spawn_fighter(WARRIOR)
+	for at: Vector3 in [Vector3(3.0, 1.0, 0.0), Vector3(3.3, 1.0, 0.9), Vector3(3.3, 1.0, -0.9), Vector3(4.2, 1.0, 0.0)]:
+		await _place_enemy(player, at)
+	_cast(player, 2)
+	_click(player, Vector3(8.0, 0.0, 0.0))
+	await _wait(1.5)
+	_check(absf(player.global_position.x - 8.0) < 0.3, "il traverse un groupe en tournant (%s)" % player.global_position)
+	await _wait(0.6)
+	_check(player.get(&"collision_mask") == 5, "les ennemis l'arrêtent de nouveau après le Tourbillon")
+
+
+## Arrêté dans le corps d'un ennemi, il en ressort sans bond et peut repartir.
+func _test_whirlwind_ends_inside_enemy() -> void:
+	for has_guard: bool in [false, true]:
+		var player: Node3D = await _spawn_fighter(WARRIOR)
+		var enemy: Node3D = await _place_enemy(player, Vector3(3.0, 1.0, 0.0))
+		_cast(player, 2)
+		_click(player, Vector3(3.0, 0.0, 0.05))
+		if has_guard:
+			await _wait(0.8)
+			_cast(player, 0)
+		await _wait(2.2)
+		var offset: Vector3 = player.global_position - enemy.global_position
+		_check(absf(player.global_position.y - 1.0) < 0.1 and Vector2(offset.x, offset.z).length() < 2.0,
+			"arrêté dans un ennemi : pas de bond (garde : %s, %s)" % [has_guard, player.global_position])
+		_click(player, Vector3(3.0, 0.0, 6.0))
+		await _wait(1.5)
+		_check(player.global_position.z > 5.0, "arrêté dans un ennemi : il peut repartir (garde : %s, %s)" % [has_guard, player.global_position])
+
+
+func _test_whirlwind_replaces_sword() -> void:
+	var player: Node3D = await _spawn_fighter(WARRIOR)
+	var enemy: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -1.3))
+	_engage(player, enemy)
+	await _wait_until(func() -> bool: return player.get(&"_is_attack_in_progress"), 1.0)
+	_cast(player, 2)
+	await _wait(0.1)
+	_check(_lost(enemy) == 0, "le Tourbillon annule le coup en cours")
+	await _wait(1.85)
+	_check(_lost(enemy) == 260, "pas de coup d'épée pendant le Tourbillon (%d)" % _lost(enemy))
+	_check(player.get(&"current_target") == enemy, "il garde sa cible")
+	await _wait(0.8)
+	_check(_lost(enemy) > 260, "l'épée reprend ensuite (%d)" % _lost(enemy))
+
+
+func _test_whirlwind_kills_target() -> void:
+	var player: Node3D = await _spawn_fighter(WARRIOR)
+	var enemy: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -1.3))
+	_health(enemy).set(&"current_health", 60)
+	_engage(player, enemy)
+	_cast(player, 2)
+	await _wait(1.0)
+	_check((not is_instance_valid(enemy) or _health(enemy).get(&"current_health") == 0) and _is_spinning(player), "il continue de tourner après avoir tué sa cible")
+	await _wait(1.3)
+	_check(player.get(&"_state") == 0 and _anim(player) == "Idle_A", "puis il revient au repos (%s)" % _anim(player))
+
+
+func _test_whirlwind_blocks_skills() -> void:
+	var player: Node3D = await _spawn_fighter(WARRIOR)
+	_cast(player, 2)
+	_cast(player, 1)
+	_check(_used.size() == 1 and _is_spinning(player), "pas de Charge pendant le Tourbillon (%s)" % [_used])
+	_activate(MAGE)
+	_cast(player, 1)
+	_cast(player, 2)
+	_check(_used.size() == 1, "ni de compétence d'une autre SP (%s)" % [_used])
+	await _wait(2.1)
+	_cast(player, 1)
+	_check(_used.size() == 2, "les compétences reviennent ensuite")
+
+
+func _test_riposte_stops_whirlwind() -> void:
+	var player: Node3D = await _spawn_fighter(WARRIOR)
+	var enemy: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -2.0))
+	_cast(player, 2)
+	await _wait(0.3)
+	await _press(KEY_SPACE)
+	_check(_used.size() == 2 and not _is_spinning(player) and _anim(player) == "Melee_Blocking", "Espace arrête le Tourbillon et lève la garde (%s)" % _anim(player))
+	await _wait(0.8)
+	_check(_lost(enemy) == 52 and _trails(player) == 0, "plus aucun coup après la garde (%d)" % _lost(enemy))
+	_check(_health(player).get(&"is_blocking"), "la garde tient jusqu'à sa fin")
+
+
+func _test_whirlwind_does_not_protect() -> void:
+	var player: Node3D = await _spawn_fighter(WARRIOR)
+	var health: Node = _health(player)
+	_cast(player, 2)
+	await _wait(0.5)
+	health.call(&"take_damage", 10, null)
+	await _wait(0.1)
+	_check(health.get(&"current_health") == int(health.get(&"max_health")) - 10, "le Tourbillon ne protège pas")
+	_check(_is_spinning(player) and _anim(player) == SPIN_ANIM, "un coup reçu ne l'arrête pas (%s)" % _anim(player))
+
+
+func _test_whirlwind_interrupted() -> void:
+	var player: Node3D = await _spawn_fighter(WARRIOR)
+	var enemy: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -2.0))
+	_cast(player, 2)
+	await _wait(0.3)
+	# Sans trigger_death(), qui chargerait le village.
+	_state.set(&"is_dead", true)
+	player.call(&"_on_player_died")
+	await _wait(0.8)
+	_check(_lost(enemy) == 52 and not _is_spinning(player) and _anim(player) == "Death_A", "mourir arrête le Tourbillon (%d, %s)" % [_lost(enemy), _anim(player)])
+	_check(_trails(player) == 0 and player.get(&"collision_mask") == 5, "il ne reste rien du Tourbillon")
+	_state.set(&"is_dead", false)
+
+
+func _test_whirlwind_pause_and_sp_change() -> void:
+	var player: Node3D = await _spawn_fighter(WARRIOR)
+	var enemy: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -2.0))
+	_cast(player, 2)
+	await _wait(0.3)
+	paused = true
+	await create_timer(1.5).timeout
+	paused = false
+	_check(_lost(enemy) == 52 and _is_spinning(player), "la pause arrête le Tourbillon (%d)" % _lost(enemy))
+	_sps.call(&"deactivate_sp")
+	await _wait(2.0)
+	_check(_lost(enemy) == 260 and not _is_spinning(player), "changer de SP ne change pas un Tourbillon lancé (%d)" % _lost(enemy))
 
 
 # ── Charge ───────────────────────────────────────────────
@@ -194,10 +374,12 @@ func _test_base_skills_without_sp() -> void:
 	var player: Node3D = await _spawn_player()
 	_equip(BOSS_SWORD)
 	_watch(player)
+	player.get_node("CombatJuice").set(&"enabled", false)
 	_check(_skill_ids(player) == ["riposte", "charge", "tourbillon"], "trois compétences sans SP (%s)" % [_skill_ids(player)])
 	var enemy: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -2.0))
 	_cast(player, 2)
-	_check(_used == [[2, 5.0]] and _lost(enemy) == 116, "Tourbillon sans SP : 58 × 2 (%s, %d)" % [_used, _lost(enemy)])
+	await _wait(2.1)
+	_check(_used == [[2, 6.0]] and _lost(enemy) == 175, "Tourbillon sans SP : 5 fois 58 × 0,6 (%s, %d)" % [_used, _lost(enemy)])
 	_aim(player, Vector3(0.0, 1.0, -8.0))
 	_cast(player, 1)
 	_check(_used.size() == 2 and _used[1] == [1, 4.0], "Charge sans SP (%s)" % [_used])
@@ -220,7 +402,7 @@ func _test_sp_replaces_base_skills() -> void:
 func _test_skill_keys() -> void:
 	var player: Node3D = await _spawn_player()
 	_watch(player)
-	for key: Array in [[KEY_2, 2], [KEY_1, 1], [KEY_SPACE, 0]]:
+	for key: Array in [[KEY_1, 1], [KEY_2, 2], [KEY_SPACE, 0]]:
 		await _press(key[0])
 		await _wait_idle(player)
 		_check(not _used.is_empty() and _used[-1][0] == key[1], "touche %s : emplacement %d (%s)" % [OS.get_keycode_string(key[0]), key[1], _used])
@@ -232,8 +414,8 @@ func _test_agility_shortens_cooldowns() -> void:
 	_spend(&"agility", 50)
 	_watch(player)
 	_cast(player, 2)
-	_check(is_equal_approx(_used[0][1], 5.0 / 1.5) and is_equal_approx(_cooldown(player, 2), 5.0 / 1.5),
-		"50 en Agilité : Tourbillon rechargé en 3,3 s (%s)" % [_used])
+	_check(is_equal_approx(_used[0][1], 4.0) and is_equal_approx(_cooldown(player, 2), 4.0),
+		"50 en Agilité : Tourbillon rechargé en 4 s (%s)" % [_used])
 	_spend(&"agility", 7)
 	_cast(player, 0)
 	_check(absf(_cooldown(player, 0) - 3.82) < 0.01, "57 en Agilité : Riposte rechargée en 3,8 s (%.2f)" % _cooldown(player, 0))
@@ -286,9 +468,9 @@ func _test_cooldown_survives_sp_change() -> void:
 	_check(_cooldown(player, 2) == 0.0, "le Mage n'hérite pas de la recharge du Guerrier")
 	await create_timer(1.0).timeout
 	_activate(WARRIOR)
-	_check(absf(_cooldown(player, 2) - 4.0) < 0.1, "la recharge continue sous une autre spécialisation (%.2f)" % _cooldown(player, 2))
+	_check(absf(_cooldown(player, 2) - 5.0) < 0.1, "la recharge continue sous une autre spécialisation (%.2f)" % _cooldown(player, 2))
 	_sps.call(&"deactivate_sp")
-	_check(absf(_cooldown(player, 2) - 4.0) < 0.1, "retirer la SP ne recharge pas la même compétence (%.2f)" % _cooldown(player, 2))
+	_check(absf(_cooldown(player, 2) - 5.0) < 0.1, "retirer la SP ne recharge pas la même compétence (%.2f)" % _cooldown(player, 2))
 
 
 func _test_skill_cancels_attack() -> void:
@@ -313,6 +495,8 @@ func _spawn_fighter(sp_id: String) -> Node3D:
 	_equip(BOSS_SWORD)
 	_activate(sp_id)
 	_watch(player)
+	# Les pauses d'impact suivent l'horloge, pas le jeu.
+	player.get_node("CombatJuice").set(&"enabled", false)
 	return player
 
 
@@ -332,6 +516,25 @@ func _place_enemy(player: Node3D, at: Vector3) -> Node3D:
 
 func _lost(enemy: Node) -> int:
 	return FAR_ENEMY_HP - int(_health(enemy).get(&"current_health"))
+
+
+## Compte en images de jeu, sans les pauses d'impact.
+func _wait(seconds: float) -> void:
+	for i: int in roundi(seconds * 60.0):
+		await physics_frame
+
+
+func _click(player: Node3D, point: Vector3) -> void:
+	player.set(&"_pending_click_pos", _screen(player, point))
+	player.set(&"_has_pending_click", true)
+
+
+func _is_spinning(player: Node) -> bool:
+	return player.call(&"is_spinning")
+
+
+func _trails(player: Node) -> int:
+	return player.find_children("*", "SpinTrail", true, false).size()
 
 
 func _knockback(enemy: Node) -> Vector3:

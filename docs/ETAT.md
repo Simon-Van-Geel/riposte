@@ -18,7 +18,7 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 | 6.1 Niveaux et fiche personnage | ✅ fait | Expérience, 20 niveaux, points à répartir entre quatre statistiques sur la touche C, reprise des anciennes parties, test automatique de la progression |
 | 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
 | Base de code | ✅ fait | Compétences, ménage, puis base commune des ennemis et des boss, sans changement en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md) |
-| 7.1 Guerrier de base | ✅ codé, à juger en jouant | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) |
+| 7.1 Guerrier de base | ✅ codé, à juger en jouant | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Riposte et Charge jouées et approuvées ; [Tourbillon refait](superpowers/specs/2026-12-23-tourbillon-design.md) pour durer et se déplacer. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) |
 | **7.2 SP 1 du Guerrier** | ⬜ **prochain**, à concevoir | Riposte et dégâts sur une seule cible, quatre compétences, deux variantes chacune, système d'amélioration |
 | 7.3 SP 2, puis SP 3 du Guerrier | ⬜ prévu | Épéiste agile, puis tourbillon. Plus gros groupes d'ennemis pour la SP 3 |
 | 7.4 Choix de la première SP | ⬜ prévu | Choix orienté après le premier boss, les deux autres SP à débloquer ensuite |
@@ -73,6 +73,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Compétences de base, emplacements, recharges et visée | `entities/player/player_skills.gd` |
 | Effet de chaque compétence | `combat/skills/`, un fichier par type |
 | Riposte : garde, blocage et contre-coup | `combat/skills/riposte_skill.gd`, `guard_glow.gd` (lueur), `is_blocking` dans `combat/health_component.gd` |
+| Tourbillon : coups, trace de la lame | `combat/skills/spin_skill.gd`, `spin_trail.gd`, `begin_spin()` dans `entities/player/player.gd` |
 | Enchaînement des coups et réglage de chaque coup | `combat/combo_tracker.gd`, `resources/attack_step.gd`, `data/attacks/` |
 | Arme en main et sa couleur, bouclier | `combat/held_sword.gd`, `combat/held_shield.gd` |
 | Dégâts, vitesse et amélioration de l'arme | `combat/weapon_manager.gd` |

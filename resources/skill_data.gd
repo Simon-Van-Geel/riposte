@@ -5,7 +5,7 @@ class_name SkillData
 extends Resource
 
 ## À compléter par la fin : les ressources enregistrent le numéro.
-enum SkillType { AOE, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE }
+enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE }
 
 # ── Identity ─────────────────────────────────────────────
 ## Unique identifier for this skill.
@@ -15,16 +15,16 @@ enum SkillType { AOE, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE }
 @export var skill_name: String = ""
 
 ## Behavior executed when the skill is cast.
-@export var skill_type: SkillType = SkillType.AOE
+@export var skill_type: SkillType = SkillType.SPIN
 
 # ── Balance / Stats ──────────────────────────────────────
 ## Time in seconds before this skill can be used again.
 @export_range(0.1, 120.0, 0.1, "suffix:s") var cooldown: float = 5.0
 
-## Multiplier applied on top of WeaponManager damage (used by AOE skills).
+## Multiplier applied on top of WeaponManager damage. Pour SPIN : à chaque coup.
 @export_range(0.0, 20.0, 0.1, "suffix:x") var damage_multiplier: float = 2.0
 
-## Horizontal hit radius in meters (used by AOE skills).
+## Horizontal hit radius in meters (SPIN, DASH, TELEPORT).
 ## Pour RIPOSTE : au-delà, le contre-coup part comme un projectile.
 @export_range(0.5, 30.0, 0.25, "suffix:m") var radius: float = 4.0
 
@@ -39,6 +39,12 @@ enum SkillType { AOE, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE }
 
 ## Durée de la Marque sur la cible (MARK).
 @export_range(0.1, 60.0, 0.1, "suffix:s") var mark_duration: float = 5.0
+
+## Durée de la rotation (SPIN).
+@export_range(0.1, 10.0, 0.1, "suffix:s") var spin_duration: float = 2.0
+
+## Temps entre deux coups, qui est aussi la durée d'un tour (SPIN).
+@export_range(0.1, 2.0, 0.05, "suffix:s") var spin_interval: float = 0.4
 
 ## Durée de la garde si aucun coup ne vient (RIPOSTE).
 @export_range(0.1, 5.0, 0.05, "suffix:s") var guard_duration: float = 1.0
