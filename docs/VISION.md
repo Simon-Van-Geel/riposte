@@ -145,6 +145,6 @@ Chaque étape doit être jouable et amusante avant de passer à la suivante.
 8. **Guildes** : leurs noms, leurs personnages et leurs idées.
 9. **Étages** : combien, et quels biomes.
 10. **Difficulté** : la mort doit-elle coûter quelque chose ?
-11. **Animations** : où trouver celles des nouvelles compétences. Première piste : [KayKit Character Animations](https://kaylousberg.itch.io/kaykit-character-animations), d'où viennent déjà les coups d'épée. Sa page annonce des animations à deux mains, à deux armes, de parade et de tir à l'arc, à vérifier dans le pack. Sinon Mixamo, à tester sur le squelette des personnages actuels. Licences acceptées : voir [AGENTS.md](../AGENTS.md#assets).
+11. **Animations** : où trouver celles des nouvelles compétences. Première piste : [KayKit Character Animations](https://kaylousberg.itch.io/kaykit-character-animations), d'où viennent déjà les coups d'épée. Il contient des animations de parade, de tourbillon à deux mains et d'attaque à deux armes. Sa page annonce aussi du tir à l'arc, à vérifier dans le pack. Sinon Mixamo, à tester sur le squelette des personnages actuels. Licences acceptées : voir [AGENTS.md](../AGENTS.md#assets).
 12. **Anciennes sauvegardes** : que devient une partie du test technique, sans voie choisie ? La règle actuelle demande qu'elle se charge toujours.
 13. **Nom du jeu**.
