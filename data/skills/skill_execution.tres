@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+skill_id = "execution"
+skill_name = "Exécution"
+skill_type = 7
+cooldown = 8.0
+damage_multiplier = 2.0
+dash_distance = 3.0
+grounded_multiplier = 4.0

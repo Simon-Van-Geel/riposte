@@ -7,8 +7,9 @@ extends CharacterBody3D
 ##   MOVING    : déplacement libre vers un point du sol (plan Y = ground_height)
 ##   CHASING   : poursuite d'une cible ennemie via le NavMesh
 ##   ATTACKING : à portée de la cible, frappe à chaque fin de cooldown
-##   DASHING   : déplacé par une compétence (Charge)
+##   DASHING   : déplacé par une compétence (Charge, Coup de bouclier)
 ##   GUARDING  : immobile, garde levée puis contre-coup (Riposte)
+##   CASTING   : prépare un coup lent, que seule la défense interrompt (Exécution)
 ##
 ## Le Tourbillon n'est pas un état : il remplace l'épée pendant que le joueur
 ## s'arrête, court ou poursuit sa cible.
@@ -31,7 +32,7 @@ signal destination_reached
 signal destination_set(position: Vector3)
 signal attacked(target: Node3D)
 
-enum State { IDLE, MOVING, CHASING, ATTACKING, DASHING, GUARDING }
+enum State { IDLE, MOVING, CHASING, ATTACKING, DASHING, GUARDING, CASTING }
 
 const HIT_FLASH_DURATION: float = 0.12
 ## Distingue les dégâts reçus des dégâts infligés.
@@ -102,6 +103,8 @@ const POTION_KEYS: Array[Key] = [KEY_3, KEY_KP_3]
 @export var attack_buffer_time: float = 0.18
 ## La défense pressée un peu trop tôt part dès que possible.
 @export var defense_buffer_time: float = 0.15
+## Pareil pour les autres compétences : assez long pour couvrir un contre-coup.
+@export var skill_buffer_time: float = 0.3
 
 @export_group("Debug")
 @export var debug_log: bool = false
@@ -147,8 +150,10 @@ var _is_attack_in_progress: bool = false
 var _attack_buffer_timer: float = 0.0
 var _buffered_attack_target: Node3D = null
 var _buffered_attack_health: HealthComponent = null
-var _defense_buffer_timer: float = 0.0
-## Dernier clic fait pendant la garde : un ennemi, ou un point du sol ([code]null[/code] sinon).
+## Compétence pressée trop tôt, et temps restant pour qu'elle parte.
+var _buffered_slot: int = 0
+var _skill_buffer_timer: float = 0.0
+## Dernier clic fait pendant la garde ou un coup lent : un ennemi, ou un point du sol ([code]null[/code] sinon).
 var _held_target: HealthComponent = null
 var _held_point: Variant = null
 
@@ -219,7 +224,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_defense_buffer_timer = maxf(0.0, _defense_buffer_timer - delta)
+	_skill_buffer_timer = maxf(0.0, _skill_buffer_timer - delta)
 
 	if _attack_buffer_timer > 0.0:
 		_attack_buffer_timer = maxf(0.0, _attack_buffer_timer - delta)
@@ -231,7 +236,7 @@ func _physics_process(delta: float) -> void:
 
 	if PlayerState.is_dead:
 		_has_pending_click = false
-		_defense_buffer_timer = 0.0
+		_skill_buffer_timer = 0.0
 		_clear_attack_buffer()
 		_apply_gravity(delta)
 		velocity.x = 0.0
@@ -241,16 +246,16 @@ func _physics_process(delta: float) -> void:
 
 	if _has_pending_click:
 		_has_pending_click = false
-		if _state == State.GUARDING:
+		if _state == State.GUARDING or _state == State.CASTING:
 			_hold_click(_pending_click_pos)
 		elif _state == State.DASHING:
 			_buffer_attack_from_click(_pending_click_pos)
 		else:
 			_process_click(_pending_click_pos)
 
-	if _defense_buffer_timer > 0.0 and skills.can_use(PlayerSkills.DEFENSE_SLOT):
-		_defense_buffer_timer = 0.0
-		skills.try_use(PlayerSkills.DEFENSE_SLOT)
+	if _skill_buffer_timer > 0.0 and skills.can_use(_buffered_slot):
+		_skill_buffer_timer = 0.0
+		skills.try_use(_buffered_slot)
 
 	if _attack_buffer_timer > 0.0 and _can_execute_buffered_attack():
 		_consume_buffered_attack()
@@ -267,7 +272,7 @@ func _physics_process(delta: float) -> void:
 			_update_chase(delta)
 		State.ATTACKING:
 			_update_attack(delta)
-		State.DASHING, State.GUARDING:
+		State.DASHING, State.GUARDING, State.CASTING:
 			if skills.update_active(delta):
 				_go_idle()
 				skills.finish_active()
@@ -321,7 +326,7 @@ func _pick_ground(cam: Camera3D, screen_pos: Vector2) -> Variant:
 	return _ground_plane.intersects_ray(cam.project_ray_origin(screen_pos), cam.project_ray_normal(screen_pos))
 
 
-## Retient un clic fait pendant la garde. L'ennemi est choisi tout de suite : il peut bouger d'ici la fin.
+## Retient un clic fait pendant la garde ou un coup lent. L'ennemi est choisi tout de suite : il peut bouger d'ici la fin.
 func _hold_click(screen_pos: Vector2) -> void:
 	_held_target = pick_enemy(camera, screen_pos)
 	_held_point = _pick_ground(camera, screen_pos) if _held_target == null else null
@@ -399,8 +404,15 @@ func interrupt() -> void:
 
 
 ## Passe la main à la compétence en cours, qui déplace le joueur jusqu'à sa fin.
-func begin_dash() -> void:
+## [param passes_enemies] : les ennemis ne lui barrent pas la route, jusqu'à [method end_dash].
+func begin_dash(passes_enemies: bool = false) -> void:
 	_state = State.DASHING
+	if passes_enemies:
+		collision_mask &= ~enemy_mask
+
+
+func end_dash() -> void:
+	collision_mask |= enemy_mask
 
 
 ## S'arrête et passe la main à la garde. Un clic en attente est gardé pour la fin.
@@ -408,6 +420,12 @@ func begin_guard() -> void:
 	stop()
 	_clear_attack_buffer()
 	_state = State.GUARDING
+
+
+## Pareil pour un coup lent, que seule la défense interrompt.
+func begin_cast() -> void:
+	begin_guard()
+	_state = State.CASTING
 
 
 ## Tourne sur lui-même jusqu'à [method end_spin], sans changer de cible ni de direction.
@@ -434,7 +452,16 @@ func is_spinning() -> bool:
 
 ## Vrai pendant une compétence qui dure et dirige le joueur : aucune autre action ne peut partir.
 func is_busy() -> bool:
-	return _state == State.DASHING or _state == State.GUARDING
+	return _state in [State.DASHING, State.GUARDING, State.CASTING]
+
+
+func is_casting() -> bool:
+	return _state == State.CASTING
+
+
+## Distance à laquelle s'arrête un bond vers un ennemi : juste à portée d'épée.
+func get_reach() -> float:
+	return attack_range - 0.1
 
 
 ## Points de vie de l'ennemi verrouillé, ou [code]null[/code] s'il n'y en a pas de vivant.
@@ -894,7 +921,7 @@ func _clear_sp_visual() -> void:
 
 
 func reset_transient_state() -> void:
-	_defense_buffer_timer = 0.0
+	_skill_buffer_timer = 0.0
 	_clear_attack_buffer()
 	_attack_sequence_id += 1
 	_is_attack_in_progress = false
@@ -976,8 +1003,12 @@ func get_facing_direction() -> Vector3:
 
 
 func _press_skill(slot: int) -> void:
-	if not skills.try_use(slot) and slot == PlayerSkills.DEFENSE_SLOT:
-		_defense_buffer_timer = defense_buffer_time
+	if skills.can_use(slot):
+		_skill_buffer_timer = 0.0
+		skills.try_use(slot)
+	else:
+		_buffered_slot = slot
+		_skill_buffer_timer = defense_buffer_time if slot == PlayerSkills.DEFENSE_SLOT else skill_buffer_time
 
 
 func _is_one_of(key_event: InputEventKey, keys: Array) -> bool:

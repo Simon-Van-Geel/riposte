@@ -61,3 +61,8 @@ jobs:
           set -o pipefail
           godot --headless --fixed-fps 60 --path . --script res://tools/test_riposte.gd 2>&1 | tee riposte.log
           ! grep 'SCRIPT ERROR' riposte.log
+      - name: Tester la SP du Guerrier
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 --path . --script res://tools/test_warrior_sp.gd 2>&1 | tee warrior_sp.log
+          ! grep 'SCRIPT ERROR' warrior_sp.log

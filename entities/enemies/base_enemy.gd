@@ -9,7 +9,7 @@
 class_name BaseEnemy
 extends CharacterBody3D
 
-enum State { IDLE, CHASE, ATTACK, RETURNING, DEAD }
+enum State { IDLE, CHASE, ATTACK, RETURNING, DEAD, DOWN }
 
 @export_group("Identity")
 ## Identifiant suivi par les quêtes.
@@ -36,6 +36,10 @@ enum State { IDLE, CHASE, ATTACK, RETURNING, DEAD }
 @export_range(0.0, 2.0, 0.05, "suffix:m") var attack_range_leeway: float = 0.25
 @export_range(1, 500, 1) var attack_damage: int = 15
 @export_range(0.1, 10.0, 0.05, "suffix:s") var attack_cooldown: float = 1.2
+
+@export_group("Knockdown")
+## Part du temps passé à terre en moins : 0 = tout le temps demandé, 1 = ne tombe jamais.
+@export_range(0.0, 1.0, 0.05) var knockdown_resistance: float = 0.0
 
 @export_group("Leash")
 ## Distance du joueur à partir de laquelle l'ennemi abandonne.
@@ -64,6 +68,12 @@ enum State { IDLE, CHASE, ATTACK, RETURNING, DEAD }
 const RETURN_ARRIVAL_DISTANCE: float = 1.5
 const MOVING_SPEED: float = 0.2
 const BIG_DAMAGE: int = 30
+## Durée de la chute, puis du relèvement.
+const FALL_DURATION: float = 0.4
+## Répit laissé au joueur quand l'ennemi vient de se relever.
+const RISE_ATTACK_DELAY: float = 0.5
+## Temps avant de disparaître pour un ennemi tué à terre.
+const GROUND_DEATH_DURATION: float = 0.6
 const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage.tscn")
 
 @onready var health_component: HealthComponent = $HealthComponent
@@ -84,6 +94,10 @@ var _is_winding_up: bool = false
 var _telegraph: AttackTelegraph = null
 var _attack_vfx: Node3D = null
 var _attack_tween: Tween = null
+
+## Temps restant à terre, puis à se relever.
+var _down_time_left: float = 0.0
+var _is_rising: bool = false
 
 ## Attaque ou coup reçu en cours d'animation, vide sinon.
 var _action_anim: StringName = &""
@@ -144,13 +158,15 @@ func _physics_process(delta: float) -> void:
 			_update_attack(delta)
 		State.RETURNING:
 			move_velocity = _update_returning(delta)
+		State.DOWN:
+			_update_down(delta)
 
 	velocity.x = move_velocity.x + _knockback_velocity.x
 	velocity.z = move_velocity.z + _knockback_velocity.z
 	move_and_slide()
 	_knockback_velocity = _knockback_velocity.move_toward(Vector3.ZERO, knockback_decay * delta)
 
-	if _action_anim.is_empty() and not _is_busy():
+	if _action_anim.is_empty() and not is_down() and not _is_busy():
 		var is_moving: bool = Vector2(velocity.x, velocity.z).length() > MOVING_SPEED
 		play_anim(anim_move if is_moving else anim_idle)
 
@@ -393,7 +409,7 @@ func _on_damage_taken(amount: int, attacker: Node3D) -> void:
 	AudioManager.play_sfx("hit")
 	_flash()
 	_show_damage_number(amount)
-	if health_component.current_health > 0 and not _is_busy():
+	if health_component.current_health > 0 and not is_down() and not _is_busy():
 		_play_action_anim(anim_hit)
 	if _state == State.IDLE and attacker is PlayerController:
 		_lock_target(attacker as PlayerController)
@@ -425,9 +441,58 @@ func _restore_materials() -> void:
 		_meshes[i].material_override = _original_materials[i]
 
 
+# ── À terre ──────────────────────────────────────────────
+
+## Fait tomber l'ennemi pendant [param duration] secondes, moins sa résistance. Annule son attaque.
+## La chute rejoue l'animation de mort, à l'envers pour se relever.
+func knock_down(duration: float) -> void:
+	var time_down: float = duration * (1.0 - knockdown_resistance)
+	if time_down <= 0.0 or _state in [State.DEAD, State.RETURNING, State.DOWN]:
+		return
+	_cancel_attack()
+	_action_anim = &""
+	_state = State.DOWN
+	_is_rising = false
+	_down_time_left = time_down
+	play_anim(anim_death, true, _get_fall_speed())
+
+
+## Vrai de la chute jusqu'à ce que l'ennemi soit de nouveau debout.
+func is_down() -> bool:
+	return _state == State.DOWN
+
+
+func _update_down(delta: float) -> void:
+	_down_time_left -= delta
+	if _down_time_left > 0.0:
+		return
+	if not _is_rising:
+		_is_rising = true
+		_down_time_left = FALL_DURATION
+		if anim_player.has_animation(anim_death):
+			anim_player.play(anim_death, -1.0, -_get_fall_speed(), true)
+		return
+	_attack_cooldown_left = maxf(_attack_cooldown_left, RISE_ATTACK_DELAY)
+	_state = State.CHASE
+
+
+func _get_fall_speed() -> float:
+	return anim_player.get_animation(anim_death).length / FALL_DURATION if anim_player.has_animation(anim_death) else 1.0
+
+
+## Tué à terre : il finit sa chute ou y reste, sans se redresser pour mourir.
+func _die_on_the_ground() -> void:
+	if _is_rising and anim_player.is_playing():
+		anim_player.play(anim_death, -1.0, _get_fall_speed())
+	var tween: Tween = create_tween()
+	tween.tween_interval(GROUND_DEATH_DURATION)
+	tween.tween_callback(queue_free)
+
+
 # ── Mort ─────────────────────────────────────────────────
 
 func _on_died() -> void:
+	var was_down: bool = is_down()
 	_state = State.DEAD
 	_cancel_attack()
 	QuestManager.notify_enemy_killed(enemy_id)
@@ -448,7 +513,9 @@ func _on_died() -> void:
 	if _flash_tween != null:
 		_flash_tween.kill()
 	_restore_materials()
-	if anim_player.has_animation(anim_death):
+	if was_down:
+		_die_on_the_ground()
+	elif anim_player.has_animation(anim_death):
 		play_anim(anim_death, true)
 	else:
 		queue_free()

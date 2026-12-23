@@ -17,8 +17,8 @@ const FOES: Dictionary = {
 	BRUTE: {"id": "brute", "hp": 105, "damage": 30, "gold": 30, "xp": 65, "loot": 3, "aggro": 7.0, "resist": 0.65, "near": 1.7},
 	WARRIOR: {"id": "skeleton_warrior", "hp": 130, "damage": 20, "gold": 110, "xp": 45, "loot": 2, "aggro": 7.5, "resist": 0.0, "near": 1.5},
 	MAGE: {"id": "skeleton_mage", "hp": 100, "damage": 24, "gold": 120, "xp": 60, "loot": 2, "aggro": 12.0, "resist": 0.0, "near": 7.0},
-	GUARDIAN: {"id": "boss_guardian", "hp": 360, "damage": 38, "gold": 90, "xp": 250, "loot": 8, "aggro": 10.0, "resist": 0.85, "near": 3.0},
-	LORD: {"id": "skeleton_lord", "hp": 720, "damage": 38, "gold": 300, "xp": 300, "loot": 10, "aggro": 14.0, "resist": 0.85, "near": 3.0},
+	GUARDIAN: {"id": "boss_guardian", "hp": 1080, "damage": 38, "gold": 90, "xp": 250, "loot": 8, "aggro": 10.0, "resist": 0.85, "near": 3.0},
+	LORD: {"id": "skeleton_lord", "hp": 2160, "damage": 38, "gold": 300, "xp": 300, "loot": 10, "aggro": 14.0, "resist": 0.85, "near": 3.0},
 }
 const BOSSES: Dictionary = {
 	GUARDIAN: {"name": "Gardien de l'Étage 1", "music": &"floor_1"},
@@ -304,7 +304,7 @@ func _test_lord_patterns() -> void:
 
 func _test_lord_enraged() -> void:
 	var boss: Node3D = await _spawn_foe(LORD, 3.0)
-	_health(boss).set(&"current_health", 359)
+	_health(boss).set(&"current_health", 1079)
 	await _wait_until(func() -> bool: return _hurts.size() == 1, 2.0)
 	await _wait_attack(boss)
 	_check(is_equal_approx(_attack_pause(boss), 0.8 + 1.9 * 0.72), "Seigneur Squelette : plus rapide sous la moitié de ses PV (%.2f)" % _attack_pause(boss))

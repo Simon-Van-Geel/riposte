@@ -12,6 +12,8 @@ var damage: int = 20
 var attacker: Node3D = null
 ## Agrandit le chiffre des dégâts.
 var number_scale: float = 1.0
+## Temps à terre de l'ennemi touché. 0 : il ne tombe pas.
+var knockdown_duration: float = 0.0
 
 var _has_hit: bool = false
 
@@ -62,6 +64,8 @@ func _on_body_entered(body: Node3D) -> void:
 			knockback_dir.y = 0.0
 		if knockback_dir.length_squared() > 0.0001:
 			target.apply_knockback(knockback_dir.normalized(), knockback_force)
+	if knockdown_duration > 0.0 and target.has_method("knock_down"):
+		target.knock_down(knockdown_duration)
 	CombatJuice.shake(hit_shake)
 	queue_free()
 

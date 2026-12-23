@@ -1,0 +1,495 @@
+## Vérifie la SP 1 du Guerrier : mise à terre, Riposte renforcée, Exécution et Coup de bouclier.
+##
+## Refuse de démarrer si une sauvegarde existe : lance-le avec un APPDATA temporaire.
+## Usage : godot --headless --fixed-fps 60 --path . --script res://tools/test_warrior_sp.gd
+extends "res://tools/test_riposte.gd"
+
+const DOWN: int = 5
+const CASTING: int = 6
+## Temps à terre demandé par la Riposte renforcée ; un boss en garde 60 %.
+const DOWN_TIME: float = 2.5
+const RISE_TIME: float = 0.4
+## Épée de départ avec le bonus de la SP : 15 × 1,5.
+const WEAPON: int = 23
+
+
+func _run_tests() -> void:
+	_suite = "test_warrior_sp"
+	_state = root.get_node("PlayerState")
+	_save = root.get_node("SaveManager")
+	_sps = root.get_node("SPManager")
+
+	for scene_path: String in FOES:
+		await _test_falls_and_rises(scene_path)
+		await _test_fall_stops_attack(scene_path)
+		await _test_dies_on_the_ground(scene_path)
+	await _test_dies_while_moving()
+	await _test_no_fall()
+	await _test_player_dies_meanwhile()
+	await _test_pause_keeps_enemy_down()
+
+	for scene_path: String in FOES:
+		await _test_riposte_knocks_down(scene_path)
+	await _test_base_riposte_does_not()
+	await _test_thrown_back_line_knocks_down()
+	await _test_shared_riposte_cooldown()
+
+	await _test_execution_timing()
+	await _test_execution_on_grounded()
+	await _test_execution_no_target()
+	await _test_execution_lunge_and_click()
+	await _test_execution_only_target()
+	await _test_execution_misses()
+	await _test_riposte_interrupts_execution()
+	await _test_nothing_else_interrupts_execution()
+	await _test_execution_player_dies()
+	await _test_execution_pause_and_sp_change()
+
+	await _test_bash()
+	await _test_bash_range_and_wall()
+	await _test_bash_crosses_enemies()
+	await _test_bash_up_close()
+	await _test_bash_target_disappears()
+	await _test_bash_player_dies()
+
+	await _test_early_keys()
+	await _test_full_combo()
+	_save.call(&"reset_save")
+
+
+# ── À terre ──────────────────────────────────────────────
+
+func _test_falls_and_rises(scene_path: String) -> void:
+	var foe: Node3D = await _spawn_duel(scene_path, FOES[scene_path]["near"], true)
+	foe.set_physics_process(true)
+	_health(foe).call(&"take_damage", 1, _player)
+	var standing: float = _height(foe)
+	foe.call(&"knock_down", DOWN_TIME)
+	_check(_is_down(foe) and foe.get(&"_state") == DOWN, "%s : tombe" % foe.name)
+	await _wait(0.5)
+	var lying: float = _height(foe)
+	_check(lying < standing * 0.8, "%s : couché (%.2f, debout %.2f)" % [foe.name, lying, standing])
+	_health(foe).call(&"take_damage", 5, _player)
+	await _wait(_down_time(scene_path) - 0.6)
+	_check(_is_down(foe) and absf(_height(foe) - lying) < 0.05, "%s : un coup ne le relève pas" % foe.name)
+	await _wait(0.1 + RISE_TIME * 0.5)
+	_check(_is_down(foe) and _height(foe) > lying, "%s : se relève" % foe.name)
+	await _wait(RISE_TIME * 0.5 + 0.05)
+	_check(not _is_down(foe) and _hurts.is_empty(), "%s : debout sans avoir attaqué (%s)" % [foe.name, _hurts])
+	await _wait(0.4)
+	_check(_hurts.is_empty() and _height(foe) > standing * 0.85, "%s : laisse un instant de répit (%s, %.2f)" % [foe.name, _hurts, _height(foe)])
+	await _wait_until(func() -> bool: return not _hurts.is_empty(), 5.0)
+	_check(_hurts == [FOES[scene_path]["damage"]], "%s : reprend le combat (%s)" % [foe.name, _hurts])
+
+
+func _test_fall_stops_attack(scene_path: String) -> void:
+	var foe: Node3D = await _spawn_duel(scene_path, FOES[scene_path]["near"])
+	await _wait_attack(foe)
+	await _wait(0.1)
+	foe.call(&"knock_down", DOWN_TIME)
+	await _wait(1.2)
+	_check(_hurts.is_empty(), "%s : tomber annule son attaque (%s)" % [foe.name, _hurts])
+	_check(_effects().is_empty(), "%s : rien ne reste au sol (%s)" % [foe.name, _effects()])
+
+
+func _test_dies_on_the_ground(scene_path: String) -> void:
+	var foe: Node3D = await _spawn_duel(scene_path, 6.0, true)
+	foe.set(&"loot_drop_chance", 0.0)
+	foe.set_physics_process(true)
+	foe.call(&"knock_down", DOWN_TIME)
+	await _wait(0.6)
+	var foe_name: String = foe.name
+	var lying: float = _height(foe)
+	_health(foe).call(&"take_damage", 99999, _player)
+	await _wait(0.2)
+	_check(is_instance_valid(foe) and foe.get(&"_state") == DEAD and absf(_height(foe) - lying) < 0.05, "%s : tué à terre, il y reste" % foe_name)
+	await _wait(1.0)
+	_check(not is_instance_valid(foe), "%s : tué à terre, il disparaît" % foe_name)
+
+
+## Tué pendant la chute ou en se relevant : il finit au sol, sans se redresser.
+func _test_dies_while_moving() -> void:
+	for moment: float in [0.1, DOWN_TIME + 0.2]:
+		var foe: Node3D = await _spawn_duel(WARRIOR, 6.0, true)
+		foe.set(&"loot_drop_chance", 0.0)
+		foe.set_physics_process(true)
+		foe.call(&"knock_down", DOWN_TIME)
+		await _wait(moment)
+		var before: float = _height(foe)
+		_health(foe).call(&"take_damage", 99999, _player)
+		await _wait(0.1)
+		_check(is_instance_valid(foe) and _height(foe) < before, "tué à %.1f s de la chute : il retombe" % moment)
+		await _wait(1.2)
+		_check(not is_instance_valid(foe), "tué à %.1f s de la chute : il disparaît" % moment)
+
+
+func _test_no_fall() -> void:
+	var foe: Node3D = await _spawn_duel(WARRIOR, 6.0, true)
+	for state: int in [RETURNING, DEAD]:
+		foe.set(&"_state", state)
+		foe.call(&"knock_down", DOWN_TIME)
+		_check(foe.get(&"_state") == state, "état %d : ne tombe pas" % state)
+	foe.set(&"_state", CHASE)
+	foe.set(&"knockdown_resistance", 1.0)
+	foe.call(&"knock_down", DOWN_TIME)
+	_check(not _is_down(foe), "résistance complète : ne tombe pas")
+
+
+func _test_player_dies_meanwhile() -> void:
+	var foe: Node3D = await _spawn_duel(GUARDIAN, 3.0)
+	await _wait_attack(foe)
+	foe.call(&"knock_down", DOWN_TIME)
+	await _wait(0.3)
+	_player_health().set(&"current_health", 0)
+	await _wait(2.5)
+	_check(foe.get(&"_state") == IDLE, "joueur mort entre-temps : le boss se calme")
+
+
+func _test_pause_keeps_enemy_down() -> void:
+	var foe: Node3D = await _spawn_duel(GUARDIAN, 3.0)
+	foe.call(&"knock_down", DOWN_TIME)
+	await _wait(0.5)
+	paused = true
+	await create_timer(1.5).timeout
+	paused = false
+	await _wait(0.7)
+	_check(_is_down(foe), "la pause arrête le temps à terre")
+
+
+# ── Riposte renforcée ────────────────────────────────────
+
+func _test_riposte_knocks_down(scene_path: String) -> void:
+	var foe: Node3D = await _spawn_warrior_duel(scene_path, FOES[scene_path]["near"])
+	# Un shroom mourrait sur le coup.
+	_health(foe).set(&"max_health", 1000)
+	_health(foe).set(&"current_health", 1000)
+	await _wait_attack(foe)
+	# L'incantation et le vol du projectile durent plus que la garde.
+	await _wait(0.6 if scene_path == MAGE else 0.0)
+	_cast(_player, 0)
+	await _wait_until(func() -> bool: return _foe_lost(foe) > 0, 2.0)
+	_check(_hurts.is_empty() and _is_down(foe), "%s : la Riposte renforcée le fait tomber (%s)" % [foe.name, _hurts])
+	await _wait(0.4)
+	_check(scene_path == MAGE or _distance(foe) <= 3.0, "%s : il tombe à portée d'Exécution (%.1f m)" % [foe.name, _distance(foe)])
+	await _wait(_down_time(scene_path) - 0.5)
+	_check(_is_down(foe), "%s : encore à terre juste avant la fin" % foe.name)
+	await _wait(0.1 + RISE_TIME + 0.05)
+	_check(not _is_down(foe), "%s : puis debout" % foe.name)
+
+
+func _test_base_riposte_does_not() -> void:
+	var foe: Node3D = await _spawn_duel(GUARDIAN, 1.5, true)
+	_cast(_player, 0)
+	_hit_player(38, foe)
+	await _wait(0.3)
+	_check(_foe_lost(foe) > 0 and not _is_down(foe), "sans SP, la Riposte ne fait pas tomber")
+
+
+func _test_thrown_back_line_knocks_down() -> void:
+	var boss: Node3D = await _spawn_warrior_duel(GUARDIAN, 3.0)
+	_start_line(boss)
+	_player.global_position.z += 3.0
+	_cast(_player, 0)
+	await _wait_until(func() -> bool: return _foe_lost(boss) > 0, 2.0)
+	_check(_is_down(boss), "un coup renvoyé de loin fait aussi tomber")
+
+
+## Sinon, changer de SP rendrait une deuxième garde aussitôt.
+func _test_shared_riposte_cooldown() -> void:
+	await _spawn_warrior_duel(GUARDIAN, 12.0, true)
+	_cast(_player, 0)
+	_check(absf(_cooldown(_player, 0) - 6.0) < 0.05, "Riposte renforcée : recharge de 6 s")
+	await _wait(1.1)
+	_sps.call(&"deactivate_sp")
+	_check(absf(_cooldown(_player, 0) - 4.9) < 0.1, "les deux Ripostes partagent leur recharge (%.2f)" % _cooldown(_player, 0))
+
+
+# ── Exécution ────────────────────────────────────────────
+
+func _test_execution_timing() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 1.4, true)
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 1)
+	_check(_player.get(&"_state") == CASTING and _anim(_player) == "Melee_2H_Attack_Chop", "l'épée se lève (%s)" % _anim(_player))
+	_check(_glows() == 1, "la lame s'illumine pendant l'élan")
+	_check(absf(_cooldown(_player, 1) - 8.0) < 0.05, "Exécution : recharge de 8 s")
+	await _wait(0.55)
+	_check(_foe_lost(foe) == 0, "pas de dégâts avant 0,6 s (%d)" % _foe_lost(foe))
+	await _wait_until(func() -> bool: return _foe_lost(foe) > 0, 0.2)
+	_check(_foe_lost(foe) == WEAPON * 2, "Exécution : × 2 (%d)" % _foe_lost(foe))
+	_check_position(_player.get(&"anim_player"), 0.85, "impact de l'Exécution calé sur l'animation")
+	await _wait(0.4)
+	_check(_player.get(&"current_target") == foe and _player.get(&"_state") == PLAYER_ATTACKING, "il continue d'attaquer cet ennemi")
+	await _wait_until(func() -> bool: return _foe_lost(foe) > WEAPON * 2, 2.0)
+	_check(_foe_lost(foe) > WEAPON * 2 and _glows() == 0, "l'épée reprend ensuite, sans éclat")
+
+
+## Le bonus se décide à l'impact : tombé pendant l'élan, il compte ; relevé à temps, non.
+func _test_execution_on_grounded() -> void:
+	for case: Array in [[0.0, DOWN_TIME, 4], [0.3, DOWN_TIME, 4], [0.0, 0.3, 4], [0.0, 0.05, 2]]:
+		var foe: Node3D = await _spawn_warrior_duel(WARRIOR, 1.4, true)
+		_health(foe).set(&"max_health", 1000)
+		_health(foe).set(&"current_health", 1000)
+		foe.set_physics_process(true)
+		foe.set(&"attack_damage", 0)
+		_player.call(&"set_target", foe, _health(foe))
+		_cast(_player, 1)
+		await _wait(case[0])
+		foe.call(&"knock_down", case[1])
+		await _wait_until(func() -> bool: return _foe_lost(foe) > 0, 0.8)
+		_check(_foe_lost(foe) == WEAPON * case[2], "à terre %.2f s, %.1f s après le départ : × %d (%d)" % [case[1], case[0], case[2], _foe_lost(foe)])
+
+
+func _test_execution_no_target() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 3.4, true)
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 1)
+	_check(_player.get(&"_state") != CASTING and _cooldown(_player, 1) == 0.0, "à plus de 3 m, l'Exécution ne part pas")
+
+
+func _test_execution_lunge_and_click() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 2.9, true)
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 1)
+	await _wait(0.1)
+	_click(Vector3(6.0, 0.0, 0.0))
+	await _wait(0.3)
+	_check(_flat(_player.global_position) < 0.01 and _player.get(&"_state") == CASTING, "il ne bouge pas pendant l'élan (%s)" % _player.global_position)
+	await _wait_until(func() -> bool: return _foe_lost(foe) > 0, 0.4)
+	_check(_foe_lost(foe) > 0 and _distance(foe) < 1.8, "un pas en avant amène l'épée au contact (%.2f m)" % _distance(foe))
+	await _wait(2.0)
+	_check(_flat(_player.global_position - Vector3(6.0, 0.0, 0.0)) < 0.3, "le clic est exécuté ensuite (%s)" % _player.global_position)
+
+
+func _test_execution_only_target() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 1.4, true)
+	var other: Node3D = await _add_foe(WARRIOR, Vector3(1.2, 0.0, -1.0))
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 1)
+	await _wait(0.8)
+	_check(_foe_lost(foe) > 0 and _foe_lost(other) == 0, "seul l'ennemi visé est touché (%d, %d)" % [_foe_lost(foe), _foe_lost(other)])
+
+
+func _test_execution_misses() -> void:
+	for is_freed: bool in [false, true]:
+		var foe: Node3D = await _spawn_warrior_duel(WARRIOR, 1.4, true)
+		_player.call(&"set_target", foe, _health(foe))
+		_cast(_player, 1)
+		await _wait(0.4)
+		if is_freed:
+			foe.free()
+		else:
+			foe.global_position.z = -6.0
+		await _wait(0.25)
+		_check(is_freed or _foe_lost(foe) == 0, "cible partie : le coup est dans le vide")
+		await _wait(0.3)
+		_check(_player.get(&"_state") != CASTING, "cible partie ou disparue (%s) : il reprend la main" % is_freed)
+
+
+func _test_riposte_interrupts_execution() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(GUARDIAN, 1.4, true)
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 1)
+	await _wait(0.3)
+	await _press(KEY_SPACE)
+	_check(_player.get(&"_state") == GUARDING and _anim(_player) == "Melee_Blocking", "Espace interrompt l'Exécution (%s)" % _anim(_player))
+	await _wait(0.5)
+	_check(_foe_lost(foe) == 0 and _cooldown(_player, 1) > 7.0, "le coup est annulé et sa recharge perdue (%d, %.1f)" % [_foe_lost(foe), _cooldown(_player, 1)])
+	_hit_player(38, foe)
+	await _wait(0.3)
+	_check(_hurts.is_empty() and _is_down(foe), "la garde levée protège et fait tomber")
+
+
+func _test_nothing_else_interrupts_execution() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 1.4, true)
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 1)
+	await _wait(0.2)
+	_cast(_player, 2)
+	_check(_cooldown(_player, 2) == 0.0 and _player.get(&"_state") == CASTING, "le Coup de bouclier n'interrompt pas l'Exécution")
+	_hit_player(10, foe)
+	await _wait(0.5)
+	_check(_hurts == [10] and _foe_lost(foe) == WEAPON * 2, "un coup reçu blesse sans l'interrompre (%s, %d)" % [_hurts, _foe_lost(foe)])
+
+
+func _test_execution_player_dies() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 1.4, true)
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 1)
+	await _wait(0.3)
+	# Sans trigger_death(), qui chargerait le village.
+	_state.set(&"is_dead", true)
+	_player.call(&"_on_player_died")
+	await _wait(0.6)
+	_check(_foe_lost(foe) == 0 and _anim(_player) == "Death_A", "mourir annule l'Exécution (%d, %s)" % [_foe_lost(foe), _anim(_player)])
+	_check(_glows() == 0, "il ne reste rien de l'élan")
+	_state.set(&"is_dead", false)
+
+
+func _test_execution_pause_and_sp_change() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 1.4, true)
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 1)
+	await _wait(0.2)
+	paused = true
+	await create_timer(1.0).timeout
+	paused = false
+	_check(_foe_lost(foe) == 0, "la pause arrête l'élan")
+	_sps.call(&"deactivate_sp")
+	await _wait(0.5)
+	_check(_foe_lost(foe) == WEAPON * 2, "changer de SP ne change pas une Exécution lancée (%d)" % _foe_lost(foe))
+
+
+# ── Coup de bouclier ─────────────────────────────────────
+
+func _test_bash() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 5.5, true)
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 2)
+	_check(absf(_cooldown(_player, 2) - 8.0) < 0.05, "Coup de bouclier : recharge de 8 s")
+	await _wait(0.2)
+	_check(_distance(foe) < 1.7 and _foe_lost(foe) == WEAPON, "il bondit au contact et frappe (%.2f m, %d)" % [_distance(foe), _foe_lost(foe)])
+	_check(_anim(_player) == "Melee_Block_Attack", "geste du bouclier (%s)" % _anim(_player))
+	_check(_rings(foe) == 1 and not _is_down(foe), "l'ennemi est fragilisé, pas à terre")
+	_health(foe).call(&"take_damage", 100)
+	_check(_foe_lost(foe) == WEAPON + 120, "+ 20 %% de dégâts reçus (%d)" % (_foe_lost(foe) - WEAPON))
+	_player.call(&"stop")
+	await _wait(4.7)
+	_check(_health(foe).call(&"is_marked"), "encore fragilisé avant 5 s")
+	await _wait(0.4)
+	_check(not _health(foe).call(&"is_marked") and _rings(foe) == 0, "plus après 5 s")
+	_check(_player.get(&"collision_mask") == 5, "les ennemis l'arrêtent de nouveau")
+
+
+func _test_bash_range_and_wall() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 6.4, true)
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 2)
+	_check(_cooldown(_player, 2) == 0.0, "à plus de 6 m, le Coup de bouclier ne part pas")
+	# De l'autre côté du vide, l'ennemi est proche mais sans chemin direct.
+	foe.global_position = Vector3(0.0, 0.0, 0.0)
+	var action: RefCounted = _skills(_player).call(&"create_action", load("res://data/skills/skill_coup_bouclier.tres"))
+	_check(action.call(&"has_clear_path", foe), "chemin direct : il peut bondir")
+	foe.global_position = Vector3(60.0, 0.0, 0.0)
+	_check(not action.call(&"has_clear_path", foe), "hors du sol navigable : il ne bondit pas")
+
+
+func _test_bash_crosses_enemies() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 5.5, true)
+	var between: Node3D = await _add_foe(WARRIOR, Vector3(0.0, 0.0, -2.5))
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 2)
+	await _wait(0.3)
+	_check(_foe_lost(foe) == WEAPON and _foe_lost(between) == 0, "il passe entre les autres ennemis (%d, %d)" % [_foe_lost(foe), _foe_lost(between)])
+
+
+func _test_bash_up_close() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 1.3, true)
+	var start: Vector3 = _player.global_position
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 2)
+	await _wait(0.1)
+	_check(_foe_lost(foe) == WEAPON and _flat(_player.global_position - start) < 0.3, "déjà au contact : il frappe sur place (%d)" % _foe_lost(foe))
+
+
+func _test_bash_target_disappears() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(WARRIOR, 5.5, true)
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 2)
+	await _wait(0.05)
+	foe.free()
+	await _wait(0.4)
+	_check(_player.get(&"_state") == IDLE and _player.get(&"collision_mask") == 5, "cible disparue pendant le bond : retour au repos")
+
+
+func _test_bash_player_dies() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(WARRIOR, 5.5, true)
+	_player.call(&"set_target", foe, _health(foe))
+	_cast(_player, 2)
+	await _wait(0.05)
+	_state.set(&"is_dead", true)
+	_player.call(&"_on_player_died")
+	await _wait(0.3)
+	_check(_foe_lost(foe) == 0 and _player.get(&"collision_mask") == 5, "mourir annule le bond (%d)" % _foe_lost(foe))
+	_state.set(&"is_dead", false)
+
+
+# ── Enchaînement ─────────────────────────────────────────
+
+## Une touche pressée pendant le contre-coup, ou juste avant la fin d'une recharge, n'est pas perdue.
+func _test_early_keys() -> void:
+	for left: float in [0.5, 0.25]:
+		var foe: Node3D = await _spawn_warrior_duel(LORD, 1.4, true)
+		_player.call(&"set_target", foe, _health(foe))
+		_skills(_player).get(&"_cooldowns")["execution"] = left
+		await _press(KEY_1)
+		await _wait(0.4)
+		_check((_player.get(&"_state") == CASTING) == (left < 0.3), "touche 1 pressée %.2f s trop tôt" % left)
+
+
+## Le moment que cette SP cherche : bloquer un boss, bondir, l'exécuter avant qu'il se relève.
+func _test_full_combo() -> void:
+	for scene_path: String in [GUARDIAN, LORD]:
+		var boss: Node3D = await _spawn_warrior_duel(scene_path, 3.0)
+		await _wait_attack(boss)
+		await _wait(0.2)
+		await _press(KEY_SPACE)
+		await _wait_until(func() -> bool: return _is_down(boss), 2.0)
+		var riposte: int = _foe_lost(boss)
+		# Un joueur met environ un quart de seconde à enchaîner chaque touche.
+		await _wait(0.25)
+		await _press(KEY_2)
+		await _wait(0.25)
+		await _press(KEY_1)
+		await _wait_until(func() -> bool: return _player.get(&"_state") == CASTING, 0.5)
+		var before: int = _foe_lost(boss)
+		await _wait_until(func() -> bool: return _foe_lost(boss) >= before + 100, 1.0)
+		_check(_is_down(boss) and _foe_lost(boss) - before == roundi(WEAPON * 4 * 1.2),
+			"%s : Riposte (%d), bond, Exécution avant qu'il se relève (%d)" % [boss.name, riposte, _foe_lost(boss) - before])
+		_check(_hurts.is_empty(), "%s : aucun dégât reçu (%s)" % [boss.name, _hurts])
+		print("[test_warrior_sp] %s : il restait %.2f s à terre" % [boss.name, _time_down_left(boss)])
+
+
+# ── Outils ───────────────────────────────────────────────
+
+func _spawn_warrior_duel(scene_path: String, distance: float, is_still: bool = false) -> Node3D:
+	var foe: Node3D = await _spawn_duel(scene_path, distance, is_still)
+	_activate(WARRIOR_SP)
+	return foe
+
+
+## Ajoute un ennemi immobile à [param at].
+func _add_foe(scene_path: String, at: Vector3) -> Node3D:
+	var foe: Node3D = (load(scene_path) as PackedScene).instantiate()
+	foe.position = Vector3(18.0, 0.0, 18.0)
+	_world.add_child(foe)
+	foe.set_physics_process(false)
+	foe.global_position = at
+	for i: int in 2:
+		await physics_frame
+	return foe
+
+
+func _glows() -> int:
+	return _player.find_children("*", "BladeGlow", true, false).size()
+
+
+func _time_down_left(foe: Node) -> float:
+	return float(foe.get(&"_down_time_left")) + (0.0 if foe.get(&"_is_rising") else RISE_TIME)
+
+
+func _is_down(foe: Node) -> bool:
+	return foe.call(&"is_down")
+
+
+func _down_time(scene_path: String) -> float:
+	return DOWN_TIME * (0.6 if BOSSES.has(scene_path) else 1.0)
+
+
+## Hauteur de l'os le plus haut : couché ou debout.
+func _height(foe: Node3D) -> float:
+	var highest: float = -INF
+	for skeleton: Skeleton3D in foe.get_node("VisualRoot").find_children("*", "Skeleton3D", true, false):
+		for bone: int in skeleton.get_bone_count():
+			highest = maxf(highest, (skeleton.global_transform * skeleton.get_bone_global_pose(bone)).origin.y)
+	return highest - foe.global_position.y
