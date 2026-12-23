@@ -315,8 +315,8 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.79, 0.86, 1)
 theme_override_constants/line_spacing = 1
 theme_override_font_sizes/font_size = 12
-text = "Clic : Déplacer / Attaquer un ennemi
-[A] : Attaquer l'ennemi sélectionné
+text = "Clic : Déplacer / Sélectionner un ennemi
+[A] ou 2e clic : Attaquer l'ennemi sélectionné
 [1] / [2] : Sorts SP
 [3] : Potion
 [R] / [T] : Changer / Activer SP

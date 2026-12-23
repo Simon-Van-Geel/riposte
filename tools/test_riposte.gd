@@ -219,8 +219,10 @@ func _test_held_click_on_moving_enemy() -> void:
 	var foe: Node3D = await _spawn_duel(GUARDIAN, 4.0, true)
 	_cast(_player, 0)
 	await _wait(0.1)
-	_click(foe.global_position)
-	await _wait(0.1)
+	# Le premier clic sélectionne, le deuxième attaque.
+	for i: int in 2:
+		_click(foe.global_position)
+		await _wait(0.1)
 	foe.global_position += Vector3(4.0, 0.0, 0.0)
 	await _wait(1.0)
 	_check(_player.get(&"current_target") == foe, "l'ennemi cliqué pendant la garde est attaqué, même s'il a bougé")
@@ -230,8 +232,9 @@ func _test_held_click_on_dead_enemy() -> void:
 	var foe: Node3D = await _spawn_duel(GUARDIAN, 4.0, true)
 	_cast(_player, 0)
 	await _wait(0.1)
-	_click(foe.global_position)
-	await _wait(0.1)
+	for i: int in 2:
+		_click(foe.global_position)
+		await _wait(0.1)
 	foe.free()
 	await _wait(1.0)
 	_check(_player.get(&"_state") == IDLE, "l'ennemi cliqué pendant la garde a disparu : retour au repos")

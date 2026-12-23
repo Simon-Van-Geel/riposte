@@ -16,7 +16,11 @@ func _run_tests() -> void:
 	_save = root.get_node("SaveManager")
 	_sps = root.get_node("SPManager")
 
-	await _test_click_selects()
+	await _test_first_click_only_selects()
+	await _test_second_click_attacks()
+	await _test_first_click_while_walking()
+	await _test_first_click_on_other_enemy()
+	await _test_first_click_during_skills()
 	await _test_ground_click_keeps_selection()
 	await _test_ground_click_beats_held_attack()
 	await _test_attack_key()
@@ -49,16 +53,78 @@ func _run_tests() -> void:
 
 # ── Sélection ────────────────────────────────────────────
 
-func _test_click_selects() -> void:
+## Même à portée d'épée : l'attaque automatique attend un premier ordre d'attaque.
+func _test_first_click_only_selects() -> void:
+	for distance: float in [6.0, 2.2, 1.4]:
+		var foe: Node3D = await _spawn_duel(BRUTE, distance, true)
+		_check(_selected() == null, "rien n'est sélectionné au départ")
+		_click_foe(foe)
+		await _wait(1.0)
+		_check(_selected() == foe, "à %.1f m, le premier clic sélectionne" % distance)
+		_check(_player.get(&"_state") == IDLE and _flat(_player.global_position) < 0.05 and _foe_lost(foe) == 0,
+			"à %.1f m, le premier clic n'attaque pas" % distance)
+
+
+func _test_second_click_attacks() -> void:
+	for uses_key: bool in [false, true]:
+		var foe: Node3D = await _spawn_duel(BRUTE, 6.0, true)
+		_click_foe(foe)
+		await _wait(0.1)
+		if uses_key:
+			_press(KEY_A)
+		else:
+			_click_foe(foe)
+		await _wait(0.1)
+		_check(_player.get(&"_state") == CHASING, "l'ordre d'attaque lance la poursuite (touche A : %s)" % uses_key)
+		await _wait_until(func() -> bool: return _foe_lost(foe) > 0, 3.0)
+		_check(_foe_lost(foe) > 0, "et l'ennemi est frappé (touche A : %s)" % uses_key)
+
+
+func _test_first_click_while_walking() -> void:
 	var foe: Node3D = await _spawn_duel(BRUTE, 6.0, true)
-	_check(_selected() == null, "rien n'est sélectionné au départ")
-	_click(foe.global_position + Vector3.UP)
+	_click(Vector3(6.0, 0.0, 0.0))
+	await _wait(0.3)
+	_click_foe(foe)
+	await _wait(1.5)
+	_check(_selected() == foe and _flat(_player.global_position - Vector3(6.0, 0.0, 0.0)) < 0.3,
+		"sélectionner en marchant n'arrête pas le joueur (%s)" % _player.global_position)
+
+
+func _test_first_click_on_other_enemy() -> void:
+	var foe: Node3D = await _spawn_duel(BRUTE, 1.4, true)
+	var other: Node3D = await _add_foe(MUSHNUB, Vector3(1.4, 0.0, 0.0))
+	_select(foe)
+	await _wait_until(func() -> bool: return _player.get(&"_is_attack_in_progress"), 1.0)
+	_click_foe(other)
 	await _wait(0.1)
-	_check(_selected() == foe and _player.get(&"_state") == CHASING, "un clic sélectionne et lance l'attaque")
-	var other: Node3D = await _add_foe(MUSHNUB, Vector3(5.0, 0.0, 0.0))
-	_click(other.global_position + Vector3(0.0, 0.8, 0.0))
-	await _wait(0.1)
-	_check(_selected() == other and _player.get(&"current_target") == other, "un clic sur un autre ennemi change la sélection")
+	var lost: int = _foe_lost(foe)
+	_check(_selected() == other and _player.get(&"_state") == IDLE and _anim(_player) == "Idle_A",
+		"un clic sur un autre ennemi le sélectionne et arrête l'attaque en cours (%s)" % _anim(_player))
+	await _wait(1.0)
+	_check(_foe_lost(foe) == lost and _foe_lost(other) == 0, "aucun des deux n'est attaqué")
+	_click_foe(foe)
+	await _wait(1.0)
+	_check(_selected() == foe and _foe_lost(foe) == lost, "revenir au premier ne relance pas l'attaque")
+
+
+func _test_first_click_during_skills() -> void:
+	var foe: Node3D = await _spawn_duel(BRUTE, 6.0, true)
+	_cast(_player, 0)
+	await _wait(0.2)
+	_click_foe(foe)
+	await _wait(1.3)
+	_check(_selected() == foe and _player.get(&"_state") == IDLE, "pendant la garde, le premier clic sélectionne seulement")
+
+	foe = await _spawn_duel(BRUTE, 6.0, true)
+	_cast(_player, 2)
+	await _wait(0.2)
+	_click_foe(foe)
+	await _wait(0.3)
+	_check(_selected() == foe and _player.call(&"is_spinning") and _flat(_player.global_position) < 0.05,
+		"pendant le Tourbillon aussi, sans l'arrêter")
+	_click_foe(foe)
+	await _wait(0.4)
+	_check(_player.global_position.z < -0.5 and _player.call(&"is_spinning"), "le deuxième clic y dirige le Tourbillon")
 
 
 func _test_ground_click_keeps_selection() -> void:
@@ -93,7 +159,7 @@ func _test_attack_key() -> void:
 	_press(KEY_A)
 	await _wait(0.2)
 	_check(_player.get(&"_state") == IDLE, "sans sélection, la touche A ne fait rien")
-	_click(foe.global_position + Vector3.UP)
+	_select(foe)
 	await _wait(0.1)
 	_click(Vector3(0.0, 0.0, 3.0))
 	await _wait(1.2)
@@ -380,6 +446,10 @@ func _select(foe: Node3D) -> void:
 func _hold_selection(foe: Node3D) -> void:
 	_select(foe)
 	_player.call(&"stop")
+
+
+func _click_foe(foe: Node3D) -> void:
+	_click(foe.global_position + Vector3(0.0, 0.8, 0.0))
 
 
 func _selected() -> Node3D:

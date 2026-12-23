@@ -8,6 +8,9 @@ extends Node
 ## [param health] : points de vie de l'ennemi, ou [code]null[/code] s'il n'y a plus de sélection.
 signal changed(health: HealthComponent)
 
+## Le joueur a déjà donné l'ordre d'attaquer cet ennemi : à l'arrêt, il peut reprendre de lui-même.
+var is_attack_ordered: bool = false
+
 @onready var _player: PlayerController = get_parent() as PlayerController
 
 var _health: HealthComponent = null
@@ -42,6 +45,7 @@ func _release() -> void:
 		_health.died.disconnect(clear)
 		_health.tree_exiting.disconnect(clear)
 	_health = null
+	is_attack_ordered = false
 	if is_instance_valid(_ring):
 		_ring.queue_free()
 	_ring = null

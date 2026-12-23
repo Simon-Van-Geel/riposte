@@ -12,7 +12,7 @@ extends CharacterBody3D
 ##   CASTING   : prépare un coup lent, que seule la défense interrompt (Exécution)
 ##
 ## L'ennemi sélectionné n'est pas forcément attaqué : le joueur peut s'en éloigner sans le perdre.
-## À l'arrêt, il l'attaque de lui-même s'il est assez près, mais ne le poursuit que sur un ordre.
+## Une fois l'ordre d'attaque donné, il reprend de lui-même à l'arrêt s'il est assez près, sans le poursuivre.
 ##
 ## Le Tourbillon n'est pas un état : il remplace l'épée pendant que le joueur
 ## s'arrête, court ou poursuit sa cible.
@@ -322,7 +322,10 @@ func _process_click(screen_pos: Vector2) -> void:
 	# 1. Raycast physique, uniquement sur le calque des ennemis.
 	var health := pick_enemy(cam, screen_pos)
 	if health != null:
-		_order_attack(health)
+		if health == selection.get_health():
+			_order_attack(health)
+		else:
+			_select_only(health)
 		return
 
 	# 2. Aucun ennemi : intersection avec le plan du sol (arrête l'attaque, garde la sélection).
@@ -338,12 +341,22 @@ func _process_click(screen_pos: Vector2) -> void:
 		move_to(hit)
 
 
-## Sélectionne un ennemi et l'attaque : tout de suite, ou à la fin de la garde, du coup lent ou du bond en cours.
+## Premier clic sur un ennemi : le sélectionne sans l'attaquer. Le joueur continue de marcher,
+## mais arrête d'attaquer l'ennemi d'avant.
+func _select_only(health: HealthComponent) -> void:
+	selection.select(health)
+	_held_target = null
+	_clear_attack_buffer()
+	if _is_attack_in_progress:
+		_cancel_attack()
+	_cancel_target()
+
+
+## Attaque un ennemi : tout de suite, ou à la fin de la garde, du coup lent ou du bond en cours.
 func _order_attack(health: HealthComponent) -> void:
 	var body := health.get_parent() as Node3D
 	if body == null:
 		return
-	selection.select(health)
 	if _state == State.GUARDING or _state == State.CASTING:
 		_held_target = health
 		_held_point = null
@@ -553,6 +566,7 @@ func set_target(body: Node3D, health: HealthComponent) -> void:
 		return
 
 	selection.select(health)
+	selection.is_attack_ordered = true
 	_is_auto_attack = false
 	# Re-clic sur la cible déjà verrouillée : bufferise la prochaine attaque si occupé.
 	if health == _target_health \
@@ -610,10 +624,10 @@ func _on_target_died() -> void:
 # --------------------------------------------------------------------------
 # États
 # --------------------------------------------------------------------------
-## À l'arrêt, attaque de lui-même l'ennemi sélectionné s'il est assez près.
+## À l'arrêt, reprend de lui-même l'attaque de l'ennemi sélectionné s'il est assez près.
 func _update_idle() -> void:
 	var health: HealthComponent = selection.get_health()
-	if health == null or not _nav_ready:
+	if health == null or not selection.is_attack_ordered or not _nav_ready:
 		return
 	var body := health.get_parent() as Node3D
 	var distance: float = _flat_distance_to(body.global_position)
