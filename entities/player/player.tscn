@@ -30,6 +30,9 @@
 [ext_resource type="Resource" path="res://data/attacks/player_riposte.tres" id="25_riposte_step"]
 [ext_resource type="Script" path="res://combat/held_shield.gd" id="26_shield"]
 [ext_resource type="Animation" path="res://assets/models/players/anims/Melee_2H_Attack_Spinning.res" id="27_spin"]
+[ext_resource type="Animation" path="res://assets/models/players/anims/Melee_2H_Attack_Chop.res" id="28_chop"]
+[ext_resource type="Resource" path="res://data/attacks/player_execution.tres" id="29_execution"]
+[ext_resource type="Resource" path="res://data/attacks/player_shield_bash.tres" id="30_bash"]
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_nvl01"]
 _data = {
@@ -39,6 +42,7 @@ _data = {
 &"Melee_1H_Attack_Jump_Chop": ExtResource("14_jump"),
 &"Melee_1H_Attack_Slice_Horizontal": ExtResource("12_slash"),
 &"Melee_1H_Attack_Stab": ExtResource("13_stab"),
+&"Melee_2H_Attack_Chop": ExtResource("28_chop"),
 &"Melee_2H_Attack_Spinning": ExtResource("27_spin"),
 &"Melee_Block_Attack": ExtResource("20_riposte"),
 &"Melee_Block_Hit": ExtResource("19_block"),
@@ -100,6 +104,8 @@ anim_spin = &"Melee_2H_Attack_Spinning"
 anim_guard = &"Melee_Blocking"
 anim_block = &"Melee_Block_Hit"
 riposte_attack = ExtResource("25_riposte_step")
+execution_attack = ExtResource("29_execution")
+bash_attack = ExtResource("30_bash")
 
 [node name="HealthComponent" type="Node" parent="." unique_id=1140912090]
 script = ExtResource("4_1jxqw")

@@ -61,6 +61,7 @@ drop_amount = 10
 loot_drop_chance = 1.0
 damage_number_height = 3.5
 knockback_resistance = 0.85
+knockdown_resistance = 0.4
 boss_name = "Seigneur Squelette"
 unlocks_floor_index = 3
 restore_music_id = &"floor_2"

@@ -18,10 +18,12 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 	SkillData.SkillType.SHADOW_STEP: preload("res://combat/skills/shadow_step_skill.gd"),
 	SkillData.SkillType.MARK: preload("res://combat/skills/mark_skill.gd"),
 	SkillData.SkillType.RIPOSTE: preload("res://combat/skills/riposte_skill.gd"),
+	SkillData.SkillType.EXECUTION: preload("res://combat/skills/execution_skill.gd"),
+	SkillData.SkillType.SHIELD_BASH: preload("res://combat/skills/shield_bash_skill.gd"),
 }
 
 @export_group("Classe de base")
-## Défense, gardée avec toutes les SP.
+## Défense, gardée avec une SP qui n'a pas la sienne.
 @export var defense_skill: SkillData
 ## Compétences sans SP active, dans l'ordre des touches 1, 2…
 @export var base_skills: Array[SkillData] = []
@@ -56,6 +58,12 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 @export var riposte_attack: AttackStep
 @export var block_shake: float = 0.5
 @export var block_hitstop: float = 0.07
+
+@export_group("SP Guerrier")
+## Élan, impact et secousse de l'Exécution. Les dégâts viennent de la compétence.
+@export var execution_attack: AttackStep
+## Impact du Coup de bouclier, au bout du bond.
+@export var bash_attack: AttackStep
 
 @onready var player: PlayerController = get_parent() as PlayerController
 
@@ -92,11 +100,17 @@ func try_use(slot_index: int) -> bool:
 	return true
 
 
-## Vrai si la compétence est rechargée et que le joueur est libre. La défense coupe le Tourbillon.
+## Vrai si la compétence est rechargée et que le joueur est libre.
 func can_use(slot_index: int) -> bool:
 	return _get_skill(slot_index) != null and not PlayerState.is_dead \
-		and get_cooldown_left(slot_index) <= 0.0 and not player.is_busy() \
-		and (slot_index == DEFENSE_SLOT or not player.is_spinning())
+		and get_cooldown_left(slot_index) <= 0.0 and _is_player_free(slot_index)
+
+
+## Seule la défense coupe le Tourbillon et l'élan d'une Exécution.
+func _is_player_free(slot_index: int) -> bool:
+	if slot_index == DEFENSE_SLOT:
+		return not player.is_busy() or player.is_casting()
+	return not player.is_busy() and not player.is_spinning()
 
 
 func create_action(skill: SkillData) -> SkillAction:
@@ -127,7 +141,7 @@ func cancel_active() -> void:
 ## Compétences disponibles, dans l'ordre des emplacements : la défense, puis celles de la SP active
 ## ou de la classe de base.
 func get_skills() -> Array[SkillData]:
-	var result: Array[SkillData] = [defense_skill]
+	var result: Array[SkillData] = [_get_defense_skill()]
 	result.append_array(_get_numbered_skills())
 	return result
 
@@ -148,13 +162,18 @@ func get_cooldown_left(slot_index: int) -> float:
 	return _cooldowns.get(skill.skill_id, 0.0) if skill != null else 0.0
 
 
+func _get_defense_skill() -> SkillData:
+	var sp: SPData = SPManager.active_sp
+	return sp.defense_skill if sp != null and sp.defense_skill != null else defense_skill
+
+
 func _get_numbered_skills() -> Array[SkillData]:
 	return SPManager.active_sp.skills if SPManager.active_sp != null else base_skills
 
 
 func _get_skill(slot_index: int) -> SkillData:
 	if slot_index == DEFENSE_SLOT:
-		return defense_skill
+		return _get_defense_skill()
 	var numbered: Array[SkillData] = _get_numbered_skills()
 	return numbered[slot_index - 1] if slot_index > 0 and slot_index <= numbered.size() else null
 

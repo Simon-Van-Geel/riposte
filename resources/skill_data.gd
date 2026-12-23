@@ -5,7 +5,7 @@ class_name SkillData
 extends Resource
 
 ## À compléter par la fin : les ressources enregistrent le numéro.
-enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE }
+enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, EXECUTION, SHIELD_BASH }
 
 # ── Identity ─────────────────────────────────────────────
 ## Unique identifier for this skill.
@@ -28,16 +28,16 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE }
 ## Pour RIPOSTE : au-delà, le contre-coup part comme un projectile.
 @export_range(0.5, 30.0, 0.25, "suffix:m") var radius: float = 4.0
 
-## Travel distance in meters (DASH, TELEPORT), or targeting range (SHADOW_STEP, MARK).
+## Travel distance in meters (DASH, TELEPORT), or targeting range (SHADOW_STEP, MARK, EXECUTION, SHIELD_BASH).
 @export_range(0.5, 30.0, 0.25, "suffix:m") var dash_distance: float = 5.0
 
 ## Flight speed in m/s (PROJECTILE, RIPOSTE).
 @export_range(1.0, 60.0, 0.5, "suffix:m/s") var projectile_speed: float = 18.0
 
-## Part de dégâts en plus reçue par la cible (MARK) : 0,3 = +30 %.
+## Part de dégâts en plus reçue par la cible (MARK, SHIELD_BASH) : 0,3 = +30 %.
 @export_range(0.0, 5.0, 0.05) var mark_bonus: float = 0.3
 
-## Durée de la Marque sur la cible (MARK).
+## Durée de la Marque sur la cible (MARK, SHIELD_BASH).
 @export_range(0.1, 60.0, 0.1, "suffix:s") var mark_duration: float = 5.0
 
 ## Durée de la rotation (SPIN).
@@ -51,3 +51,9 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE }
 
 ## Protection après un coup bloqué, le temps du contre-coup (RIPOSTE).
 @export_range(0.0, 2.0, 0.05, "suffix:s") var guard_protection: float = 0.3
+
+## Temps à terre d'un ennemi riposté, avant sa résistance (RIPOSTE). 0 : il ne tombe pas.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var knockdown_duration: float = 0.0
+
+## Remplace [member damage_multiplier] sur un ennemi à terre (EXECUTION).
+@export_range(0.0, 20.0, 0.1, "suffix:x") var grounded_multiplier: float = 4.0

@@ -29,5 +29,8 @@ extends Resource
 @export var has_shield: bool = true
 
 # ── Active Skills ────────────────────────────────────────
+## Défense sur Espace pendant la transformation (vide = celle de la classe de base).
+@export var defense_skill: SkillData = null
+
 ## Active skills available while this SP is transformed (slots 1, 2…).
 @export var skills: Array[SkillData] = []

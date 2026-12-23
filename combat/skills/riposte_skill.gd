@@ -7,6 +7,8 @@ const HIT_COLOR: Color = Color(1.0, 0.85, 0.35)
 const FRONT_DISTANCE: float = 0.7
 const CHEST_HEIGHT: float = 0.3
 const NUMBER_SCALE: float = 1.7
+## Un ennemi qui tombe recule moins : il reste à portée.
+const KNOCKDOWN_PUSH: float = 0.4
 
 var _health: HealthComponent = null
 var _glow: GuardGlow = null
@@ -112,7 +114,9 @@ func _strike() -> void:
 		_spawn_hit_vfx(enemy, HIT_COLOR, 1.8)
 		_mark_heavy(enemy, NUMBER_SCALE)
 		_attacker.take_damage(damage, player)
-		_push(enemy, direction, player.melee_knockback_force * step.knockback_mult)
+		var push: float = player.melee_knockback_force * step.knockback_mult
+		_push(enemy, direction, push * KNOCKDOWN_PUSH if skill.knockdown_duration > 0.0 else push)
+		_knock_down(enemy, skill.knockdown_duration)
 	CombatJuice.shake(step.shake)
 	CombatJuice.hitstop(step.hitstop)
 	print("[Skill] %s : %d dégâts bloqués, %d rendus" % [skill.skill_name, _blocked_damage, damage])
@@ -123,6 +127,7 @@ func _throw_back(direction: Vector3, damage: int) -> void:
 	player.get_parent().add_child(projectile)
 	projectile.global_position = player.global_position + direction * FRONT_DISTANCE
 	projectile.number_scale = NUMBER_SCALE
+	projectile.knockdown_duration = skill.knockdown_duration
 	projectile.setup(direction, skill.projectile_speed, damage, player)
 
 

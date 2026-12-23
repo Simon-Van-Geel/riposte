@@ -26,7 +26,8 @@ func execute() -> void:
 
 
 ## Suite d'une compétence qui dure, à chaque image physique après [method PlayerController.begin_dash],
-## [method PlayerController.begin_guard] ou [method PlayerController.begin_spin]. Renvoie [code]true[/code] quand elle est finie.
+## [method PlayerController.begin_guard], [method PlayerController.begin_cast]
+## ou [method PlayerController.begin_spin]. Renvoie [code]true[/code] quand elle est finie.
 func update(_delta: float) -> bool:
 	return true
 
@@ -68,6 +69,16 @@ func _mark_heavy(enemy: Node3D, number_scale: float = 1.0) -> void:
 func _push(enemy: Node3D, direction: Vector3, force: float) -> void:
 	if enemy.has_method("apply_knockback"):
 		enemy.apply_knockback(direction, force)
+
+
+func _knock_down(enemy: Node3D, duration: float) -> void:
+	if duration > 0.0 and enemy.has_method("knock_down"):
+		enemy.knock_down(duration)
+
+
+## Non typé : l'ennemi peut avoir été libéré entre-temps.
+func _is_alive(health: Variant) -> bool:
+	return is_instance_valid(health) and (health as HealthComponent).current_health > 0
 
 
 ## Retarde le prochain coup d'épée, pour laisser voir le geste. [param ratio] : part du délai de l'arme.

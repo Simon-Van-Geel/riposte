@@ -40,6 +40,7 @@ drop_amount = 8
 loot_drop_chance = 1.0
 damage_number_height = 3.5
 knockback_resistance = 0.85
+knockdown_resistance = 0.4
 boss_name = "Gardien de l'Étage 1"
 unlock_message = "Etage 2 débloqué"
 

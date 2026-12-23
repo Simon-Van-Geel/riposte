@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" path="res://resources/sp_data.gd" id="1_spdata"]
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="2_skilldata"]
-[ext_resource type="Resource" path="res://data/skills/skill_tourbillon.tres" id="3_tourbillon"]
-[ext_resource type="Resource" path="res://data/skills/skill_charge.tres" id="4_charge"]
+[ext_resource type="Resource" path="res://data/skills/skill_riposte_renforcee.tres" id="3_riposte"]
+[ext_resource type="Resource" path="res://data/skills/skill_execution.tres" id="4_execution"]
+[ext_resource type="Resource" path="res://data/skills/skill_coup_bouclier.tres" id="5_bouclier"]
 
 [resource]
 script = ExtResource("1_spdata")
@@ -12,4 +13,5 @@ sp_name = "SP1 Guerrier"
 damage_multiplier = 1.5
 speed_multiplier = 1.2
 sp_color = Color(1, 0.35, 0.2, 1)
-skills = Array[ExtResource("2_skilldata")]([ExtResource("4_charge"), ExtResource("3_tourbillon")])
+defense_skill = ExtResource("3_riposte")
+skills = Array[ExtResource("2_skilldata")]([ExtResource("4_execution"), ExtResource("5_bouclier")])
