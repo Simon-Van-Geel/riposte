@@ -278,17 +278,17 @@ func _refresh_gear_display() -> void:
 func _refresh_potion_display() -> void:
 	var cd: float = PlayerState.get_potion_cooldown_left()
 	if cd > 0.0:
-		potion_label.text = "Potions [3] : %d/%d (%.1fs)" % [
+		potion_label.text = "Potions [4] : %d/%d (%.1fs)" % [
 			PlayerState.current_potions,
 			PlayerState.max_potions,
 			cd,
 		]
 		potion_label.modulate = COLOR_POTION_CD
 	elif PlayerState.current_potions <= 0:
-		potion_label.text = "Potions [3] : 0/%d" % PlayerState.max_potions
+		potion_label.text = "Potions [4] : 0/%d" % PlayerState.max_potions
 		potion_label.modulate = COLOR_POTION_EMPTY
 	else:
-		potion_label.text = "Potions [3] : %d/%d" % [
+		potion_label.text = "Potions [4] : %d/%d" % [
 			PlayerState.current_potions,
 			PlayerState.max_potions,
 		]

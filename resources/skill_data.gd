@@ -5,7 +5,7 @@ class_name SkillData
 extends Resource
 
 ## À compléter par la fin : les ressources enregistrent le numéro.
-enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, EXECUTION, SHIELD_BASH }
+enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, EXECUTION, SHIELD_BASH, SHIELD_THROW }
 
 # ── Identity ─────────────────────────────────────────────
 ## Unique identifier for this skill.
@@ -26,12 +26,13 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 
 ## Horizontal hit radius in meters (SPIN, DASH, TELEPORT).
 ## Pour RIPOSTE : au-delà, le contre-coup part comme un projectile.
+## Pour SHIELD_THROW : portée d'un rebond.
 @export_range(0.5, 30.0, 0.25, "suffix:m") var radius: float = 4.0
 
-## Travel distance in meters (DASH, TELEPORT), or targeting range (SHADOW_STEP, MARK, EXECUTION, SHIELD_BASH).
+## Travel distance in meters (DASH, TELEPORT), or targeting range (SHADOW_STEP, MARK, EXECUTION, SHIELD_BASH, SHIELD_THROW).
 @export_range(0.5, 30.0, 0.25, "suffix:m") var dash_distance: float = 5.0
 
-## Flight speed in m/s (PROJECTILE, RIPOSTE).
+## Flight speed in m/s (PROJECTILE, RIPOSTE, SHIELD_THROW).
 @export_range(1.0, 60.0, 0.5, "suffix:m/s") var projectile_speed: float = 18.0
 
 ## Part de dégâts en plus reçue par la cible (MARK, SHIELD_BASH) : 0,3 = +30 %.
@@ -57,3 +58,6 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 
 ## Remplace [member damage_multiplier] sur un ennemi à terre (EXECUTION).
 @export_range(0.0, 20.0, 0.1, "suffix:x") var grounded_multiplier: float = 4.0
+
+## Rebonds après le premier ennemi touché (SHIELD_THROW).
+@export_range(0, 20) var bounce_count: int = 3

@@ -40,7 +40,7 @@ La version actuelle est un test technique des mécaniques de base.
 - **À l'arrêt**, une fois l'attaque lancée, il la reprend tout seul si l'ennemi sélectionné est à moins de 2,5 m *(à régler)*, au besoin en faisant un pas. Il ne le poursuit pas, et ne fait pas ce pas vers un ennemi qui prépare une attaque annoncée.
 - La sélection s'arrête à la mort de l'ennemi, au changement de scène, quand on choisit un autre ennemi, ou avec la croix à côté de sa barre.
 - La Riposte frappe celui qui attaque sans changer la sélection. S'il n'y en a pas, elle le sélectionne.
-- L'Exécution, le Coup de bouclier et le Pas de l'ombre sélectionnent l'ennemi qu'ils touchent.
+- L'Exécution, le Coup de bouclier, le Lancer de bouclier et le Pas de l'ombre sélectionnent l'ennemi qu'ils touchent.
 
 ### 3.2 Attaque de base
 
@@ -133,7 +133,7 @@ Ces valeurs sont *(à régler)*.
 - **Classe de base** : le Guerrier. Il a trois compétences dès le début : la [Riposte](#33-riposte) sur Espace, la **Charge** sur 1 et le **Tourbillon** sur 2.
 
 - Une spécialisation se débloque en récompense de quête. On l'active et la désactive librement ; une seule est active à la fois.
-- Active, elle change la couleur du personnage, augmente ses dégâts et sa vitesse, et remplace les compétences 1 et 2. La Riposte reste sur Espace ; celle du Guerrier est renforcée. Les deux partagent la même recharge.
+- Active, elle change la couleur du personnage, augmente ses dégâts et sa vitesse, et remplace les compétences 1 et 2 ; le Guerrier en a une troisième. La Riposte reste sur Espace ; celle du Guerrier est renforcée. Les deux partagent la même recharge.
 - Les dégâts des compétences partent de ceux de l'arme.
 
 | Spécialisation | Dégâts | Vitesse | Compétence 1 | Compétence 2 |
@@ -145,11 +145,13 @@ Ces valeurs sont *(à régler)*.
 
 Toutes ces valeurs sont *(à régler)*.
 
-- **Ennemi visé** : celui qui est [sélectionné](#sélection). S'il est hors de portée, celui sous le curseur, sinon le plus proche du curseur à moins de 1,5 m. Sans ennemi visé à portée, la compétence ne part pas et ne se recharge pas.
+- **Ennemi visé** : celui qui est [sélectionné](#sélection). S'il est hors de portée, ou s'il n'y en a pas, celui sous le curseur, sinon le plus proche du curseur à moins de 1,5 m. Sans ennemi visé à portée, la compétence ne part pas et ne se recharge pas.
 - **Tourbillon** : le joueur tourne avec son épée et frappe tout autour de lui toutes les 0,4 s. On le dirige au clic, à vitesse normale, et les ennemis ne lui barrent pas la route. Le recul est léger, puis fort au dernier coup.
 - **Pendant le Tourbillon** : ni coup d'épée normal, ni autre compétence, et aucune protection. Seule la Riposte part, et elle l'arrête. À la fin, le joueur reprend l'attaque de l'ennemi visé. La recharge compte depuis le début.
-- **Exécution** : l'épée se lève 0,6 s, puis le joueur fait un pas et l'abat. Il ne bouge pas pendant l'élan ; un clic est retenu pour la fin. Seule la Riposte peut l'interrompre, et la recharge est alors perdue. Le × 4 se décide à l'impact. Une cible partie à plus de 3,5 m n'est pas touchée.
+- **Exécution** : si un ennemi est sélectionné, elle ne vise que lui, même s'il est trop loin. L'épée se lève 0,6 s, puis le joueur fait un pas et l'abat. Il ne bouge pas pendant l'élan ; un clic est retenu pour la fin. Seule la Riposte peut l'interrompre, et la recharge est alors perdue. Le × 4 se décide à l'impact. Une cible partie à plus de 3,5 m n'est pas touchée.
 - **Coup de bouclier** : le joueur passe entre les autres ennemis sans les blesser. Il ne part pas si un mur le sépare de sa cible.
+- **Lancer de bouclier** (Guerrier, touche 3) : × 1, portée 6 m, recharge 8 s. Le bouclier rebondit jusqu'à 3 fois vers l'ennemi le plus proche, à moins de 6 m, sans perdre de dégâts ni toucher deux fois le même. Il ne traverse pas les murs et ne fait pas tomber.
+- **Pendant son vol**, le joueur bouge, attaque et riposte normalement. Lancer ne le fait pas courir vers l'ennemi. Si la cible meurt avant d'être touchée, le bouclier part vers la plus proche.
 - **Pas de l'ombre** : le joueur arrive du côté opposé, ou sur un côté libre si un mur gêne, puis continue d'attaquer. Un ennemi inatteignable à pied ne peut pas être visé.
 - **Marque** : elle augmente tous les dégâts reçus, même après un changement de spécialisation. La relancer remet la durée à 5 s, sans cumul. Le bonus du Coup de bouclier la remplace, et inversement.
 - L'Assassin tient une dague à la place de l'épée. Le Mage et l'Assassin n'ont pas de bouclier : seule la lueur montre leur garde.

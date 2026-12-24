@@ -12,6 +12,8 @@ const HAND_BONE: StringName = &"handslot.l"
 @export_range(0.5, 2.0, 0.05) var shield_scale: float = 1.2
 
 var _mesh: MeshInstance3D = null
+var _is_carried: bool = true
+var _is_thrown: bool = false
 
 
 func _ready() -> void:
@@ -24,10 +26,26 @@ func _ready() -> void:
 	instance.free()
 
 
+func get_mesh() -> MeshInstance3D:
+	return _mesh
+
+
+## La spécialisation active porte un bouclier, ou non.
 func set_shown(is_shown: bool) -> void:
-	if _mesh != null:
-		_mesh.visible = is_shown
+	_is_carried = is_shown
+	_refresh()
+
+
+## La main est vide tant que le bouclier vole.
+func set_thrown(is_thrown: bool) -> void:
+	_is_thrown = is_thrown
+	_refresh()
 
 
 func is_shown() -> bool:
 	return _mesh != null and _mesh.visible
+
+
+func _refresh() -> void:
+	if _mesh != null:
+		_mesh.visible = _is_carried and not _is_thrown

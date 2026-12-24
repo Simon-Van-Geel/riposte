@@ -5,6 +5,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Modifié
+- La potion passe de la touche 3 à la touche 4.
+- Exécution : si l'ennemi sélectionné est trop loin, elle ne frappe plus celui sous le curseur à sa place.
 - Les compétences ciblées visent d'abord l'ennemi sélectionné, puis celui sous le curseur.
 - Le nom d'une zone s'affiche un peu plus bas, sous les barres de vie.
 - Spécialisation Guerrier : elle a maintenant ses propres compétences, Riposte renforcée, Exécution et Coup de bouclier. La Charge et le Tourbillon restent ceux de la classe de base. Une ancienne partie garde sa carte.
@@ -25,6 +27,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Origine et licence CC0 de tous les assets vérifiées.
 
 ### Ajouté
+- Lancer de bouclier (Guerrier), sur la touche 3 : le bouclier touche l'ennemi visé, puis rebondit jusqu'à trois fois avant de revenir en main.
 - Sélection : un premier clic sélectionne un ennemi sans l'attaquer, un deuxième l'attaque. Il reste sélectionné, même quand on s'éloigne. Sa barre de vie s'affiche en haut, avec une croix pour le désélectionner, et un anneau blanc l'entoure.
 - Touche A : attaquer l'ennemi sélectionné, sans viser.
 - À l'arrêt, le personnage reprend tout seul l'attaque de l'ennemi sélectionné s'il est tout près.
