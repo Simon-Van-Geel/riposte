@@ -303,8 +303,8 @@ func _test_skill_on_other_enemy() -> void:
 	_hold_selection(foe)
 	_aim(_player, other.global_position + Vector3.UP)
 	await physics_frame
-	_cast(_player, 1)
-	_check(_selected() == other, "une Exécution sur un autre ennemi le sélectionne")
+	_cast(_player, 2)
+	_check(_selected() == other, "un Coup de bouclier sur un autre ennemi le sélectionne")
 	await _wait(1.2)
 	_check(_foe_lost(other) > 0 and _player.get(&"current_target") == other, "et le joueur continue de l'attaquer")
 

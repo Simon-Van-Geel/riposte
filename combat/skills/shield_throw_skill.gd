@@ -1,0 +1,27 @@
+## Lance le bouclier sur l'ennemi visé ; il rebondit ensuite tout seul (Lancer de bouclier).
+extends SkillAction
+
+var _target: HealthComponent = null
+
+
+func get_blocker() -> String:
+	_target = skills.find_target(skill.dash_distance)
+	if _target == null:
+		return "aucune cible à portée"
+	var from: Vector3 = ThrownShield.get_flight_point(player, player)
+	var to: Vector3 = ThrownShield.get_flight_point(player, _target.get_parent() as Node3D)
+	return "" if skills.has_line_of_sight(from, to) else "cible derrière un mur"
+
+
+## Le joueur garde l'ordre qu'il suivait : il peut lancer de loin sans courir au contact.
+func execute() -> void:
+	var damage: int = _get_damage()
+	var direction: Vector3 = _get_push_from_player(_target.get_parent() as Node3D)
+	if direction.length_squared() > 0.001:
+		player.face_now(direction.normalized())
+	player.selection.select(_target)
+	player.play_strike(skills.bash_attack)
+	_delay_next_hit(skills.bash_attack.interval_mult)
+	ThrownShield.throw(player, skill, damage, _target)
+	AudioManager.play_sfx("skill_projectile")
+	print("[Skill] %s ! (%d dégâts, %d rebonds)" % [skill.skill_name, damage, skill.bounce_count])

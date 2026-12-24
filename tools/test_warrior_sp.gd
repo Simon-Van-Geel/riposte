@@ -52,6 +52,18 @@ func _run_tests() -> void:
 	await _test_bash_target_disappears()
 	await _test_bash_player_dies()
 
+	await _test_execution_ignores_cursor()
+
+	await _test_throw_bounces()
+	await _test_throw_pair()
+	await _test_throw_range()
+	await _test_throw_walls()
+	await _test_throw_leaves_player_free()
+	await _test_throw_target_disappears()
+	await _test_throw_player_dies()
+	await _test_throw_sp_change()
+	await _test_throw_keys()
+
 	await _test_early_keys()
 	await _test_full_combo()
 	_save.call(&"reset_save")
@@ -413,6 +425,141 @@ func _test_bash_player_dies() -> void:
 	_state.set(&"is_dead", false)
 
 
+## Un ennemi sélectionné mais trop loin : elle ne frappe pas celui sous le curseur à sa place.
+func _test_execution_ignores_cursor() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 1.4, true)
+	var other: Node3D = await _add_foe(WARRIOR, Vector3(0.0, 0.0, -5.0))
+	_aim_at(foe)
+	_player.get(&"selection").call(&"select", _health(other))
+	_check(_skills(_player).call(&"find_target", 3.0) == _health(foe), "le curseur est bien sur l'ennemi proche")
+	_cast(_player, 1)
+	_check(_player.get(&"_state") != CASTING and _cooldown(_player, 1) == 0.0, "l'Exécution ne vise que l'ennemi sélectionné")
+	_player.call(&"clear_selection")
+	_cast(_player, 1)
+	_check(_player.get(&"_state") == CASTING, "sans sélection, elle vise celui sous le curseur")
+
+
+# ── Lancer de bouclier ───────────────────────────────────
+
+func _test_throw_bounces() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 5.0, true)
+	var foes: Array[Node3D] = [foe]
+	for x: float in [3.0, 6.0, 9.0, 12.0]:
+		foes.append(await _add_foe(LORD, Vector3(x, 0.0, -5.0)))
+	_player.get(&"selection").call(&"select", _health(foe))
+	_cast(_player, 3)
+	_check(absf(_cooldown(_player, 3) - 8.0) < 0.05, "Lancer de bouclier : recharge de 8 s")
+	_check(_shields().size() == 1 and not _has_shield(), "le bouclier quitte la main")
+	await _wait_until(func() -> bool: return _shields().is_empty(), 4.0)
+	_check(foes.map(_foe_lost) == [WEAPON, WEAPON, WEAPON, WEAPON, 0], "4 ennemis touchés une fois, pas le cinquième (%s)" % [foes.map(_foe_lost)])
+	_check(_shields().is_empty() and _has_shield(), "le bouclier revient en main")
+	_check(not foes.any(_is_down), "il ne fait tomber personne")
+
+
+func _test_throw_pair() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 4.0, true)
+	var other: Node3D = await _add_foe(LORD, Vector3(3.0, 0.0, -4.0))
+	_player.get(&"selection").call(&"select", _health(foe))
+	_cast(_player, 3)
+	await _wait_until(func() -> bool: return _shields().is_empty(), 4.0)
+	_check([_foe_lost(foe), _foe_lost(other)] == [WEAPON, WEAPON], "deux ennemis : jamais deux fois le même (%d, %d)" % [_foe_lost(foe), _foe_lost(other)])
+	_check(_has_shield(), "il revient avant d'avoir épuisé ses rebonds")
+
+
+func _test_throw_range() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 6.4, true)
+	_player.get(&"selection").call(&"select", _health(foe))
+	_cast(_player, 3)
+	_check(_shields().is_empty() and _cooldown(_player, 3) == 0.0, "à plus de 6 m, il ne part pas")
+	foe.global_position.z = -5.8
+	var far: Node3D = await _add_foe(LORD, Vector3(6.6, 0.0, -5.8))
+	_cast(_player, 3)
+	await _wait_until(func() -> bool: return _shields().is_empty(), 4.0)
+	_check(_foe_lost(foe) == WEAPON and _foe_lost(far) == 0, "pas de rebond à plus de 6 m (%d, %d)" % [_foe_lost(foe), _foe_lost(far)])
+
+
+func _test_throw_walls() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 5.0, true)
+	var hidden: Node3D = await _add_foe(LORD, Vector3(4.0, 0.0, -5.0))
+	var wall: StaticBody3D = await _add_wall(Vector3(0.0, 1.0, -2.5), Vector3(4.0, 4.0, 0.3))
+	_player.get(&"selection").call(&"select", _health(foe))
+	_cast(_player, 3)
+	_check(_shields().is_empty() and _cooldown(_player, 3) == 0.0, "derrière un mur, il ne part pas")
+	wall.free()
+	wall = await _add_wall(Vector3(2.0, 1.0, -5.0), Vector3(0.3, 4.0, 4.0))
+	_cast(_player, 3)
+	await _wait_until(func() -> bool: return _shields().is_empty(), 4.0)
+	_check(_foe_lost(foe) == WEAPON and _foe_lost(hidden) == 0, "pas de rebond à travers un mur (%d, %d)" % [_foe_lost(foe), _foe_lost(hidden)])
+	wall.free()
+
+
+func _test_throw_leaves_player_free() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 5.5, true)
+	_player.get(&"selection").call(&"select", _health(foe))
+	_cast(_player, 3)
+	_player.call(&"move_to", Vector3(3.0, 0.0, 2.0))
+	await _wait(0.1)
+	_check(_flat(_player.global_position) > 0.2 and _shields().size() == 1, "il court pendant le vol")
+	_cast(_player, 0)
+	_check(_player.get(&"_state") == GUARDING, "la Riposte part pendant le vol")
+	await _wait_until(func() -> bool: return _shields().is_empty(), 4.0)
+	await _wait(1.2)
+	_check(_has_shield() and _foe_lost(foe) == WEAPON, "le bouclier retrouve un joueur qui a bougé")
+	_check(_player.get(&"current_target") == null, "lancer ne fait pas courir vers l'ennemi")
+
+
+func _test_throw_target_disappears() -> void:
+	for has_other: bool in [true, false]:
+		var foe: Node3D = await _spawn_warrior_duel(LORD, 5.5, true)
+		var other: Node3D = await _add_foe(LORD, Vector3(3.0, 0.0, -5.0)) if has_other else null
+		_player.get(&"selection").call(&"select", _health(foe))
+		_cast(_player, 3)
+		await _wait(0.05)
+		foe.free()
+		await _wait_until(func() -> bool: return _shields().is_empty(), 4.0)
+		_check(_has_shield() and (other == null or _foe_lost(other) == WEAPON), "cible disparue en vol (autre ennemi : %s)" % has_other)
+
+
+func _test_throw_player_dies() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 5.5, true)
+	_player.get(&"selection").call(&"select", _health(foe))
+	_cast(_player, 3)
+	await _wait(0.05)
+	_state.set(&"is_dead", true)
+	_player.call(&"_on_player_died")
+	await _wait(0.6)
+	_check(_foe_lost(foe) == 0 and _shields().is_empty(), "mourir arrête le bouclier (%d)" % _foe_lost(foe))
+	_state.set(&"is_dead", false)
+
+
+func _test_throw_sp_change() -> void:
+	for sp: String in [MAGE_SP, ""]:
+		var foe: Node3D = await _spawn_warrior_duel(LORD, 5.5, true)
+		_player.get(&"selection").call(&"select", _health(foe))
+		_cast(_player, 3)
+		await _wait(0.05)
+		if sp.is_empty():
+			_sps.call(&"deactivate_sp")
+		else:
+			_activate(sp)
+		_check(not _has_shield(), "changer de SP en vol ne crée pas un deuxième bouclier")
+		await _wait_until(func() -> bool: return _shields().is_empty(), 4.0)
+		_check(_foe_lost(foe) == WEAPON, "changer de SP ne change pas un bouclier lancé (%d)" % _foe_lost(foe))
+		_check(_has_shield() == sp.is_empty(), "au retour, seul un porteur de bouclier le reprend (%s)" % sp)
+
+
+func _test_throw_keys() -> void:
+	var foe: Node3D = await _spawn_warrior_duel(LORD, 5.5, true)
+	_player.get(&"selection").call(&"select", _health(foe))
+	_state.set(&"current_potions", 3)
+	_state.set(&"current_hp", 10)
+	await _press(KEY_3)
+	await _wait(0.05)
+	_check(_shields().size() == 1 and _state.get(&"current_potions") == 3, "3 lance le bouclier, sans boire")
+	await _press(KEY_4)
+	_check(_state.get(&"current_potions") == 2, "4 boit une potion")
+
+
 # ── Enchaînement ─────────────────────────────────────────
 
 ## Une touche pressée pendant le contre-coup, ou juste avant la fin d'une recharge, n'est pas perdue.
@@ -467,6 +614,32 @@ func _add_foe(scene_path: String, at: Vector3) -> Node3D:
 	for i: int in 2:
 		await physics_frame
 	return foe
+
+
+func _add_wall(at: Vector3, size: Vector3) -> StaticBody3D:
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = size
+	wall.add_child(shape)
+	wall.position = at
+	_world.add_child(wall)
+	for i: int in 2:
+		await physics_frame
+	return wall
+
+
+func _shields() -> Array[Node]:
+	return _world.find_children("*", "ThrownShield", true, false)
+
+
+func _aim_at(foe: Node3D) -> void:
+	var event := InputEventMouseMotion.new()
+	var camera: Camera3D = _player.get(&"camera")
+	event.position = root.get_final_transform() * camera.unproject_position(foe.global_position)
+	event.global_position = event.position
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 func _glows() -> int:

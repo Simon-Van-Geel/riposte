@@ -4,7 +4,7 @@
 > **À mettre à jour dans chaque pull request ou commit direct** qui change l'avancement, l'architecture ou une façon de travailler.
 > Les règles du jeu sont dans [GDD.md](GDD.md), le jeu terminé visé dans [VISION.md](VISION.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 23/12/2026** (Guerrier de base).
+**Dernière mise à jour : 24/12/2026** (Lancer de bouclier).
 
 ## 1. Où en est le projet
 
@@ -19,7 +19,7 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 | 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
 | Base de code | ✅ fait | Compétences, ménage, puis base commune des ennemis et des boss, sans changement en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md) |
 | 7.1 Guerrier de base | ✅ fait | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Joué et approuvé, [Tourbillon refait](superpowers/specs/2026-12-23-tourbillon-design.md) compris. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) |
-| **7.2 SP 1 du Guerrier** | 🔶 **trois compétences en jeu**, quatrième à choisir | Riposte renforcée qui met à terre, Exécution, Coup de bouclier. [Conception](superpowers/specs/2026-12-23-guerrier-sp1-design.md) et mesures. Reste : quatrième compétence, à choisir après avoir joué (idée préférée : bouclier lancé qui rebondit), puis deux variantes par compétence et système d'amélioration |
+| **7.2 SP 1 du Guerrier** | 🔶 **quatre compétences en jeu**, variantes à concevoir | Riposte renforcée qui met à terre, Exécution, Coup de bouclier, [Lancer de bouclier](superpowers/specs/2026-12-24-lancer-bouclier-design.md) à essayer en jeu. [Conception](superpowers/specs/2026-12-23-guerrier-sp1-design.md) et mesures. Reste : deux variantes par compétence et système d'amélioration |
 | Sélection de l'ennemi | ✅ fait | Le premier clic sélectionne, le deuxième ou la touche A attaque. Barre en haut avec une croix, attaque reprise à l'arrêt. [Conception](superpowers/specs/2026-12-23-selection-design.md) |
 | 7.3 SP 2, puis SP 3 du Guerrier | ⬜ prévu | Épéiste agile, puis tourbillon. Plus gros groupes d'ennemis pour la SP 3 |
 | 7.4 Choix de la première SP | ⬜ prévu | Choix orienté après le premier boss, les deux autres SP à débloquer ensuite |
@@ -34,7 +34,6 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 
 Analyse du code faite le 22/12/2026. Conclusion : garder cette base, ne pas repartir de zéro.
 
-- **Touches** : avec quatre compétences par SP, la touche 3 sera prise et la potion devra en changer (`SLOT_KEYS` et `POTION_KEYS` dans `player.gd`). La barre à l'écran s'adapte déjà.
 - **Effets sur les ennemis** : ralentir, étourdir ou empoisonner n'existe pas encore. À écrire une seule fois dans `base_enemy.gd`, quand une compétence validée en aura besoin.
 - **Quêtes** : uniquement « vaincre X ennemis », avec une chaîne écrite à la main pour chaque étage. Il manque d'autres objectifs et les dialogues.
 - **Sauvegardes** : conseil, à valider : repartir de zéro quand les voies arriveront, au lieu de convertir les parties du test technique. Il faudra alors adapter la règle d'[AGENTS.md](../AGENTS.md#sauvegardes).
@@ -80,6 +79,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Mise à terre d'un ennemi | `knock_down()` dans `entities/enemies/base_enemy.gd`, `knockdown_resistance` dans la scène de l'ennemi |
 | Exécution : élan, impact, éclat de la lame | `combat/skills/execution_skill.gd`, `blade_glow.gd`, `begin_cast()` dans `entities/player/player.gd` |
 | Coup de bouclier : bond et fragilisation | `combat/skills/shield_bash_skill.gd` |
+| Lancer de bouclier : vol, rebonds, retour en main | `combat/thrown_shield.gd`, `combat/skills/shield_throw_skill.gd` |
 | Défense propre à une spécialisation | `defense_skill` dans `resources/sp_data.gd` |
 | Enchaînement des coups et réglage de chaque coup | `combat/combo_tracker.gd`, `resources/attack_step.gd`, `data/attacks/` |
 | Arme en main et sa couleur, bouclier | `combat/held_sword.gd`, `combat/held_shield.gd` |

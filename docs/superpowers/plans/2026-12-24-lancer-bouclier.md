@@ -22,10 +22,10 @@
 
 ## Paliers
 
-- [ ] Exécution : seulement l'ennemi sélectionné
-- [ ] Lancer de bouclier et touches, tests écrits d'abord
-- [ ] Vérification à l'écran
-- [ ] Documentation, tous les scripts
+- [x] Exécution : seulement l'ennemi sélectionné
+- [x] Lancer de bouclier et touches, tests écrits d'abord
+- [x] Vérification à l'écran
+- [x] Documentation, tous les scripts
 
 ## À surveiller
 

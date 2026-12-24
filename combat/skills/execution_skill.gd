@@ -21,8 +21,12 @@ var _has_hit: bool = false
 var _glow: BladeGlow = null
 
 
+## Un ennemi sélectionné mais trop loin n'est pas remplacé par celui sous le curseur.
 func get_blocker() -> String:
 	_target = skills.find_target(skill.dash_distance)
+	var selected: HealthComponent = player.get_selected_health()
+	if selected != null and _target != selected:
+		_target = null
 	return "aucune cible à portée" if _target == null else ""
 
 

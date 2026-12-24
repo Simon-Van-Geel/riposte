@@ -410,9 +410,9 @@ func _test_base_skills_without_sp() -> void:
 
 func _test_sp_replaces_base_skills() -> void:
 	var player: Node3D = await _spawn_player()
-	for expected: Array in [[WARRIOR, "execution", "coup_bouclier"], [MAGE, "boule_arcane", "transfert"], [ASSASSIN, "pas_ombre", "marque"]]:
+	for expected: Array in [[WARRIOR, "execution", "coup_bouclier", "lancer_bouclier"], [MAGE, "boule_arcane", "transfert"], [ASSASSIN, "pas_ombre", "marque"]]:
 		_activate(expected[0])
-		_check(_skill_ids(player) == ["riposte", expected[1], expected[2]],
+		_check(_skill_ids(player) == ["riposte"] + expected.slice(1),
 			"%s : ses compétences, et la Riposte sur Espace (%s)" % [expected[0], _skill_ids(player)])
 	_sps.call(&"deactivate_sp")
 	_check(_skill_ids(player) == ["riposte", "charge", "tourbillon"], "les compétences de base reviennent sans SP")

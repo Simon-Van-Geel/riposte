@@ -20,6 +20,7 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 	SkillData.SkillType.RIPOSTE: preload("res://combat/skills/riposte_skill.gd"),
 	SkillData.SkillType.EXECUTION: preload("res://combat/skills/execution_skill.gd"),
 	SkillData.SkillType.SHIELD_BASH: preload("res://combat/skills/shield_bash_skill.gd"),
+	SkillData.SkillType.SHIELD_THROW: preload("res://combat/skills/shield_throw_skill.gd"),
 }
 
 @export_group("Classe de base")
@@ -29,6 +30,8 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 @export var base_skills: Array[SkillData] = []
 
 @export_group("Visée et impact")
+## Calque des murs, qui arrêtent un bouclier lancé.
+@export_flags_3d_physics var wall_mask: int = 1
 
 ## Un ennemi à cette distance du curseur compte comme visé.
 @export var aim_radius: float = 1.5
@@ -62,7 +65,7 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 @export_group("SP Guerrier")
 ## Élan, impact et secousse de l'Exécution. Les dégâts viennent de la compétence.
 @export var execution_attack: AttackStep
-## Impact du Coup de bouclier, au bout du bond.
+## Impact du Coup de bouclier, au bout du bond. Sert aussi de geste au Lancer de bouclier.
 @export var bash_attack: AttackStep
 
 @onready var player: PlayerController = get_parent() as PlayerController
@@ -212,6 +215,12 @@ func _find_enemy_at_cursor(screen_pos: Vector2) -> HealthComponent:
 			nearest = health
 			nearest_distance = distance
 	return nearest
+
+
+## Vrai si aucun mur ne sépare les deux points.
+func has_line_of_sight(from: Vector3, to: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(from, to, wall_mask)
+	return player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 ## Point sous le curseur, à la hauteur du joueur. [code]null[/code] si le curseur vise le ciel.

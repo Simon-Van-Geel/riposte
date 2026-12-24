@@ -19,8 +19,8 @@ Télécharge la dernière version Windows dans les [releases](https://github.com
 | Clic gauche ou droit | Se déplacer, sélectionner un ennemi |
 | A, ou un deuxième clic | Attaquer l'ennemi sélectionné |
 | Espace | Riposte : bloquer le prochain coup et le rendre |
-| 1, 2 | Compétences : Charge et Tourbillon, ou celles de la spécialisation active |
-| 3 | Boire une potion |
+| 1, 2, 3 | Compétences : Charge et Tourbillon, ou celles de la spécialisation active |
+| 4 | Boire une potion |
 | R | Changer de spécialisation (SP) |
 | T | Activer ou désactiver la spécialisation |
 | E | Interagir |

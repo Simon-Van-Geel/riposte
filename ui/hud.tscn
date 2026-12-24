@@ -231,7 +231,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="PotionLabel" type="Label" parent="RootControl/PotionPanel" unique_id=1092012400]
 layout_mode = 2
-text = "Potions [3] : 3/3"
+text = "Potions [4] : 3/3"
 vertical_alignment = 1
 
 [node name="QuestPanel" type="PanelContainer" parent="RootControl" unique_id=1853400029]

@@ -47,8 +47,8 @@ const LEVEL_UP_COLOR: Color = Color("#ffd65c")
 const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage.tscn")
 const FLOATING_TEXT_HEIGHT: float = 2.0
 ## Touches de chaque emplacement de compétence, dans l'ordre de la barre.
-const SLOT_KEYS: Array[Array] = [[KEY_SPACE], [KEY_1, KEY_KP_1], [KEY_2, KEY_KP_2]]
-const POTION_KEYS: Array[Key] = [KEY_3, KEY_KP_3]
+const SLOT_KEYS: Array[Array] = [[KEY_SPACE], [KEY_1, KEY_KP_1], [KEY_2, KEY_KP_2], [KEY_3, KEY_KP_3]]
+const POTION_KEYS: Array[Key] = [KEY_4, KEY_KP_4]
 ## Attaquer l'ennemi sélectionné.
 const ATTACK_KEY: Key = KEY_A
 
