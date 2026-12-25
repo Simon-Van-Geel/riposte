@@ -8,6 +8,7 @@ quest_id = "chasse_brutes"
 title = "Purge des Brutes"
 description = "Élimine 3 Brutes dans les profondeurs du donjon."
 target_id = "brute"
+target_name = "Orc"
 required_amount = 3
 reward_sp_id = "sp_mage"
 reward_mineral_amount = 5

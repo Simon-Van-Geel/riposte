@@ -4,7 +4,7 @@
 > **À mettre à jour dans chaque pull request ou commit direct** qui change l'avancement, l'architecture ou une façon de travailler.
 > Les règles du jeu sont dans [GDD.md](GDD.md), le jeu terminé visé dans [VISION.md](VISION.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 24/12/2026** (Lancer de bouclier).
+**Dernière mise à jour : 25/12/2026** (défauts du monde corrigés).
 
 ## 1. Où en est le projet
 
@@ -46,8 +46,7 @@ Analyse du code faite le 22/12/2026. Conclusion : garder cette base, ne pas repa
 ### Défauts connus
 
 - La description de la quête des shrooms annonce 7 ennemis, le jeu en demande 5.
-- Au village, les zones du Maître des Quêtes et du forgeron se chevauchent. Entre les deux, E améliore l'arme au lieu de parler.
-- Vaincre le Seigneur Squelette débloque l'étage 3, qui n'existe pas encore. Son portail ramène au village.
+- Vaincre le Seigneur Squelette débloque l'étage 3, qui n'existe pas encore : un message le dit, et le portail ramène au village. Le message normal revient seul dès que l'étage 3 est ajouté à `GameData`.
 
 ## 2. Carte du code
 

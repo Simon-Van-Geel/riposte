@@ -9,6 +9,7 @@ title = "Tuez des orcs"
 description = "Eliminez 3 orcs dans le donjon."
 prerequisite_quest_id = "quest_f1_mushnub"
 target_id = "brute"
+target_name = "Orc"
 required_amount = 3
 reward_sp_id = "sp_guerrier"
 reward_gold = 80

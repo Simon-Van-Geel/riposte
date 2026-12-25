@@ -25,6 +25,9 @@ extends Resource
 ## Identifier of the target to eliminate (matches Enemy.enemy_id).
 @export var target_id: String = ""
 
+## Nom de la cible montré au joueur, le même que dans la scène de l'ennemi.
+@export var target_name: String = ""
+
 ## Number of kills required to complete this quest.
 @export_range(1, 9999, 1) var required_amount: int = 1
 

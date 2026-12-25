@@ -59,6 +59,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - La roulade d'esquive et son orientation aux flèches.
 
 ### Corrigé
+- Au village, entre le Maître des Quêtes et le forgeron, seul le plus proche répond à la touche E.
+- Le suivi de quête affiche le nom de l'ennemi, pas son identifiant (« Squelette mage » au lieu de `skeleton_mage`).
+- Vaincre le Seigneur Squelette n'annonce plus un étage 3 qui n'existe pas encore.
 - La spécialisation active est conservée au chargement de la partie.
 - Le nom du Seigneur Squelette s'affiche sans crochet en trop.
 - Un ennemi en train de frapper ne touche plus le joueur pendant la pause.

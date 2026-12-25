@@ -8,6 +8,7 @@ quest_id = "chasse_mannequin"
 title = "Chasse aux mannequins"
 description = "Élimine 1 mannequin dans la zone de test."
 target_id = "mannequin"
+target_name = "Mannequin"
 required_amount = 1
 reward_sp_id = "sp_guerrier"
 reward_mineral_amount = 2
