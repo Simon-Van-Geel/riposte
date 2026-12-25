@@ -59,9 +59,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - La roulade d'esquive et son orientation aux flèches.
 
 ### Corrigé
-- Une coupure pendant la sauvegarde ne fait plus perdre la partie : la sauvegarde précédente est gardée et reprise si la dernière est illisible.
 - La spécialisation active est conservée au chargement de la partie.
 - Le nom du Seigneur Squelette s'affiche sans crochet en trop.
+- Une coupure pendant la sauvegarde ne fait plus perdre la partie : la sauvegarde précédente est gardée et reprise si la dernière est illisible.
 - Un ennemi en train de frapper ne touche plus le joueur pendant la pause.
 - Le projectile du Mage ne disparaît plus pendant la pause.
 
