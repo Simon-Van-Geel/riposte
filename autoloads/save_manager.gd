@@ -10,6 +10,10 @@ signal game_loaded()
 
 # ── Constants ────────────────────────────────────────────
 const SAVE_PATH: String = "user://savegame.save"
+## Sauvegarde précédente, reprise si la dernière est illisible.
+const BACKUP_PATH: String = "user://savegame.save.bak"
+## Écriture en cours, qui ne remplace la sauvegarde qu'une fois complète.
+const TEMP_PATH: String = "user://savegame.save.tmp"
 const SAVE_VERSION: int = 2
 const DEFAULT_SCENE_PATH: String = "res://scenes/village.tscn"
 ## Scene paths written by v0.1 saves, mapped to their current location.
@@ -77,9 +81,9 @@ func get_last_scene_path() -> String:
 	return sanitize_scene_path(last_scene_path)
 
 
-## Returns [code]true[/code] if a local save file currently exists on disk.
+## Returns [code]true[/code] if a local save file, or its backup, currently exists on disk.
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	return FileAccess.file_exists(SAVE_PATH) or FileAccess.file_exists(BACKUP_PATH)
 
 
 ## Sets the Music bus linear volume clamped between 0.0 and 1.0.
@@ -146,22 +150,7 @@ func save_game() -> void:
 	_preserve_audio_settings()
 
 	var json_text: String = JSON.stringify(data, "\t")
-	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if file == null:
-		push_error("[SaveManager] Impossible d'ouvrir '%s' en écriture (erreur %d)." % [
-			SAVE_PATH,
-			FileAccess.get_open_error(),
-		])
-		return
-
-	file.store_string(json_text)
-	var write_err: Error = file.get_error()
-	file.close()
-	if write_err != OK:
-		push_error("[SaveManager] Erreur d'écriture dans '%s' (erreur %d)." % [
-			SAVE_PATH,
-			write_err,
-		])
+	if not _write_save_file(json_text):
 		return
 
 	print("[SaveManager] Partie sauvegardée (%s)." % SAVE_PATH)
@@ -170,39 +159,18 @@ func save_game() -> void:
 
 ## Loads the save file if present and restores all Autoload states safely.
 func load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not has_save():
 		last_scene_path = DEFAULT_SCENE_PATH
 		return false
 
-	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if file == null:
-		push_warning("[SaveManager] Impossible d'ouvrir '%s' en lecture (erreur %d) — nouvelle partie." % [
-			SAVE_PATH,
-			FileAccess.get_open_error(),
-		])
-		last_scene_path = DEFAULT_SCENE_PATH
-		return false
-
-	var content: String = file.get_as_text()
-	file.close()
-
-	if content.strip_edges().is_empty():
-		push_warning("[SaveManager] Fichier de sauvegarde vide (%s) — nouvelle partie." % SAVE_PATH)
-		last_scene_path = DEFAULT_SCENE_PATH
-		return false
-
-	var json: JSON = JSON.new()
-	var parse_err: Error = json.parse(content)
-	if parse_err != OK or not (json.data is Dictionary):
-		push_warning("[SaveManager] Sauvegarde corrompue (%s) ligne %d : %s — nouvelle partie." % [
-			SAVE_PATH,
-			json.get_error_line(),
-			json.get_error_message(),
-		])
-		last_scene_path = DEFAULT_SCENE_PATH
-		return false
-
-	var data: Dictionary = json.data as Dictionary
+	var data: Dictionary = _read_save_file(SAVE_PATH)
+	if data.is_empty():
+		data = _read_save_file(BACKUP_PATH)
+		if data.is_empty():
+			push_warning("[SaveManager] Aucune sauvegarde lisible — nouvelle partie.")
+			last_scene_path = DEFAULT_SCENE_PATH
+			return false
+		push_warning("[SaveManager] Sauvegarde illisible — reprise de la copie de secours.")
 
 	var raw_scene: Variant = data.get(
 		"scene_path",
@@ -239,20 +207,23 @@ func load_game() -> bool:
 	return true
 
 
-## Deletes the local save file if it exists (preserves user://settings.cfg audio settings).
+## Deletes the local save file and its backup if they exist (preserves user://settings.cfg audio settings).
 func delete_save() -> void:
 	last_scene_path = DEFAULT_SCENE_PATH
 	owned_weapon_ids.clear()
 
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not has_save():
 		print("[SaveManager] Aucune sauvegarde à supprimer (%s)." % SAVE_PATH)
 		return
 
-	var err: Error = DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
-	if err == OK:
-		print("[SaveManager] Sauvegarde supprimée (%s)." % SAVE_PATH)
-	else:
-		push_warning("[SaveManager] Échec de suppression de '%s' (erreur %d)." % [SAVE_PATH, err])
+	for path: String in [SAVE_PATH, BACKUP_PATH, TEMP_PATH]:
+		if not FileAccess.file_exists(path):
+			continue
+		var err: Error = DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		if err == OK:
+			print("[SaveManager] Sauvegarde supprimée (%s)." % path)
+		else:
+			push_warning("[SaveManager] Échec de suppression de '%s' (erreur %d)." % [path, err])
 
 
 ## Resets all in-memory progression for a New Game and removes any existing save file.
@@ -288,6 +259,54 @@ func reset_save() -> void:
 
 	print("[SaveManager] État réinitialisé pour une nouvelle partie.")
 	game_loaded.emit()
+
+
+# ── Fichiers ─────────────────────────────────────────────
+
+## Écrit à côté, puis remplace : une coupure laisse toujours une sauvegarde complète.
+func _write_save_file(json_text: String) -> bool:
+	var file: FileAccess = FileAccess.open(TEMP_PATH, FileAccess.WRITE)
+	if file == null:
+		push_error("[SaveManager] Impossible d'ouvrir '%s' en écriture (erreur %d)." % [
+			TEMP_PATH,
+			FileAccess.get_open_error(),
+		])
+		return false
+
+	file.store_string(json_text)
+	file.flush()
+	var write_err: Error = file.get_error()
+	file.close()
+	if write_err != OK:
+		push_error("[SaveManager] Erreur d'écriture dans '%s' (erreur %d)." % [TEMP_PATH, write_err])
+		return false
+
+	# Une sauvegarde abîmée ne doit pas écraser une bonne copie de secours.
+	if not _read_save_file(SAVE_PATH).is_empty():
+		_move_file(SAVE_PATH, BACKUP_PATH)
+	return _move_file(TEMP_PATH, SAVE_PATH)
+
+
+func _move_file(from: String, to: String) -> bool:
+	var err: Error = DirAccess.rename_absolute(ProjectSettings.globalize_path(from), ProjectSettings.globalize_path(to))
+	if err != OK:
+		push_error("[SaveManager] Impossible de renommer '%s' en '%s' (erreur %d)." % [from, to, err])
+	return err == OK
+
+
+## Contenu de la sauvegarde, vide si elle est absente ou illisible.
+func _read_save_file(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var json: JSON = JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not (json.data is Dictionary):
+		push_warning("[SaveManager] Fichier illisible (%s) ligne %d : %s." % [
+			path,
+			json.get_error_line(),
+			json.get_error_message(),
+		])
+		return {}
+	return json.data as Dictionary
 
 
 # ── Serialization helpers ────────────────────────────────

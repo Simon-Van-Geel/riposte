@@ -102,7 +102,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Barre de l'ennemi sélectionné | `ui/target_panel.gd` |
 | Réglages de volume des deux menus | `ui/audio_settings_panel.gd` |
 | Message « étage débloqué » | `ui/floor_unlock_banner.gd` |
-| Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
+| Sauvegarde, copie de secours (`savegame.save.bak`) et reprise des anciennes parties | `autoloads/save_manager.gd` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
 | Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd`, `tools/test_enemies.gd`, `tools/test_riposte.gd`, `tools/test_warrior_sp.gd`, `tools/test_selection.gd` |
 
@@ -130,6 +130,7 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour en même 
 - **`uid` et `path`** : dans une scène, Godot suit l'`uid` avant le chemin. Après un remplacement de fichier à la main, l'ancien fichier peut continuer à se charger.
 - **Os oubliés par une animation** : `Running_A` et `Walking_A` n'indiquent pas l'os racine. Sans `deterministic` sur l'`AnimationPlayer`, il garde l'angle de l'animation d'avant, et le personnage court de travers après un geste qui tourne. Le réglage est actif sur le joueur, pas sur les ennemis.
 - **La vraie sauvegarde** : lancer le jeu ou un test utilise `%APPDATA%\Godot\app_userdata\JeuTest`. Pour tester, donne à Godot une variable `APPDATA` temporaire.
+- **Effacer une partie à la main** : supprime `savegame.save` et `savegame.save.bak`, sinon la copie de secours est reprise.
 - **Ctrl + Suppr** supprime la sauvegarde en jeu, sans confirmation.
 - **Anciennes quêtes** : `test_mannequin` et `quest_brutes` ne font plus partie des chaînes d'étage, mais restent chargées par `GameData` (`LEGACY_QUEST_PATHS`). Vérifie les sauvegardes avant de les retirer.
 - **`enemy_spawner.tscn` n'est utilisé dans aucun étage** : les ennemis sont placés à la main et reviennent quand on recharge la scène.
