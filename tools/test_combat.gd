@@ -64,6 +64,7 @@ func _run_tests() -> void:
 	await _test_killing_hit_advances()
 	await _test_weapon_change_resets()
 	await _test_run_animation_after_hit()
+	await _test_footsteps()
 	await _test_weapon_change_during_windup()
 	await _test_retarget_during_windup()
 	await _test_target_leaves_during_windup()
@@ -251,6 +252,24 @@ func _test_run_animation_after_hit() -> void:
 	var anim_player: AnimationPlayer = player.get(&"anim_player")
 	_check(anim_player.current_animation == "Running_A",
 		"course sans glisser après un coup : %s" % anim_player.current_animation)
+
+
+## Un pas à chaque pied posé : deux par cycle de course, aucun à l'arrêt.
+func _test_footsteps() -> void:
+	var player: Node3D = await _spawn_player()
+	var played: Dictionary = root.get_node("AudioManager").get(&"_last_play_msec")
+	played.erase("footstep")
+	for i: int in 60:
+		await physics_frame
+	_check(not played.has("footstep"), "aucun pas à l'arrêt")
+
+	var steps: int = 0
+	player.call(&"move_to", player.global_position + Vector3(11.0, 0.0, 0.0))
+	for i: int in 96:
+		await physics_frame
+		if played.erase("footstep"):
+			steps += 1
+	_check(steps == 4, "quatre pas en 1,6 s de course (%d)" % steps)
 
 
 func _test_weapon_change_during_windup() -> void:

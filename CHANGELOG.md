@@ -5,6 +5,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Modifié
+- Le mage squelette et le Seigneur Squelette tendent la main pour lancer un sort, avec une vraie animation de sort.
 - La potion passe de la touche 3 à la touche 4.
 - Exécution : si l'ennemi sélectionné est trop loin, elle ne frappe plus celui sous le curseur à sa place.
 - Les compétences ciblées visent d'abord l'ennemi sélectionné, puis celui sous le curseur.
@@ -27,6 +28,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Origine et licence CC0 de tous les assets vérifiées.
 
 ### Ajouté
+- Bruits de pas du joueur, calés sur ses pieds, et son à la mort des ennemis.
 - Lancer de bouclier (Guerrier), sur la touche 3 : le bouclier touche l'ennemi visé, puis rebondit jusqu'à trois fois avant de revenir en main.
 - Sélection : un premier clic sélectionne un ennemi sans l'attaquer, un deuxième l'attaque. Il reste sélectionné, même quand on s'éloigne. Sa barre de vie s'affiche en haut, avec une croix pour le désélectionner, et un anneau blanc l'entoure.
 - Touche A : attaquer l'ennemi sélectionné, sans viser.

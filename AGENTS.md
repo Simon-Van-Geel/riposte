@@ -98,5 +98,4 @@ La v0.1 contient le village, les étages 1 et 2, deux boss, les quêtes, le forg
 
 Points ouverts :
 
-- Le sort du mage squelette utilise encore l'animation provisoire `Throw`.
-- Il n'existe pas d'emplacement audio pour les pas ni pour la mort.
+- La mort du joueur n'a pas encore de son : l'emplacement `player_death` de la bibliothèque audio est vide.

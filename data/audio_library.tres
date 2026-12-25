@@ -22,6 +22,8 @@
 [ext_resource type="AudioStream" uid="uid://6q37m25rqpgu" path="res://assets/audio/world/pluck_002.ogg" id="13_fountain_heal"]
 [ext_resource type="AudioStream" uid="uid://doic17wghk0cm" path="res://assets/audio/ui/click_001.ogg" id="14_ui_click"]
 [ext_resource type="AudioStream" uid="uid://djl5j8ss28kiw" path="res://assets/audio/ui/confirmation_002.ogg" id="15_level_up"]
+[ext_resource type="AudioStream" path="res://assets/audio/combat/break.ogg" id="17_enemy_death"]
+[ext_resource type="AudioStream" path="res://data/footsteps.tres" id="18_footstep"]
 
 [resource]
 script = ExtResource("1_audio_library")
@@ -31,6 +33,7 @@ player_hurt = ExtResource("3_player_hurt")
 boss_slam = ExtResource("4_boss_slam")
 guard = ExtResource("5_guard")
 guard_block = ExtResource("16_guard_block")
+enemy_death = ExtResource("17_enemy_death")
 skill_aoe = ExtResource("6_skill_aoe")
 skill_dash = ExtResource("7_skill_dash")
 skill_projectile = ExtResource("8_skill_projectile")
@@ -41,6 +44,7 @@ potion_drink = ExtResource("12_potion_drink")
 fountain_heal = ExtResource("13_fountain_heal")
 ui_click = ExtResource("14_ui_click")
 level_up = ExtResource("15_level_up")
+footstep = ExtResource("18_footstep")
 music_menu = ExtResource("9_ooe8d")
 music_village = ExtResource("10_axpk2")
 music_floor_1 = ExtResource("8_doa36")
