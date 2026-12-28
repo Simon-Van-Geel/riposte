@@ -11,6 +11,7 @@ const DOWN_TIME: float = 2.5
 const RISE_TIME: float = 0.4
 ## Épée de départ avec le bonus de la SP : 15 × 1,5.
 const WEAPON: int = 23
+const RECHARGED: String = "Rechargée !"
 
 
 func _run_tests() -> void:
@@ -53,6 +54,13 @@ func _run_tests() -> void:
 	await _test_bash_player_dies()
 
 	await _test_execution_ignores_cursor()
+
+	await _test_sentence_recharges()
+	await _test_sentence_keeps_cooldown()
+	await _test_base_execution_never_recharges()
+	await _test_sentence_target_dies_meanwhile()
+	await _test_sentence_twice_in_a_row()
+	await _test_variant_change_keeps_cooldown()
 
 	await _test_throw_bounces()
 	await _test_throw_pair()
@@ -439,6 +447,94 @@ func _test_execution_ignores_cursor() -> void:
 	_check(_player.get(&"_state") == CASTING, "sans sélection, elle vise celui sous le curseur")
 
 
+# ── Sentence ─────────────────────────────────────────────
+
+## Tombé avant ou pendant l'élan : seul l'impact compte.
+func _test_sentence_recharges() -> void:
+	for fall_time: float in [0.0, 0.3]:
+		var foe: Node3D = await _spawn_sentence_duel(WARRIOR, 40)
+		_cast(_player, 1)
+		_check(absf(_cooldown(_player, 1) - 10.0) < 0.05, "Sentence : recharge de 10 s (%.2f)" % _cooldown(_player, 1))
+		await _wait(fall_time)
+		foe.call(&"knock_down", DOWN_TIME)
+		await _wait(0.55 - fall_time)
+		_check(_cooldown(_player, 1) > 9.0, "Sentence : pas rechargée avant l'impact")
+		await _wait_until(func() -> bool: return _is_dead(foe), 0.2)
+		_check(_is_dead(foe) and _cooldown(_player, 1) == 0.0, "tombé à %.1f s, tué à terre : rechargée aussitôt (%.2f)" % [fall_time, _cooldown(_player, 1)])
+		var texts: Array[Node] = _world.get_children().filter(func(node: Node) -> bool: return node is Label3D and node.text == RECHARGED)
+		_check(texts.size() == 1, "le joueur voit qu'elle est rechargée (%s)" % [_label_texts()])
+		_check(texts.size() == 1 and (texts[0] as Node3D).global_position.z > _player.global_position.z + 0.5, "le texte s'écarte du chiffre des dégâts")
+		_forget_variants()
+
+
+func _test_sentence_keeps_cooldown() -> void:
+	# Temps à terre, PV, multiplicateur attendu, cas.
+	for case: Array in [[0.0, 40, 2, "tué debout"], [0.05, 40, 2, "relevé avant l'impact, puis tué"], [DOWN_TIME, 1000, 4, "à terre, il survit"]]:
+		var foe: Node3D = await _spawn_sentence_duel(WARRIOR, case[1])
+		foe.set(&"attack_damage", 0)
+		foe.set_physics_process(true)
+		_cast(_player, 1)
+		if case[0] > 0.0:
+			foe.call(&"knock_down", case[0])
+		var health: Node = _health(foe)
+		await _wait_until(func() -> bool: return int(health.get(&"current_health")) < int(case[1]), 0.8)
+		_check(int(health.get(&"current_health")) == maxi(0, int(case[1]) - WEAPON * int(case[2])), "%s : × %d (%d)" % [case[3], case[2], health.get(&"current_health")])
+		_check(absf(_cooldown(_player, 1) - 9.4) < 0.1, "%s : recharge de 10 s gardée (%.2f)" % [case[3], _cooldown(_player, 1)])
+		_check(not _label_texts().has(RECHARGED), "%s : rien n'est annoncé" % case[3])
+		_forget_variants()
+
+
+func _test_base_execution_never_recharges() -> void:
+	var foe: Node3D = await _spawn_sentence_duel(WARRIOR, 40)
+	_forget_variants()
+	foe.call(&"knock_down", DOWN_TIME)
+	_cast(_player, 1)
+	await _wait_until(func() -> bool: return _is_dead(foe), 0.8)
+	_check(_is_dead(foe) and absf(_cooldown(_player, 1) - 7.4) < 0.1, "Exécution de départ : tuer à terre garde sa recharge de 8 s (%.2f)" % _cooldown(_player, 1))
+	_check(not _label_texts().has(RECHARGED), "Exécution de départ : rien n'est annoncé")
+
+
+func _test_sentence_target_dies_meanwhile() -> void:
+	var foe: Node3D = await _spawn_sentence_duel(WARRIOR, 40)
+	foe.call(&"knock_down", DOWN_TIME)
+	_cast(_player, 1)
+	await _wait(0.3)
+	_health(foe).call(&"take_damage", 99999)
+	await _wait(0.7)
+	_check(_player.get(&"_state") == IDLE and absf(_cooldown(_player, 1) - 9.0) < 0.1, "cible morte d'autre chose pendant l'élan : pas rechargée (%.2f)" % _cooldown(_player, 1))
+	_check(not _label_texts().has(RECHARGED), "cible morte d'autre chose : rien n'est annoncé")
+	_forget_variants()
+
+
+## La touche pressée dès l'impact est retenue jusqu'à la fin du geste.
+func _test_sentence_twice_in_a_row() -> void:
+	var foe: Node3D = await _spawn_sentence_duel(WARRIOR, 40)
+	var other: Node3D = await _add_foe(WARRIOR, Vector3(2.0, 0.0, -1.4))
+	_health(other).set(&"current_health", 40)
+	for grounded: Node3D in [foe, other]:
+		grounded.call(&"knock_down", DOWN_TIME)
+	_aim_at(other)
+	await _press(KEY_1)
+	await _wait_until(func() -> bool: return _is_dead(foe), 0.8)
+	_check(_is_dead(foe) and not _is_dead(other), "deux ennemis à terre : le premier est exécuté")
+	var frames: int = Engine.get_physics_frames()
+	await _press(KEY_1)
+	await _wait_until(func() -> bool: return _is_dead(other), 1.5)
+	_check(_is_dead(other) and _cooldown(_player, 1) == 0.0, "le deuxième aussi, et elle est de nouveau prête (%.2f)" % _cooldown(_player, 1))
+	print("[test_warrior_sp] Sentence : %.2f s entre deux exécutions" % ((Engine.get_physics_frames() - frames) / 60.0))
+	_forget_variants()
+
+
+func _test_variant_change_keeps_cooldown() -> void:
+	await _spawn_sentence_duel(LORD, 2160)
+	_cast(_player, 1)
+	await _wait(1.0)
+	for variant_id: String in ["", "sentence"]:
+		_choose_execution(variant_id)
+		_check(absf(_cooldown(_player, 1) - 9.0) < 0.1, "changer de variante ne vide pas la recharge (« %s », %.2f)" % [variant_id, _cooldown(_player, 1)])
+	_forget_variants()
+
+
 # ── Lancer de bouclier ───────────────────────────────────
 
 func _test_throw_bounces() -> void:
@@ -602,6 +698,31 @@ func _spawn_warrior_duel(scene_path: String, distance: float, is_still: bool = f
 	var foe: Node3D = await _spawn_duel(scene_path, distance, is_still)
 	_activate(WARRIOR_SP)
 	return foe
+
+
+## Ennemi immobile à portée et déjà visé, avec Sentence à la place de l'Exécution.
+func _spawn_sentence_duel(scene_path: String, health: int) -> Node3D:
+	var foe: Node3D = await _spawn_warrior_duel(scene_path, 1.4, true)
+	_health(foe).set(&"max_health", maxi(health, int(_health(foe).get(&"max_health"))))
+	_health(foe).set(&"current_health", health)
+	_choose_execution("sentence")
+	_player.call(&"set_target", foe, _health(foe))
+	return foe
+
+
+func _choose_execution(variant_id: String) -> void:
+	var sp: Resource = _sps.call(&"get_sp", WARRIOR_SP)
+	_sps.call(&"choose_variant", sp, sp.get(&"skills")[0], variant_id)
+
+
+func _forget_variants() -> void:
+	var none: Dictionary[String, String] = {}
+	_sps.call(&"restore_variant_choices", none)
+
+
+## Vrai aussi une fois son corps disparu.
+func _is_dead(foe: Variant) -> bool:
+	return not is_instance_valid(foe) or _health(foe).get(&"current_health") == 0
 
 
 ## Ajoute un ennemi immobile à [param at].

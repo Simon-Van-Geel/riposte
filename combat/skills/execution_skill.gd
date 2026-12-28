@@ -12,6 +12,9 @@ const RANGE_TOLERANCE: float = 0.5
 ## Onde au sol quand l'ennemi est exécuté à terre.
 const SHOCKWAVE_RADIUS: float = 2.2
 const SHOCKWAVE_DURATION: float = 0.35
+## Clair, pour se distinguer du chiffre doré des dégâts.
+const RECHARGE_COLOR: Color = Color(0.75, 0.92, 1.0)
+const RECHARGE_TEXT_OFFSET: float = 1.2
 
 var _target: HealthComponent = null
 var _damage: float = 0.0
@@ -93,6 +96,9 @@ func _strike() -> void:
 	CombatJuice.shake(step.shake if is_grounded else step.shake * 0.6)
 	CombatJuice.hitstop(step.hitstop if is_grounded else step.hitstop * 0.5)
 	print("[Skill] %s : %d dégâts (à terre : %s)" % [skill.skill_name, damage, is_grounded])
+	if is_grounded and skill.recharges_on_grounded_kill and not _is_alive(_target):
+		skills.recharge(skill)
+		_show_recharge(enemy)
 
 
 func _spawn_shockwave(at: Vector3) -> void:
@@ -101,6 +107,15 @@ func _spawn_shockwave(at: Vector3) -> void:
 	wave.global_position = Vector3(at.x, player.ground_height + 0.08, at.z)
 	wave.scale = Vector3(0.2, 1.0, 0.2)
 	AttackVFX.burst(wave, Vector3.ONE, SHOCKWAVE_DURATION)
+
+
+## Du côté opposé à l'ennemi : au-dessus du joueur, le grand chiffre des dégâts le couvrirait.
+func _show_recharge(enemy: Node3D) -> void:
+	var text: FloatingDamage = PlayerController.FLOATING_DAMAGE_SCENE.instantiate()
+	player.get_tree().current_scene.add_child(text)
+	text.global_position = player.global_position + Vector3(0.0, PlayerController.FLOATING_TEXT_HEIGHT, 0.0) \
+		- _get_push_from_player(enemy).normalized() * RECHARGE_TEXT_OFFSET
+	text.show_text("Rechargée !", RECHARGE_COLOR, false)
 
 
 func _fade_glow() -> void:
