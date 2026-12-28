@@ -12,6 +12,8 @@ signal sp_activated(sp: SPData)
 signal sp_deactivated(sp: SPData)
 signal sp_toggled(sp: SPData, is_active: bool)
 signal selected_sp_changed(sp: SPData)
+## Une compétence a changé de version, ou les choix viennent d'être rechargés.
+signal variants_changed
 
 # ── Constants ────────────────────────────────────────────
 const SP_FOLDER: String = "res://data/sps/"
@@ -32,6 +34,8 @@ var selected_sp_index: int = 0
 var active_sp: SPData = null
 ## Cartes gagnées pas encore annoncées : le chargement précède l'écran de jeu.
 var unannounced_sps: Array[SPData] = []
+## Variante choisie pour chaque compétence : "sp_id/skill_id" -> variant_id. Absente : version de départ.
+var _variant_choices: Dictionary[String, String] = {}
 
 
 # ── Lifecycle ────────────────────────────────────────────
@@ -195,6 +199,75 @@ func get_speed_multiplier() -> float:
 	if active_sp != null:
 		return active_sp.speed_multiplier
 	return 1.0
+
+
+# ── Variantes ────────────────────────────────────────────
+
+## Compétences de [param sp] qui ont des variantes, dans l'ordre des touches, défense d'abord.
+func get_skills_with_variants(sp: SPData) -> Array[SkillData]:
+	var result: Array[SkillData] = []
+	if sp == null:
+		return result
+	if not get_variants(sp, sp.defense_skill).is_empty():
+		result.append(sp.defense_skill)
+	for skill: SkillData in sp.skills:
+		if not get_variants(sp, skill).is_empty():
+			result.append(skill)
+	return result
+
+
+## Variantes de [param base_skill], sans la version de départ.
+func get_variants(sp: SPData, base_skill: SkillData) -> Array[SkillData]:
+	var result: Array[SkillData] = []
+	if sp == null or base_skill == null:
+		return result
+	for variant: SkillData in sp.variants:
+		if variant.skill_id == base_skill.skill_id:
+			result.append(variant)
+	return result
+
+
+## Version choisie de [param base_skill], la version de départ d'une compétence de [param sp].
+func get_chosen_skill(sp: SPData, base_skill: SkillData) -> SkillData:
+	if sp == null or base_skill == null or _variant_choices.is_empty():
+		return base_skill
+	return _find_variant(sp, base_skill, _variant_choices.get(_get_variant_key(sp, base_skill), ""))
+
+
+## Choisit une version de [param base_skill]. [param variant_id] vide : la version de départ.
+## Renvoie [code]true[/code] si le choix a changé.
+func choose_variant(sp: SPData, base_skill: SkillData, variant_id: String) -> bool:
+	var chosen: SkillData = _find_variant(sp, base_skill, variant_id)
+	if chosen.variant_id != variant_id or chosen == get_chosen_skill(sp, base_skill):
+		return false
+	if variant_id.is_empty():
+		_variant_choices.erase(_get_variant_key(sp, base_skill))
+	else:
+		_variant_choices[_get_variant_key(sp, base_skill)] = variant_id
+	variants_changed.emit()
+	return true
+
+
+## Copie des choix, à sauvegarder.
+func get_variant_choices() -> Dictionary[String, String]:
+	return _variant_choices.duplicate()
+
+
+## Remplace tous les choix. Une variante qui n'existe plus redevient la version de départ.
+func restore_variant_choices(choices: Dictionary[String, String]) -> void:
+	_variant_choices = choices.duplicate()
+	variants_changed.emit()
+
+
+func _get_variant_key(sp: SPData, base_skill: SkillData) -> String:
+	return "%s/%s" % [sp.sp_id, base_skill.skill_id]
+
+
+func _find_variant(sp: SPData, base_skill: SkillData, variant_id: String) -> SkillData:
+	for variant: SkillData in get_variants(sp, base_skill):
+		if variant.variant_id == variant_id:
+			return variant
+	return base_skill
 
 
 # ── Internals ────────────────────────────────────────────
