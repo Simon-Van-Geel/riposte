@@ -8,7 +8,7 @@
 [ext_resource type="Resource" path="res://data/skills/skill_sentence.tres" id="7_sentence"]
 [ext_resource type="Resource" path="res://data/skills/skill_acharnement.tres" id="8_acharnement"]
 [ext_resource type="Resource" path="res://data/skills/skill_palet.tres" id="9_palet"]
-[ext_resource type="Resource" path="res://data/skills/skill_rappel.tres" id="10_rappel"]
+[ext_resource type="Resource" path="res://data/skills/skill_harpon.tres" id="10_harpon"]
 [ext_resource type="Resource" path="res://data/skills/skill_enclume.tres" id="11_enclume"]
 [ext_resource type="Resource" path="res://data/skills/skill_otage.tres" id="12_otage"]
 
@@ -22,4 +22,4 @@ speed_multiplier = 1.2
 sp_color = Color(1, 0.35, 0.2, 1)
 defense_skill = ExtResource("3_riposte")
 skills = Array[ExtResource("2_skilldata")]([ExtResource("4_execution"), ExtResource("9_palet"), ExtResource("6_lancer")])
-variants = Array[ExtResource("2_skilldata")]([ExtResource("7_sentence"), ExtResource("8_acharnement"), ExtResource("9_palet"), ExtResource("12_otage"), ExtResource("10_rappel"), ExtResource("11_enclume")])
+variants = Array[ExtResource("2_skilldata")]([ExtResource("7_sentence"), ExtResource("8_acharnement"), ExtResource("9_palet"), ExtResource("12_otage"), ExtResource("10_harpon"), ExtResource("11_enclume")])

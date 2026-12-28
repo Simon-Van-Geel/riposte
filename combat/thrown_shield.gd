@@ -47,8 +47,8 @@ var _already_hit: Array[HealthComponent] = []
 
 
 ## Lance le bouclier que [param player] tient en main vers [param target].
-static func throw(player: PlayerController, skill: SkillData, damage: int, target: HealthComponent) -> void:
-	var shield := ThrownShield.new()
+static func throw(player: PlayerController, skill: SkillData, damage: int, target: HealthComponent,
+		shield: ThrownShield = ThrownShield.new()) -> void:
 	shield._player = player
 	shield._skill = skill
 	shield._damage = damage

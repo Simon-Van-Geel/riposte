@@ -19,7 +19,7 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 | 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
 | Base de code | ✅ fait | Compétences, ménage, puis base commune des ennemis et des boss, sans changement en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md) |
 | 7.1 Guerrier de base | ✅ fait | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, Coup de bouclier sur 3, dès le début et sans SP. Joué et approuvé, [Tourbillon refait](superpowers/specs/2026-12-23-tourbillon-design.md) compris. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) |
-| **7.2 SP 1 du Guerrier** | 🔶 **quatre compétences en jeu**, deux choix pour chacune sauf la Riposte, menu sur P | Tout tourne autour de la [cible à terre](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md). Conceptions : [SP](superpowers/specs/2026-12-23-guerrier-sp1-design.md), [Lancer](superpowers/specs/2026-12-24-lancer-bouclier-design.md), [Sentence](superpowers/specs/2026-12-28-variantes-guerrier-design.md), [Rappel](superpowers/specs/2026-12-28-variantes-bouclier-design.md). Reste : juger Acharnement, Palet, Otage et Enclume en jeu, puis Harpon et le système d'amélioration |
+| **7.2 SP 1 du Guerrier** | 🔶 **quatre compétences en jeu**, deux choix pour chacune sauf la Riposte, menu sur P | Tout tourne autour de la [cible à terre](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md). Conceptions : [SP](superpowers/specs/2026-12-23-guerrier-sp1-design.md), [Lancer](superpowers/specs/2026-12-24-lancer-bouclier-design.md), [Sentence](superpowers/specs/2026-12-28-variantes-guerrier-design.md), [Rappel](superpowers/specs/2026-12-28-variantes-bouclier-design.md). Les deux choix prévus pour chaque touche sont en jeu. Reste : juger Harpon, Acharnement, Palet et Enclume en jeu, puis le système d'amélioration |
 | Sélection de l'ennemi | ✅ fait | Le premier clic sélectionne, le deuxième ou la touche A attaque. Barre en haut avec une croix, attaque reprise à l'arrêt. [Conception](superpowers/specs/2026-12-23-selection-design.md) |
 | 7.3 SP 2, puis SP 3 du Guerrier | ⬜ prévu | Épéiste agile, puis tourbillon. Plus gros groupes d'ennemis pour la SP 3 |
 | 7.4 Choix de la première SP | ⬜ prévu | Choix orienté après le premier boss, les deux autres SP à débloquer ensuite |
@@ -84,9 +84,10 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Otage : prise sur place, coups pris à la place du joueur, force de la poussée | `combat/skills/hostage_skill.gd`, `hostage_arc.gd` (zone au sol). Base commune avec Palet : `ground_bash_skill.gd` |
 | Ennemi tenu | `seize()`, `show_blow()` et `release()` dans `entities/enemies/base_enemy.gd` |
 | Coup pris par quelqu'un d'autre | `interceptor` dans `combat/health_component.gd` |
+| Harpon : accroche, corde et traction | `combat/skills/harpoon_skill.gd`, `combat/harpoon_shield.gd` (hérite du bouclier lancé), `combat/ground_slide.gd` (glissade commune avec Palet) |
 | Enclume : bouclier qui retombe | `combat/skills/shield_anvil_skill.gd`, `combat/falling_shield.gd` |
 | Viser un ennemi à terre | `find_grounded_target()` dans `entities/player/player_skills.gd` |
-| Lancer de bouclier : vol, rebonds, attente et rappel, retour en main | `combat/thrown_shield.gd`, `combat/skills/shield_throw_skill.gd` |
+| Lancer de bouclier : vol, rebonds, attente et rappel (en réserve), retour en main | `combat/thrown_shield.gd`, `combat/skills/shield_throw_skill.gd` |
 | Les deux choix d'une compétence, version utilisée | `variants` dans `resources/sp_data.gd`, section « Variantes » de `autoloads/sp_manager.gd` |
 | Onde de choc de la Riposte (en réserve) | `combat/knockdown_wave.gd` |
 | Défense propre à une spécialisation | `defense_skill` dans `resources/sp_data.gd` |

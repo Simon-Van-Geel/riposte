@@ -23,20 +23,20 @@ Chaque SP du Guerrier prend une seule mécanique : la cible à terre pour la SP 
 
 **En SP, chaque compétence a exactement deux choix**, sans version de départ en plus. Les compétences sans SP sont à part et n'ont rien à choisir. Le choix se fait dans un menu séparé des statistiques, sur la touche P pour l'instant.
 
-**Le Coup de bouclier est une compétence de la classe de base**, sur la touche 3 †, et n'est plus proposé en SP. La touche 2 propose Palet ou Otage. Rappel tient la place de Harpon †.
+**Le Coup de bouclier est une compétence de la classe de base**, sur la touche 3 †, et n'est plus proposé en SP. La touche 2 propose Palet ou Otage. La touche 3 propose Harpon ou Enclume.
 
 ## Idées écartées
 
 - Garde obstinée, Coup chargé, Secousse, Brise-armure et Bouclier planté : de l'optimisation.
 - Rancune, une variante de la Riposte où le joueur choisit qui tombe : la Riposte n'aurait plus de variantes. L'idée reste disponible.
+- Rappel, le bouclier qui attend et revient à travers les ennemis : remplacé par Harpon, gardé en réserve.
 - Percée et Va-et-vient : des déplacements, gardés pour la SP 2. Percée est déjà codée.
 
 ## À décider
 
 1. **Onde de choc** : cette variante de la Riposte est en jeu et Simon l'a trouvée amusante. Que devient-elle si la Riposte n'en a plus ?
 2. **Boss** : trop lourds pour Palet, Otage et Harpon †. Quel effet à la place ?
-3. **Rappel** : Harpon le remplace-t-il, ou garde-t-il aussi le retour à travers un groupe ?
-4. **Lancer de bouclier à rebonds** : il n'est plus proposé, faute de place parmi les deux choix. Le garder pour la SP 3, celle des dégâts de zone ?
+3. **Lancer de bouclier à rebonds** : il n'est plus proposé, faute de place parmi les deux choix. Le garder pour la SP 3, celle des dégâts de zone ?
 
 ## Premier essai
 
@@ -66,3 +66,19 @@ Réglages de départ †, à juger en jouant :
 - **La Riposte reste possible**, mais fait lâcher l'ennemi.
 
 Simon garde cette version après l'avoir jouée, et demande que la réactivation des compétences se voie mieux. Règle retenue pour toutes, dans le [GDD](../../GDD.md#35-lisibilité) : comme dans League of Legends, la case reste allumée et une ligne fait le tour du cadre pour le décompte. Un rappel affiché sous le joueur a été essayé, puis écarté par Simon.
+
+## Harpon
+
+Il prend la place de Rappel sur la touche 3. Les règles complètes sont dans le [GDD](../../GDD.md#51-les-choix-de-la-sp-guerrier).
+
+**Ce que le joueur fait de différent** : Otage le fige sur place et Palet éloigne l'ennemi. Harpon le laisse libre pendant 3 s : il se place, puis tire. Le chemin entre lui et l'ennemi décide qui est percuté.
+
+Réglages de départ †, à juger en jouant :
+
+- **Portée de 10 m** : un mage squelette tire à 9,5 m. Son tir renvoyé le fait tomber loin du joueur, et Harpon est la seule compétence qui va le chercher.
+- **Cloué au sol 3 s** : 2,5 s de chute ne laissaient pas le temps de se placer.
+- **À terre 1,5 s à l'arrivée** : Sentence ou Acharnement peuvent suivre.
+- **Dégâts modestes** : × 1 à l'accroche, à l'arrivée et par ennemi percuté. Palet fait plus mal, Enclume bien plus.
+- **La deuxième pression ne compte qu'une fois l'ennemi accroché** : marteler la touche ne le tire pas trop tôt.
+- **Les percutés s'écartent sur les côtés** : poussés dans le sens de la traction, ils finissaient sur le joueur et le faisaient reculer de plus d'un mètre.
+- **Ennemi debout ou boss** : le bouclier touche et revient. L'effet sur un boss reste à décider.

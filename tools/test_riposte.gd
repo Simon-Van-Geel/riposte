@@ -518,7 +518,7 @@ func _test_wave_not_in_base_version() -> void:
 func _offer_every_version() -> void:
 	var versions: Array[SkillData] = []
 	for file_name: String in ["riposte_renforcee", "onde_de_choc", "execution", "sentence", "acharnement",
-			"coup_bouclier", "percee", "palet", "otage", "lancer_bouclier", "rappel", "enclume"]:
+			"coup_bouclier", "percee", "palet", "otage", "lancer_bouclier", "rappel", "harpon", "enclume"]:
 		versions.append(load("res://data/skills/skill_%s.tres" % file_name))
 	var sp: Resource = _sps.call(&"get_sp", "sp_guerrier")
 	sp.set(&"variants", versions)

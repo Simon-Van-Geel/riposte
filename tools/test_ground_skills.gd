@@ -1,4 +1,5 @@
-## Vérifie les compétences du Guerrier qui se servent d'un ennemi à terre : Acharnement, Palet, Otage et Enclume.
+## Vérifie les compétences du Guerrier qui se servent d'un ennemi à terre : Acharnement, Palet, Otage, Harpon
+## et Enclume.
 ##
 ## Refuse de démarrer si une sauvegarde existe : lance-le avec un APPDATA temporaire.
 ## Usage : godot --headless --fixed-fps 60 --path . --script res://tools/test_ground_skills.gd
@@ -35,12 +36,26 @@ func _run_tests() -> void:
 	await _test_hostage_interrupted()
 	await _test_hostage_stays_on_ground()
 	await _test_hostage_standing_and_boss()
+	await _test_harpoon_hooks()
+	await _test_harpoon_pulls()
+	await _test_harpoon_through_others()
+	await _test_harpoon_clears_the_way()
+	await _test_harpoon_into_wall()
+	await _test_harpoon_brings_mage_back()
+	await _test_harpoon_then_sentence()
+	await _test_harpoon_after_slide()
+	await _test_harpoon_lets_go()
+	await _test_harpoon_target_dies()
+	await _test_harpoon_other_skills()
+	await _test_harpoon_standing_and_boss()
+	await _test_harpoon_sp_change()
 	await _test_second_press_slot()
 	await _test_two_second_presses()
 	await _test_anvil(true)
 	await _test_anvil(false)
 	await _test_anvil_target_gone()
 	await _test_anvil_sp_change()
+	await _test_harpoon_player_dies()
 	await _test_frenzy_player_dies()
 	_save.call(&"reset_save")
 
@@ -267,6 +282,263 @@ func _take_hostage(scene_path: String = SKELETON) -> Node3D:
 	return foe
 
 
+# ── Harpon ───────────────────────────────────────────────
+
+## Accroche un ennemi à terre à [param distance] mètres devant le joueur.
+func _hook(distance: float, scene_path: String = SKELETON) -> Node3D:
+	var foe: Node3D = await _duel(scene_path, distance, 3, "harpon")
+	await _down(foe)
+	_player.call(&"_press_skill", 3)
+	await _wait_until(_is_hooked, 1.0)
+	return foe
+
+
+func _is_hooked() -> bool:
+	return _second_press_label(3) == "Tirer !"
+
+
+func _pull_foe() -> void:
+	_player.call(&"_press_skill", 3)
+	await _wait_until(func() -> bool: return _shields().is_empty(), 2.0)
+
+
+func _check_harpoon_over(context: String) -> void:
+	_check(_shields().is_empty() and _has_shield() and not _is_hooked(), "%s : bouclier revenu en main, rien en attente" % context)
+
+
+## Il choisit l'ennemi à terre, le garde au sol, et laisse le joueur libre.
+func _test_harpoon_hooks() -> void:
+	var standing: Node3D = await _duel(SKELETON, 3.0, 3, "harpon")
+	var foe: Node3D = await _pierce_add_foe(SKELETON, Vector3(5.0, 0.0, -6.0))
+	await _down(foe)
+	_player.call(&"_press_skill", 3)
+	_check(absf(_cooldown(_player, 3) - 10.0) < 0.05, "harpon : recharge de 10 s (%.2f)" % _cooldown(_player, 3))
+	await _wait_until(_is_hooked, 1.0)
+	_check(_is_hooked() and _foe_lost(foe) == WEAPON and _foe_lost(standing) == 0, "harpon : accroche l'ennemi à terre, pas celui qui est visé (%d, %d)" % [_foe_lost(foe), _foe_lost(standing)])
+	_check(_time_down_left(foe) > 2.9, "harpon : cloué au sol 3 s (%.2f)" % _time_down_left(foe))
+	_check(not _has_shield() and not _player.call(&"is_busy"), "harpon : main vide, joueur libre")
+	var from: Vector3 = _player.global_position
+	_click_ground(Vector3(-4.0, 0.0, 2.0))
+	await _wait(0.6)
+	_check(_player.global_position.distance_to(from) > 1.5 and _is_hooked(), "harpon : le joueur marche pendant ce temps (%.1f m)" % _player.global_position.distance_to(from))
+	foe.global_position += Vector3(1.0, 0.0, 0.0)
+	await _wait(0.1)
+	var gap: Vector3 = (_shields()[0] as Node3D).global_position - foe.global_position
+	_check(Vector2(gap.x, gap.z).length() < 0.1, "harpon : le bouclier reste sur l'ennemi")
+	_player.call(&"stop")
+
+
+func _test_harpoon_pulls() -> void:
+	for distance: float in [2.0, 6.0, 9.5]:
+		var foe: Node3D = await _hook(distance)
+		_check(_is_hooked(), "harpon à %.1f m : accroché" % distance)
+		await _pull_foe()
+		_check(_distance(foe) > 1.1 and _distance(foe) < 1.55, "harpon à %.1f m : tiré aux pieds du joueur (%.2f m)" % [distance, _distance(foe)])
+		_check(_foe_lost(foe) == WEAPON * 2, "harpon à %.1f m : blessé à l'arrivée (%d)" % [distance, _foe_lost(foe)])
+		_check(_is_down(foe) and _time_down_left(foe) > 1.0, "harpon à %.1f m : encore à terre (%.2f s)" % [distance, _time_down_left(foe)])
+		_check_harpoon_over("harpon à %.1f m" % distance)
+
+
+func _test_harpoon_through_others() -> void:
+	var foe: Node3D = await _duel(SKELETON, 9.0, 3, "harpon")
+	var near: Node3D = await _pierce_add_foe(SKELETON, Vector3(0.4, 0.0, -4.0))
+	var far: Node3D = await _pierce_add_foe(SKELETON, Vector3(-0.4, 0.0, -6.5))
+	var aside: Node3D = await _pierce_add_foe(SKELETON, Vector3(5.0, 0.0, -5.0))
+	for other: Node3D in [near, far, aside]:
+		other.set_physics_process(false)
+	await _down(foe)
+	_player.call(&"_press_skill", 3)
+	await _wait_until(_is_hooked, 1.0)
+	_check(_foe_lost(near) == 0 and _foe_lost(far) == 0, "harpon : l'aller ne blesse que sa cible")
+	await _pull_foe()
+	_check([_foe_lost(near), _foe_lost(far), _foe_lost(aside)] == [WEAPON, WEAPON, 0], "harpon : l'ennemi tiré percute ceux du chemin (%s)" % [[_foe_lost(near), _foe_lost(far), _foe_lost(aside)]])
+	_check(not _is_down(near) and not _is_down(far), "harpon : les percutés restent debout")
+	_check(_foe_lost(foe) == WEAPON + roundi(WEAPON * 2.0) and _distance(foe) < 1.7, "harpon : chaque choc le blesse plus, sans l'arrêter (%d, %.2f m)" % [_foe_lost(foe), _distance(foe)])
+
+
+## Les ennemis au contact du joueur s'écartent : ils ne sont pas projetés sur lui.
+func _test_harpoon_clears_the_way() -> void:
+	var foe: Node3D = await _duel(SKELETON, 8.0, 3, "harpon")
+	var crowd: Array[Node3D] = []
+	for at: Vector3 in [Vector3(-0.7, 0.0, -0.9), Vector3(0.7, 0.0, -0.9), Vector3(0.1, 0.0, -2.2)]:
+		var other: Node3D = await _pierce_add_foe(SKELETON, at)
+		other.set(&"_spawn_position", other.global_position)
+		other.set(&"_attack_cooldown_left", 60.0)
+		crowd.append(other)
+	await _down(foe)
+	_player.call(&"_press_skill", 3)
+	await _wait_until(_is_hooked, 1.0)
+	for other: Node3D in crowd:
+		other.set_physics_process(true)
+	await _wait(0.3)
+	var from: Vector3 = _player.global_position
+	await _pull_foe()
+	await _wait(0.4)
+	_check(_player.global_position.distance_to(from) < 0.3, "harpon : la mêlée ne bouscule pas le joueur (%.2f m)" % _player.global_position.distance_to(from))
+	_check(crowd.all(func(other: Node3D) -> bool: return _foe_lost(other) >= WEAPON), "harpon : ceux du chemin sont bien percutés")
+
+
+func _test_harpoon_into_wall() -> void:
+	var foe: Node3D = await _hook(7.0)
+	await _add_wall(Vector3(0.0, 1.0, -4.0), Vector3(8.0, 3.0, 0.5))
+	await _pull_foe()
+	_check(foe.global_position.z < -4.2 and _foe_lost(foe) == WEAPON + roundi(WEAPON * 1.5), "harpon : arrêté par un mur, qui le blesse (%.2f, %d)" % [foe.global_position.z, _foe_lost(foe)])
+	_check_harpoon_over("harpon contre un mur")
+
+
+## Le tir renvoyé fait tomber le mage loin du joueur : Harpon va le chercher.
+func _test_harpoon_brings_mage_back() -> void:
+	var foe: Node3D = await _duel(MAGE, 8.5, 3, "harpon")
+	foe.set_physics_process(true)
+	await _wait_until(func() -> bool: return not get_nodes_in_group(&"enemy_projectile").is_empty() or _is_shot_coming(), 6.0)
+	_player.call(&"_press_skill", 0)
+	await _wait_until(func() -> bool: return _is_down(foe), 3.0)
+	_check(_is_down(foe) and _distance(foe) > 6.0, "mage : à terre, loin du joueur (%.1f m)" % _distance(foe))
+	await _wait(0.4)
+	_player.call(&"_press_skill", 3)
+	await _wait_until(_is_hooked, 1.0)
+	await _pull_foe()
+	_check(_is_down(foe) and _distance(foe) < 1.7, "mage : ramené aux pieds du joueur (%.2f m)" % _distance(foe))
+
+
+func _is_shot_coming() -> bool:
+	return not root.find_children("*", "EnemyProjectile", true, false).is_empty()
+
+
+func _test_harpoon_then_sentence() -> void:
+	var foe: Node3D = await _hook(8.0)
+	await _pull_foe()
+	var before: int = _foe_lost(foe)
+	await _wait(0.4)
+	_player.call(&"_press_skill", 1)
+	await _wait(1.0)
+	_check(_foe_lost(foe) - before >= WEAPON * 4, "harpon puis Sentence : × 4, l'ennemi est encore à terre (%d)" % (_foe_lost(foe) - before))
+
+
+## Tiré pendant qu'il glisse après un Palet : il fait demi-tour.
+func _test_harpoon_after_slide() -> void:
+	var foe: Node3D = await _hook(2.0)
+	_choose_variant(2, "palet")
+	_aim_at(foe)
+	_player.call(&"_press_skill", 2)
+	await _wait_until(func() -> bool: return _distance(foe) > 4.0, 1.5)
+	_check(_distance(foe) > 4.0 and _is_hooked(), "harpon et palet : il glisse, toujours accroché (%.1f m)" % _distance(foe))
+	await _pull_foe()
+	_check(_distance(foe) < 1.8 and _is_down(foe), "harpon et palet : il revient (%.2f m)" % _distance(foe))
+
+
+func _test_harpoon_lets_go() -> void:
+	var foe: Node3D = await _hook(6.0)
+	await _wait(2.6)
+	_check(_is_hooked() and _is_down(foe), "harpon : tient jusqu'au bout")
+	await _wait_until(func() -> bool: return _shields().is_empty(), 1.5)
+	_check(_foe_lost(foe) == WEAPON and _distance(foe) > 5.0, "harpon : trop attendre ne ramène que le bouclier (%d, %.1f m)" % [_foe_lost(foe), _distance(foe)])
+	_check_harpoon_over("harpon trop attendu")
+	await _wait(0.5)
+	_check(not _is_down(foe), "harpon : l'ennemi se relève")
+
+
+func _test_harpoon_target_dies() -> void:
+	var foe: Node3D = await _hook(6.0)
+	_health(foe).call(&"take_damage", 5000, _player)
+	await _wait(0.6)
+	_check_harpoon_over("harpon, ennemi tué")
+	foe = await _hook(6.0)
+	foe.free()
+	await _wait(0.6)
+	_check_harpoon_over("harpon, ennemi disparu")
+	foe = await _hook(8.0)
+	_health(foe).set(&"current_health", 5)
+	await _pull_foe()
+	_check(_is_dead(foe), "harpon : l'arrivée peut le tuer")
+	_check_harpoon_over("harpon, ennemi tué à l'arrivée")
+	foe = await _duel(SKELETON, 9.0, 3, "harpon")
+	var other: Node3D = await _pierce_add_foe(SKELETON, Vector3(3.0, 0.0, -7.0))
+	await _down(foe)
+	_player.call(&"_press_skill", 3)
+	await _wait(0.1)
+	foe.free()
+	await _wait(1.0)
+	_check(_foe_lost(other) == 0, "harpon : ne change pas de cible en vol")
+	_check_harpoon_over("harpon, cible perdue en vol")
+
+
+## L'ennemi accroché peut être pris en otage ou frappé : le bouclier lâche, ou reste.
+func _test_harpoon_other_skills() -> void:
+	var foe: Node3D = await _hook(3.0)
+	_choose_variant(2, "otage")
+	_aim_ahead(Vector3.FORWARD)
+	_player.call(&"_press_skill", 2)
+	await _wait(0.8)
+	_check(_is_held(foe), "harpon puis Otage : l'ennemi est tenu")
+	_check(_shields().is_empty() and not _is_hooked(), "harpon puis Otage : le bouclier lâche")
+	_player.call(&"stop")
+	foe = await _hook(2.5)
+	_choose_variant(1, "acharnement")
+	_player.call(&"_press_skill", 1)
+	await _wait(1.0)
+	_check(_second_press_label(1) == "Sauter !" and _is_hooked(), "harpon et Acharnement : les deux attendent")
+	_player.call(&"_press_skill", 3)
+	await _wait(0.3)
+	_check(_player.get(&"_state") == CASTING and _is_down(foe), "harpon : tirer ne fait pas descendre de l'ennemi")
+	_player.call(&"stop")
+
+
+func _test_harpoon_standing_and_boss() -> void:
+	var foe: Node3D = await _duel(SKELETON, 6.0, 3, "harpon")
+	_player.call(&"_press_skill", 3)
+	await _wait(1.0)
+	_check(_foe_lost(foe) == WEAPON and _distance(foe) > 5.0, "harpon debout : touche sans accrocher (%d, %.1f m)" % [_foe_lost(foe), _distance(foe)])
+	_check_harpoon_over("harpon debout")
+	foe = await _duel(LORD, 6.0, 3, "harpon")
+	await _down(foe)
+	_player.call(&"_press_skill", 3)
+	await _wait(0.5)
+	_check(_label_texts().has("Trop lourd !") and _foe_lost(foe) == WEAPON, "harpon : un boss est trop lourd (%s)" % [_label_texts()])
+	await _wait(0.5)
+	_check(_distance(foe) > 5.0, "harpon : un boss ne bouge pas")
+	_check_harpoon_over("harpon sur un boss")
+	foe = await _duel(SKELETON, 11.5, 3, "harpon")
+	await _down(foe)
+	_player.call(&"_press_skill", 3)
+	await _wait(0.2)
+	_check(_shields().is_empty() and _cooldown(_player, 3) == 0.0, "harpon hors de portée : ne part pas")
+	foe = await _duel(SKELETON, 6.0, 3, "harpon")
+	await _add_wall(Vector3(0.0, 1.0, -3.0), Vector3(8.0, 3.0, 0.5))
+	await _down(foe)
+	_player.call(&"_press_skill", 3)
+	await _wait(0.2)
+	_check(_shields().is_empty() and _cooldown(_player, 3) == 0.0, "harpon derrière un mur : ne part pas")
+
+
+func _test_harpoon_sp_change() -> void:
+	var foe: Node3D = await _hook(6.0)
+	_choose_variant(3, "enclume")
+	await _wait(0.6)
+	_check(_foe_lost(foe) == WEAPON, "harpon, autre choix : lâche sans tirer")
+	_check_harpoon_over("harpon, autre choix")
+	foe = await _duel(SKELETON, 9.0, 3, "harpon")
+	await _down(foe)
+	_player.call(&"_press_skill", 3)
+	await _wait(0.1)
+	_choose_variant(3, "enclume")
+	await _wait(1.0)
+	_check(_foe_lost(foe) == WEAPON, "harpon, autre choix pendant le vol : touche sans accrocher")
+	_check_harpoon_over("harpon, autre choix pendant le vol")
+
+
+func _test_harpoon_player_dies() -> void:
+	var foe: Node3D = await _hook(6.0)
+	_check(_is_hooked(), "harpon : accroché avant la mort du joueur")
+	# Sans trigger_death(), qui chargerait le village.
+	_state.set(&"is_dead", true)
+	_player.call(&"_on_player_died")
+	await _wait(0.3)
+	_check(_shields().is_empty() and _foe_lost(foe) == WEAPON, "harpon : la mort du joueur retire le bouclier (%d)" % _shields().size())
+	_check((_skills(_player).get(&"_second_presses") as Dictionary).is_empty(), "harpon, mort : rien en attente")
+	_state.set(&"is_dead", false)
+
+
 # ── Case d'une compétence à réactiver ────────────────────
 
 func _spawn_slot_hud() -> Node:
@@ -300,7 +572,7 @@ func _length(line: PackedVector2Array) -> float:
 
 ## Les trois compétences à réactiver allument leur case, et la ligne qui en fait le tour se vide.
 func _test_second_press_slot() -> void:
-	for choice: Array in [[1, "acharnement", "Sauter !", 0.7, 1.4], [2, "otage", "Repousser !", 0.6, 3.6], [3, "rappel", "Rappeler", 0.6, 4.6]]:
+	for choice: Array in [[1, "acharnement", "Sauter !", 0.7, 1.4], [2, "otage", "Repousser !", 0.6, 3.6], [3, "harpon", "Tirer !", 0.6, 2.7]]:
 		var slot: int = choice[0]
 		var foe: Node3D = await _duel(SKELETON, 2.0, slot, choice[1])
 		var hud: Node = await _spawn_slot_hud()
@@ -335,15 +607,15 @@ func _test_second_press_slot() -> void:
 ## Le bouclier attend encore pendant que le joueur monte sur un ennemi : deux cases allumées.
 func _test_two_second_presses() -> void:
 	var foe: Node3D = await _duel(SKELETON, 2.0, 1, "acharnement")
-	_choose_variant(3, "rappel")
+	_choose_variant(3, "harpon")
 	var hud: Node = await _spawn_slot_hud()
-	_player.call(&"_press_skill", 3)
-	await _wait(0.5)
 	await _down(foe)
+	_player.call(&"_press_skill", 3)
+	await _wait(0.4)
 	_player.call(&"_press_skill", 1)
 	await _wait(0.8)
 	await process_frame
-	_check(_slot_name(hud, 1) == "Sauter !" and _slot_name(hud, 3) == "Rappeler" and _countdown(hud, 1) > 0.0 and _countdown(hud, 3) > 0.0,
+	_check(_slot_name(hud, 1) == "Sauter !" and _slot_name(hud, 3) == "Tirer !" and _countdown(hud, 1) > 0.0 and _countdown(hud, 3) > 0.0,
 		"deux cases allumées à la fois (%s, %s)" % [_slot_name(hud, 1), _slot_name(hud, 3)])
 	_player.call(&"stop")
 	hud.queue_free()

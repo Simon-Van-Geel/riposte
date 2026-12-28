@@ -13,7 +13,7 @@ const WARRIOR_CARD: String = "sp_guerrier"
 ## Leur version par défaut : la première proposée.
 ## Titre de chaque ligne du menu : Palet n'a pas d'autre nom que ceux de ses deux cartes.
 const ROW_TITLES: Array[String] = ["Riposte renforcée", "Exécution", "Palet ou Otage", "Lancer de bouclier"]
-const FIRST_NAMES: Array[String] = ["Riposte renforcée", "Sentence", "Palet", "Rappel"]
+const FIRST_NAMES: Array[String] = ["Riposte renforcée", "Sentence", "Palet", "Harpon"]
 
 var _state: Node
 var _save: Node
@@ -338,7 +338,7 @@ func _test_variants_round_trip() -> void:
 	_choose_version(3, "enclume")
 	_save.call(&"save_game")
 	_choose_version(1, "sentence")
-	_choose_version(3, "rappel")
+	_choose_version(3, "harpon")
 	_check(_chosen_names() == FIRST_NAMES, "retour aux premières versions (%s)" % [_chosen_names()])
 	var names_at_activation: Array[Array] = []
 	var on_activated := func(_sp: Resource) -> void: names_at_activation.append(_chosen_names())
@@ -352,7 +352,7 @@ func _test_variants_round_trip() -> void:
 	_choose_version(1, "sentence")
 	_save.call(&"save_game")
 	_choose_version(1, "acharnement")
-	_choose_version(3, "rappel")
+	_choose_version(3, "harpon")
 	_save.call(&"load_game")
 	_check(_chosen_names() == _names({3: "Enclume"}), "retour aux premières versions rechargé (%s)" % [_chosen_names()])
 	_new_game()
@@ -383,7 +383,7 @@ func _test_broken_variants() -> void:
 	for raw: Variant in [null, 5, "abc", ["acharnement"], {}, {"sp_guerrier/execution": 5, "sp_guerrier/riposte": ["x"]},
 			{"sp_guerrier/execution": "inconnue", "sp_guerrier/riposte": "sentence", "": "sentence", "a/b": {}},
 			# Versions que la SP n'offre plus.
-			{"sp_guerrier/riposte": "onde_de_choc", "sp_guerrier/coup_bouclier": "percee"}]:
+			{"sp_guerrier/riposte": "onde_de_choc", "sp_guerrier/coup_bouclier": "percee", "sp_guerrier/lancer_bouclier": "rappel"}]:
 		_new_game()
 		_choose_version(1, "acharnement")
 		_write_save(func(data: Dictionary) -> void: data["sp"]["variants"] = raw)
@@ -586,8 +586,8 @@ func _test_sp_menu_shows_two_choices() -> void:
 	_check(_rows(menu).map(func(row: Node) -> String: return _sheet_text(row, "KeyLabel")) == ["Espace", "1", "2", "3"], "touche de chaque compétence")
 	_check(_rows(menu).map(func(row: Node) -> String: return _sheet_text(row, "SkillLabel")) == ROW_TITLES, "nom de chaque compétence")
 	_check(range(4).map(func(row: int) -> Array: return _version_names(menu, row)) == [[], ["Sentence", "Acharnement"],
-		["Palet", "Otage"], ["Rappel", "Enclume"]], "deux choix par compétence, aucun pour la Riposte")
-	_check(_marked_names(menu) == [[], ["Sentence"], ["Palet"], ["Rappel"]], "premières versions marquées (%s)" % [_marked_names(menu)])
+		["Palet", "Otage"], ["Harpon", "Enclume"]], "deux choix par compétence, aucun pour la Riposte")
+	_check(_marked_names(menu) == [[], ["Sentence"], ["Palet"], ["Harpon"]], "premières versions marquées (%s)" % [_marked_names(menu)])
 	await process_frame
 	var panel: Control = menu.get_node("Backdrop/MenuPanel")
 	# Sans affichage, l'écran de test est plus haut que celui du jeu.
