@@ -19,6 +19,7 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_second_press"]
+resource_local_to_scene = true
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
@@ -48,12 +49,21 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_second_press_fill"]
+resource_local_to_scene = true
+bg_color = Color(1, 0.82, 0.35, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [node name="SkillSlot" type="PanelContainer"]
 custom_minimum_size = Vector2(116, 68)
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 script = ExtResource("1_slot")
 second_press_style = SubResource("StyleBoxFlat_second_press")
+second_press_fill = SubResource("StyleBoxFlat_second_press_fill")
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2

@@ -80,8 +80,7 @@ var _cooldowns: Dictionary[String, float] = {}
 ## Compétence qui dure, comme la Charge ou le Tourbillon.
 var _active: SkillAction = null
 ## Compétences déjà lancées dont la même touche déclenche la suite, et le mot montré dans la barre.
-var _second_presses: Dictionary[SkillData, Callable] = {}
-var _second_press_labels: Dictionary[SkillData, String] = {}
+var _second_presses: Dictionary[SkillData, SecondPress] = {}
 
 
 func _physics_process(delta: float) -> void:
@@ -154,13 +153,21 @@ func cancel_active() -> void:
 ## La prochaine pression sur la touche de [param skill] appellera [param on_press] au lieu de la lancer,
 ## même si le joueur est occupé. [param label] nomme cette suite dans la barre.
 func expect_second_press(skill: SkillData, label: String, on_press: Callable) -> void:
-	_second_presses[skill] = on_press
-	_second_press_labels[skill] = label
+	if not _second_presses.has(skill):
+		_second_presses[skill] = SecondPress.new()
+	_second_presses[skill].rename(label)
+	_second_presses[skill].on_press = on_press
+
+
+## Montre le temps qui reste pour cette pression. [param is_ending] : il va manquer.
+func show_second_press_time(skill: SkillData, time_ratio: float, is_ending: bool) -> void:
+	if _second_presses.has(skill):
+		_second_presses[skill].time_ratio = clampf(time_ratio, 0.0, 1.0)
+		_second_presses[skill].is_ending = is_ending
 
 
 func forget_second_press(skill: SkillData) -> void:
 	_second_presses.erase(skill)
-	_second_press_labels.erase(skill)
 
 
 ## Déclenche la suite de la compétence de l'emplacement. Renvoie [code]false[/code] si elle n'en attend pas.
@@ -168,15 +175,15 @@ func press_again(slot_index: int) -> bool:
 	var skill: SkillData = _get_skill(slot_index)
 	if not _second_presses.has(skill):
 		return false
-	var on_press: Callable = _second_presses[skill]
+	var on_press: Callable = _second_presses[skill].on_press
 	forget_second_press(skill)
 	on_press.call()
 	return true
 
 
-## Mot qui nomme la suite attendue par l'emplacement, ou une chaîne vide.
-func get_second_press_label(slot_index: int) -> String:
-	return _second_press_labels.get(_get_skill(slot_index), "")
+## Suite attendue par l'emplacement, ou [code]null[/code].
+func get_second_press(slot_index: int) -> SecondPress:
+	return _second_presses.get(_get_skill(slot_index))
 
 
 # ── Emplacements ─────────────────────────────────────────

@@ -592,7 +592,7 @@ func _end_cooldown() -> void:
 
 
 func _recall_label() -> String:
-	return _skills(_player).call(&"get_second_press_label", 3)
+	return _second_press_label(3)
 
 
 func _halo_scale() -> float:

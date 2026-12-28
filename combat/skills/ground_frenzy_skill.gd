@@ -165,6 +165,7 @@ func _update_timer() -> void:
 	var size: float = maxf(0.02, time_down / maxf(_first_time_down, 0.01))
 	_timer_disc.global_position = Vector3(enemy.global_position.x, player.ground_height + 0.07, enemy.global_position.z)
 	_timer_disc.scale = Vector3(size, 1.0, size)
+	skills.show_second_press_time(skill, size, time_down <= WARNING_TIME)
 	if time_down <= WARNING_TIME:
 		(_timer_disc.material_override as StandardMaterial3D).albedo_color = Color(THROWN_COLOR, 0.6)
 		enemy.visual_root.position.x = randf_range(-TREMBLE, TREMBLE)

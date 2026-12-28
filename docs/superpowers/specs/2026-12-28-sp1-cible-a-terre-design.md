@@ -64,3 +64,5 @@ Réglages de départ †, à juger en jouant :
 - **Il retombe à terre** : Sentence ou Acharnement peuvent suivre.
 - **Trop attendre fait tout perdre** : il se libère debout, sans blesser le joueur.
 - **La Riposte reste possible**, mais fait lâcher l'ennemi.
+
+Simon garde cette version après l'avoir jouée, et demande que la réactivation des compétences se voie mieux. Règle retenue pour toutes, dans le [GDD](../../GDD.md#35-lisibilité) : un rappel sous le joueur, là où on regarde pendant le combat.

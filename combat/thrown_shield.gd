@@ -115,6 +115,7 @@ func _fly_out(step: float) -> void:
 ## Attend sur place. Le halo bat jusqu'à la largeur que le retour touchera.
 func _wait(delta: float) -> void:
 	_wait_left -= delta
+	_player.skills.show_second_press_time(_skill, _wait_left / _skill.recall_wait, _wait_left <= LAST_PULSES_TIME)
 	_pulse += delta * (LAST_PULSE_RATE if _wait_left <= LAST_PULSES_TIME else PULSE_RATE)
 	_halo.scale = Vector3.ONE * lerpf(1.0, _skill.recall_radius / HALO_RADIUS, 0.5 - 0.5 * cos(TAU * _pulse))
 	if _wait_left <= 0.0:

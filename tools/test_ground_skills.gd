@@ -35,6 +35,8 @@ func _run_tests() -> void:
 	await _test_hostage_interrupted()
 	await _test_hostage_stays_on_ground()
 	await _test_hostage_standing_and_boss()
+	await _test_prompts()
+	await _test_two_prompts()
 	await _test_anvil(true)
 	await _test_anvil(false)
 	await _test_anvil_target_gone()
@@ -64,7 +66,7 @@ func _test_frenzy(scene_path: String, leaves: bool) -> void:
 	await _wait(0.8)
 	var early: int = _foe_lost(foe)
 	_check(early >= 9 and _distance(foe) < 0.3, "%s : dessus et frappe (%d, %.2f m)" % [foe.name, early, _distance(foe)])
-	_check(_skills(_player).call(&"get_second_press_label", 1) == "Sauter !", "%s : la case propose de sauter" % foe.name)
+	_check(_second_press_label(1) == "Sauter !", "%s : la case propose de sauter" % foe.name)
 	if leaves:
 		var before: int = _foe_lost(foe)
 		_player.call(&"_press_skill", 1)
@@ -265,6 +267,86 @@ func _take_hostage(scene_path: String = SKELETON) -> Node3D:
 	return foe
 
 
+# ── Rappel de la touche à presser de nouveau ─────────────
+
+func _spawn_prompt_hud() -> Node:
+	var hud: Node = (load("res://ui/hud.tscn") as PackedScene).instantiate()
+	_world.add_child(hud)
+	for i: int in 3:
+		await process_frame
+	return hud
+
+
+## Rappels visibles sous le joueur : leur touche, leur mot et leur temps restant.
+func _prompts(hud: Node) -> Array:
+	return hud.get_node("RootControl/SecondPressBox").get_children().filter(func(prompt: Control) -> bool: return prompt.visible) \
+		.map(func(prompt: Control) -> Array: return [(prompt.get_node("HBox/KeyPanel/KeyLabel") as Label).text,
+			(prompt.get_node("HBox/VBox/NameLabel") as Label).text, (prompt.get_node("HBox/VBox/TimeBar") as ProgressBar).value])
+
+
+func _slot_bar(hud: Node, slot: int) -> ProgressBar:
+	return hud.get_node("RootControl/SkillBar").get_child(slot).get_node("VBox/CooldownBar")
+
+
+func _bar_color(bar: ProgressBar) -> Color:
+	return (bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color
+
+
+## Les trois compétences à réactiver montrent la même chose, sous le joueur et dans leur case.
+func _test_prompts() -> void:
+	var gold := Color(1.0, 0.82, 0.35)
+	var red := Color(1.0, 0.36, 0.3)
+	for choice: Array in [[1, "acharnement", "Sauter !", 0.7, 1.4], [2, "otage", "Repousser !", 0.6, 3.6], [3, "rappel", "Rappeler", 0.6, 4.6]]:
+		var slot: int = choice[0]
+		var foe: Node3D = await _duel(SKELETON, 2.0, slot, choice[1])
+		var hud: Node = await _spawn_prompt_hud()
+		_check(_prompts(hud).is_empty(), "%s : pas de rappel avant" % choice[1])
+		var blue: Color = _bar_color(_slot_bar(hud, slot))
+		foe.set_physics_process(true)
+		foe.call(&"knock_down", 2.0)
+		await _wait(0.1)
+		_player.call(&"_press_skill", slot)
+		await _wait(choice[3])
+		await process_frame
+		var shown: Array = _prompts(hud)
+		_check(shown.size() == 1 and shown[0].slice(0, 2) == [str(slot), choice[2]], "%s : la touche et le mot sous le joueur (%s)" % [choice[1], shown])
+		_check(shown.size() == 1 and shown[0][2] < 0.98 and absf(shown[0][2] - _slot_bar(hud, slot).value) < 0.02, "%s : même temps restant dans la case (%s, %.2f)" % [choice[1], shown, _slot_bar(hud, slot).value])
+		_check(_bar_color(_slot_bar(hud, slot)) == gold, "%s : case dorée" % choice[1])
+		var others: Array = [0, 1, 2, 3].filter(func(other: int) -> bool: return other != slot)
+		_check(others.all(func(other: int) -> bool: return _bar_color(_slot_bar(hud, other)) == blue), "%s : les autres cases ne changent pas" % choice[1])
+		var box: Control = hud.get_node("RootControl/SecondPressBox")
+		var feet: Vector2 = (_player.get(&"camera") as Camera3D).unproject_position(_player.global_position)
+		_check(absf(box.global_position.x + box.size.x * 0.5 - feet.x) < 3.0 and box.global_position.y > feet.y, "%s : juste sous le joueur (%s, pieds en %s)" % [choice[1], box.get_global_rect(), feet])
+		await _wait(choice[4] - choice[3])
+		await process_frame
+		_check(_prompts(hud).size() == 1 and _prompts(hud)[0][2] < 0.4 and _bar_color(_slot_bar(hud, slot)) == red, "%s : rouge quand le temps va manquer (%s)" % [choice[1], _prompts(hud)])
+		_player.call(&"_press_skill", slot)
+		await _wait(0.1)
+		await process_frame
+		_check(_prompts(hud).is_empty() and _bar_color(_slot_bar(hud, slot)) == blue, "%s : tout s'éteint après la deuxième pression" % choice[1])
+		_check((hud.get_node("RootControl/SkillBar").get_child(slot) as Control).scale == Vector2.ONE, "%s : la case reprend sa taille" % choice[1])
+		hud.queue_free()
+		await _wait(0.8)
+
+
+## Le bouclier attend encore pendant que le joueur monte sur un ennemi : deux touches à la fois.
+func _test_two_prompts() -> void:
+	var foe: Node3D = await _duel(SKELETON, 2.0, 1, "acharnement")
+	_choose_variant(3, "rappel")
+	var hud: Node = await _spawn_prompt_hud()
+	_player.call(&"_press_skill", 3)
+	await _wait(0.5)
+	await _down(foe)
+	_player.call(&"_press_skill", 1)
+	await _wait(0.8)
+	await process_frame
+	var shown: Array = _prompts(hud).map(func(prompt: Array) -> Array: return prompt.slice(0, 2))
+	_check(shown == [["1", "Sauter !"], ["3", "Rappeler"]], "deux rappels à la fois, dans l'ordre des touches (%s)" % [shown])
+	_player.call(&"stop")
+	hud.queue_free()
+	await _wait(0.8)
+
+
 ## Curseur à trois mètres du joueur, dans cette direction.
 func _aim_ahead(direction: Vector3) -> void:
 	_aim_point(_player.global_position + direction * 3.0)
@@ -284,7 +366,7 @@ func _click_ground(point: Vector3) -> void:
 
 
 func _shove_label() -> String:
-	return _skills(_player).call(&"get_second_press_label", 2)
+	return _second_press_label(2)
 
 
 ## Le joueur a tout retrouvé, et reprend lui-même les coups.
@@ -358,7 +440,7 @@ func _test_hostage_max_force() -> void:
 	for i: int in 12:
 		_hit_player(20, front)
 	await _wait(0.3)
-	_check(_hurts.is_empty() and _shove_label() == "Repousser ×5", "otage : × 5 au plus (%s, %s)" % [_hurts, _shove_label()])
+	_check(_hurts.is_empty() and _shove_label() == "Repousser MAX", "otage : × 5 au plus (%s, %s)" % [_hurts, _shove_label()])
 	_player.call(&"_press_skill", 2)
 	await _wait(0.2)
 	_check(_foe_lost(foe) == 5 * WEAPON, "otage : poussée à × 5 (%d)" % _foe_lost(foe))

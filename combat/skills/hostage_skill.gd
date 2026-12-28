@@ -85,6 +85,7 @@ func _place() -> void:
 	var is_struggling: bool = _hold_left <= WARNING_TIME
 	(_target.get_parent() as BaseEnemy).hold_at(point, direction, is_struggling)
 	_arc.show_time(_hold_left / skill.hold_duration, is_struggling)
+	skills.show_second_press_time(skill, _hold_left / skill.hold_duration, is_struggling)
 
 
 ## Un coup allait toucher le joueur. Renvoie [code]true[/code] si l'ennemi tenu le prend.
@@ -124,7 +125,11 @@ func _get_force_text() -> String:
 
 
 func _offer_shove() -> void:
-	var label: String = SHOVE_LABEL + (" !" if _blows == 0 else " " + _get_force_text())
+	var label: String = SHOVE_LABEL + " " + _get_force_text()
+	if _blows == 0:
+		label = SHOVE_LABEL + " !"
+	elif _blows == skill.hostage_max_blows:
+		label = SHOVE_LABEL + " MAX"
 	skills.expect_second_press(skill, label, func() -> void: _wants_to_shove = true)
 
 

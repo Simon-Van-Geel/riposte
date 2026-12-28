@@ -280,6 +280,12 @@ theme_override_font_sizes/font_size = 14
 text = "SP : Verrouillée"
 vertical_alignment = 1
 
+[node name="SecondPressBox" type="VBoxContainer" parent="RootControl"]
+layout_mode = 0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
 [node name="SkillBar" type="HBoxContainer" parent="RootControl" unique_id=1726871929]
 visible = false
 layout_mode = 1

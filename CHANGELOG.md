@@ -32,6 +32,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Menu de la SP, sur la touche P : le principe de la SP équipée, ses compétences et leurs deux versions au choix. La fiche personnage (C) ne montre que les statistiques.
 - Spécialisation Guerrier : deux versions au choix pour chaque compétence, sauf la Riposte. **Exécution** : Sentence, qui se recharge en tuant un ennemi à terre, ou Acharnement, qui monte sur lui et le frappe tant qu'on ose. **Lancer de bouclier** : Rappel, qui revient à travers les ennemis, ou Enclume, qui retombe trois secondes plus tard.
 - Palet ou Otage (Guerrier), au choix sur la touche 2. **Palet** : un ennemi à terre glisse vers la souris et percute les autres. **Otage** : relever un ennemi à terre et le tenir devant soi, sans bouger ; chaque coup qu'il prend à la place du joueur renforce la poussée qui le renvoie au sol.
+- Compétences à réactiver (Acharnement, Otage, Rappel) : un rappel sous le personnage montre la touche, ce qu'elle fait et le temps qui reste. La case de la compétence bat et se vide, puis tout rougit quand le temps va manquer.
 - Test automatique des compétences contre un ennemi à terre (`tools/test_ground_skills.gd`).
 - Test automatique du rappel du bouclier (`tools/test_shield_recall.gd`).
 - Bruits de pas du joueur, calés sur ses pieds, et son à la mort des ennemis.

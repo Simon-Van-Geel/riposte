@@ -1118,6 +1118,12 @@ func _shields() -> Array[Node]:
 	return _world.find_children("*", "ThrownShield", true, false)
 
 
+## Mot qui nomme la suite attendue sur cette touche, ou une chaîne vide.
+func _second_press_label(slot: int) -> String:
+	var second_press: RefCounted = _skills(_player).call(&"get_second_press", slot)
+	return second_press.get(&"label") if second_press != null else ""
+
+
 func _aim_at(foe: Node3D) -> void:
 	_aim_point(foe.global_position)
 
