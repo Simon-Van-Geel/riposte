@@ -15,7 +15,7 @@ const REACTION: float = 0.3
 const RETURNED: Dictionary = {MUSHNUB: 38, BRUTE: 53, WARRIOR: 43, MAGE: 47, GUARDIAN: 61, LORD: 61}
 const WAVE_RADIUS: float = 3.0
 ## Temps à terre des voisins ; un boss en garde 60 %.
-const WAVE_DOWN_TIME: float = 1.0
+const WAVE_DOWN_TIME: float = 2.0
 const WAVE_RISE_TIME: float = 0.4
 ## Contre-coup au corps à corps, puis renvoyé de loin.
 const WAVE_DISTANCES: Array[float] = [1.5, 6.0]

@@ -9,7 +9,7 @@ Savoir vite si une variante change vraiment la façon de jouer, avant de constru
 ## Règles
 
 **Onde de choc, variante de la Riposte renforcée**
-- Le contre-coup fait aussi tomber les ennemis à moins de 3 m de celui qui le reçoit, pendant 1 s. Un boss garde sa résistance : 0,6 s.
+- Le contre-coup fait aussi tomber les ennemis à moins de 3 m de celui qui le reçoit, pendant 2 s †. Un boss garde sa résistance : 1,2 s. La première idée était 1 s, mais le voisin se relevait avant une deuxième Exécution : voir les mesures.
 - L'ennemi riposté tombe 2,5 s, comme avant. L'onde ne blesse et ne repousse personne †.
 - Un coup renvoyé de loin crée l'onde là où il touche.
 - L'onde part même si le contre-coup tue l'ennemi †. Elle ne traverse pas les murs †.
@@ -55,4 +55,10 @@ Les six autres [variantes proposées](https://github.com/Simon-Van-Geel/jeu-test
 ## À vérifier en jouant
 
 - Onde de choc et Sentence ensemble : amusant, ou trop fort ?
-- 1 s à terre laisse-t-elle le temps d'enchaîner une Exécution, dont l'élan dure 0,6 s ?
+- Avec l'épée de départ, × 4 fait 92 dégâts : un squelette en pleine santé y survit, et Sentence ne se recharge pas. Est-ce frustrant ?
+- Après une mise à mort, il faut placer le curseur sur l'ennemi suivant. Est-ce naturel ?
+
+## Mesures
+
+- Deux exécutions de suite : 0,85 s entre les impacts, en pressant la touche dès que possible.
+- Riposte, Exécution de l'ennemi riposté, puis de son voisin, avec 0,25 à 0,3 s de réaction à chaque geste : avec une onde de 1 s, le voisin est debout 0,1 s trop tôt ; avec 2 s, il reste environ 0,6 s de marge.

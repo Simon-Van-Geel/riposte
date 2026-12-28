@@ -74,6 +74,7 @@ func _run_tests() -> void:
 
 	await _test_early_keys()
 	await _test_full_combo()
+	await _test_wave_then_sentences()
 	_save.call(&"reset_save")
 
 
@@ -690,6 +691,36 @@ func _test_full_combo() -> void:
 			"%s : Riposte (%d), bond, Exécution avant qu'il se relève (%d)" % [boss.name, riposte, _foe_lost(boss) - before])
 		_check(_hurts.is_empty(), "%s : aucun dégât reçu (%s)" % [boss.name, _hurts])
 		print("[test_warrior_sp] %s : il restait %.2f s à terre" % [boss.name, _time_down_left(boss)])
+
+
+## Le moment que les deux variantes cherchent ensemble : renverser un groupe, puis le finir un par un.
+func _test_wave_then_sentences() -> void:
+	var struck: Node3D = await _wave_spawn_duel(1.5)
+	_choose_execution("sentence")
+	var neighbour: Node3D = await _wave_add_foe(WARRIOR, Vector3(2.0, 0.0, -2.0))
+	for foe: Node3D in [struck, neighbour]:
+		_health(foe).set(&"current_health", 130 if foe == struck else 80)
+		# Posé loin de son point de départ, il rentrerait et ne tomberait pas.
+		foe.set(&"_spawn_position", foe.global_position)
+		foe.set(&"attack_damage", 0)
+		foe.set_physics_process(true)
+	await _press(KEY_SPACE)
+	_hit_player(15, struck)
+	await _wait_until(func() -> bool: return _is_down(struck), 1.0)
+	_check(_is_down(neighbour), "onde et Sentence : le voisin tombe aussi")
+	# Un joueur met environ un quart de seconde à enchaîner chaque geste.
+	await _wait(0.25)
+	await _press(KEY_1)
+	await _wait_until(func() -> bool: return _is_dead(struck), 1.5)
+	_check(_is_dead(struck) and _cooldown(_player, 1) == 0.0, "onde et Sentence : l'ennemi riposté est exécuté")
+	_aim_at(neighbour)
+	await _wait(0.3)
+	await _press(KEY_1)
+	await _wait(0.5)
+	print("[test_warrior_sp] onde et Sentence : il restait %.2f s à terre au voisin" % (_time_down_left(neighbour) - 0.1))
+	await _wait_until(func() -> bool: return _is_dead(neighbour), 0.5)
+	_check(_is_dead(neighbour) and _cooldown(_player, 1) == 0.0, "onde et Sentence : le voisin est exécuté avant de se relever")
+	_forget_variants()
 
 
 # ── Outils ───────────────────────────────────────────────
