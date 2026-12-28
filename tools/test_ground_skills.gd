@@ -35,8 +35,8 @@ func _run_tests() -> void:
 	await _test_hostage_interrupted()
 	await _test_hostage_stays_on_ground()
 	await _test_hostage_standing_and_boss()
-	await _test_prompts()
-	await _test_two_prompts()
+	await _test_second_press_slot()
+	await _test_two_second_presses()
 	await _test_anvil(true)
 	await _test_anvil(false)
 	await _test_anvil_target_gone()
@@ -267,9 +267,9 @@ func _take_hostage(scene_path: String = SKELETON) -> Node3D:
 	return foe
 
 
-# ── Rappel de la touche à presser de nouveau ─────────────
+# ── Case d'une compétence à réactiver ────────────────────
 
-func _spawn_prompt_hud() -> Node:
+func _spawn_slot_hud() -> Node:
 	var hud: Node = (load("res://ui/hud.tscn") as PackedScene).instantiate()
 	_world.add_child(hud)
 	for i: int in 3:
@@ -277,71 +277,74 @@ func _spawn_prompt_hud() -> Node:
 	return hud
 
 
-## Rappels visibles sous le joueur : leur touche, leur mot et leur temps restant.
-func _prompts(hud: Node) -> Array:
-	return hud.get_node("RootControl/SecondPressBox").get_children().filter(func(prompt: Control) -> bool: return prompt.visible) \
-		.map(func(prompt: Control) -> Array: return [(prompt.get_node("HBox/KeyPanel/KeyLabel") as Label).text,
-			(prompt.get_node("HBox/VBox/NameLabel") as Label).text, (prompt.get_node("HBox/VBox/TimeBar") as ProgressBar).value])
+func _slot(hud: Node, index: int) -> Control:
+	return hud.get_node("RootControl/SkillBar").get_child(index)
 
 
-func _slot_bar(hud: Node, slot: int) -> ProgressBar:
-	return hud.get_node("RootControl/SkillBar").get_child(slot).get_node("VBox/CooldownBar")
+func _slot_name(hud: Node, index: int) -> String:
+	return (_slot(hud, index).get_node("VBox/NameLabel") as Label).text
 
 
-func _bar_color(bar: ProgressBar) -> Color:
-	return (bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color
+## Part du tour du cadre que couvre la ligne du décompte.
+func _countdown(hud: Node, index: int) -> float:
+	var slot: Control = _slot(hud, index)
+	return _length(slot.call(&"_get_countdown_line")) / _length(slot.call(&"_get_outline")) if slot.get(&"_is_second_press") else 0.0
 
 
-## Les trois compétences à réactiver montrent la même chose, sous le joueur et dans leur case.
-func _test_prompts() -> void:
-	var gold := Color(1.0, 0.82, 0.35)
-	var red := Color(1.0, 0.36, 0.3)
+func _length(line: PackedVector2Array) -> float:
+	var result: float = 0.0
+	for i: int in line.size() - 1:
+		result += line[i].distance_to(line[i + 1])
+	return result
+
+
+## Les trois compétences à réactiver allument leur case, et la ligne qui en fait le tour se vide.
+func _test_second_press_slot() -> void:
 	for choice: Array in [[1, "acharnement", "Sauter !", 0.7, 1.4], [2, "otage", "Repousser !", 0.6, 3.6], [3, "rappel", "Rappeler", 0.6, 4.6]]:
 		var slot: int = choice[0]
 		var foe: Node3D = await _duel(SKELETON, 2.0, slot, choice[1])
-		var hud: Node = await _spawn_prompt_hud()
-		_check(_prompts(hud).is_empty(), "%s : pas de rappel avant" % choice[1])
-		var blue: Color = _bar_color(_slot_bar(hud, slot))
+		var hud: Node = await _spawn_slot_hud()
+		var others: Array = [0, 1, 2, 3].filter(func(other: int) -> bool: return other != slot)
+		var old_size: Vector2 = _slot(hud, slot).size
+		var old_name: String = _slot_name(hud, slot)
+		_check(_countdown(hud, slot) == 0.0, "%s : pas de décompte avant" % choice[1])
 		foe.set_physics_process(true)
 		foe.call(&"knock_down", 2.0)
 		await _wait(0.1)
 		_player.call(&"_press_skill", slot)
 		await _wait(choice[3])
 		await process_frame
-		var shown: Array = _prompts(hud)
-		_check(shown.size() == 1 and shown[0].slice(0, 2) == [str(slot), choice[2]], "%s : la touche et le mot sous le joueur (%s)" % [choice[1], shown])
-		_check(shown.size() == 1 and shown[0][2] < 0.98 and absf(shown[0][2] - _slot_bar(hud, slot).value) < 0.02, "%s : même temps restant dans la case (%s, %.2f)" % [choice[1], shown, _slot_bar(hud, slot).value])
-		_check(_bar_color(_slot_bar(hud, slot)) == gold, "%s : case dorée" % choice[1])
-		var others: Array = [0, 1, 2, 3].filter(func(other: int) -> bool: return other != slot)
-		_check(others.all(func(other: int) -> bool: return _bar_color(_slot_bar(hud, other)) == blue), "%s : les autres cases ne changent pas" % choice[1])
-		var box: Control = hud.get_node("RootControl/SecondPressBox")
-		var feet: Vector2 = (_player.get(&"camera") as Camera3D).unproject_position(_player.global_position)
-		_check(absf(box.global_position.x + box.size.x * 0.5 - feet.x) < 3.0 and box.global_position.y > feet.y, "%s : juste sous le joueur (%s, pieds en %s)" % [choice[1], box.get_global_rect(), feet])
+		var first: float = _countdown(hud, slot)
+		_check(_slot_name(hud, slot) == choice[2] and first > 0.4 and first < 0.98, "%s : case allumée, décompte entamé (%s, %.2f)" % [choice[1], _slot_name(hud, slot), first])
+		_check(_slot(hud, slot).get(&"_countdown_color") == Color(1.0, 0.82, 0.35), "%s : ligne dorée" % choice[1])
+		_check(others.all(func(other: int) -> bool: return _countdown(hud, other) == 0.0), "%s : les autres cases ne changent pas" % choice[1])
+		_check(_slot(hud, slot).size == old_size, "%s : la case garde sa taille (%s)" % [choice[1], _slot(hud, slot).size])
 		await _wait(choice[4] - choice[3])
 		await process_frame
-		_check(_prompts(hud).size() == 1 and _prompts(hud)[0][2] < 0.4 and _bar_color(_slot_bar(hud, slot)) == red, "%s : rouge quand le temps va manquer (%s)" % [choice[1], _prompts(hud)])
+		var last: float = _countdown(hud, slot)
+		_check(last > 0.0 and last < 0.4 and last < first, "%s : la ligne se vide (%.2f)" % [choice[1], last])
+		_check(_slot(hud, slot).get(&"_countdown_color") == Color(1.0, 0.36, 0.3), "%s : rouge quand le temps va manquer" % choice[1])
 		_player.call(&"_press_skill", slot)
 		await _wait(0.1)
 		await process_frame
-		_check(_prompts(hud).is_empty() and _bar_color(_slot_bar(hud, slot)) == blue, "%s : tout s'éteint après la deuxième pression" % choice[1])
-		_check((hud.get_node("RootControl/SkillBar").get_child(slot) as Control).scale == Vector2.ONE, "%s : la case reprend sa taille" % choice[1])
+		_check(_countdown(hud, slot) == 0.0 and _slot_name(hud, slot) == old_name, "%s : la case s'éteint après la deuxième pression (%s)" % [choice[1], _slot_name(hud, slot)])
 		hud.queue_free()
 		await _wait(0.8)
 
 
-## Le bouclier attend encore pendant que le joueur monte sur un ennemi : deux touches à la fois.
-func _test_two_prompts() -> void:
+## Le bouclier attend encore pendant que le joueur monte sur un ennemi : deux cases allumées.
+func _test_two_second_presses() -> void:
 	var foe: Node3D = await _duel(SKELETON, 2.0, 1, "acharnement")
 	_choose_variant(3, "rappel")
-	var hud: Node = await _spawn_prompt_hud()
+	var hud: Node = await _spawn_slot_hud()
 	_player.call(&"_press_skill", 3)
 	await _wait(0.5)
 	await _down(foe)
 	_player.call(&"_press_skill", 1)
 	await _wait(0.8)
 	await process_frame
-	var shown: Array = _prompts(hud).map(func(prompt: Array) -> Array: return prompt.slice(0, 2))
-	_check(shown == [["1", "Sauter !"], ["3", "Rappeler"]], "deux rappels à la fois, dans l'ordre des touches (%s)" % [shown])
+	_check(_slot_name(hud, 1) == "Sauter !" and _slot_name(hud, 3) == "Rappeler" and _countdown(hud, 1) > 0.0 and _countdown(hud, 3) > 0.0,
+		"deux cases allumées à la fois (%s, %s)" % [_slot_name(hud, 1), _slot_name(hud, 3)])
 	_player.call(&"stop")
 	hud.queue_free()
 	await _wait(0.8)

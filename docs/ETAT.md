@@ -110,7 +110,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Liste des armes, des quêtes et des étages | `autoloads/game_data.gd` |
 | Portail, fontaine, butin, zones | `world/` |
 | Barres, niveau, compétences et quêtes à l'écran | `ui/hud.gd`, `ui/skill_slot.gd` (une compétence) |
-| Compétence à réactiver : touche, mot et temps restant | `entities/player/second_press.gd` (état, couleurs, battement), `ui/second_press_prompt.gd` (rappel sous le joueur) |
+| Compétence à réactiver : mot et temps restant | `entities/player/second_press.gd` (état), `ui/skill_slot.gd` (case allumée, ligne du décompte) |
 | Barre de l'ennemi sélectionné | `ui/target_panel.gd` |
 | Réglages de volume des deux menus | `ui/audio_settings_panel.gd` |
 | Message « étage débloqué » | `ui/floor_unlock_banner.gd` |
@@ -130,7 +130,7 @@ Ajouter une arme, une quête, un ennemi ou un étage : voir [AGENTS.md](../AGENT
 | Régler l'expérience, le niveau maximum ou une statistique | Ouvrir `data/progression.tres` |
 | Régler les potions, l'armure ou la mort | Les valeurs en haut de `autoloads/player_state.gd` |
 | Changer un son | Remplacer le fichier dans `data/audio_library.tres`, puis compléter `CREDITS.md`. Un nouvel identifiant s'ajoute aussi à `get_stream()` dans `resources/audio_library.gd`, sinon il reste muet |
-| Donner une deuxième pression à une compétence | `skills.expect_second_press()` quand elle devient possible, `skills.show_second_press_time()` à chaque image pour le temps restant, `skills.forget_second_press()` à la fin. La case et le rappel sous le joueur suivent seuls |
+| Donner une deuxième pression à une compétence | `skills.expect_second_press()` quand elle devient possible, `skills.show_second_press_time()` à chaque image pour le temps restant, `skills.forget_second_press()` à la fin. La case s'allume et fait le décompte seule |
 | Vérifier le projet | Les commandes de la section [Vérifier](../AGENTS.md#vérifier) |
 | Publier une version | La section [Publier une version](../README.md#publier-une-version) du README |
 

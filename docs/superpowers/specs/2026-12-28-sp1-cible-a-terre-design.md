@@ -65,4 +65,4 @@ Réglages de départ †, à juger en jouant :
 - **Trop attendre fait tout perdre** : il se libère debout, sans blesser le joueur.
 - **La Riposte reste possible**, mais fait lâcher l'ennemi.
 
-Simon garde cette version après l'avoir jouée, et demande que la réactivation des compétences se voie mieux. Règle retenue pour toutes, dans le [GDD](../../GDD.md#35-lisibilité) : un rappel sous le joueur, là où on regarde pendant le combat.
+Simon garde cette version après l'avoir jouée, et demande que la réactivation des compétences se voie mieux. Règle retenue pour toutes, dans le [GDD](../../GDD.md#35-lisibilité) : comme dans League of Legends, la case reste allumée et une ligne fait le tour du cadre pour le décompte. Un rappel affiché sous le joueur a été essayé, puis écarté par Simon.

@@ -155,7 +155,7 @@ func cancel_active() -> void:
 func expect_second_press(skill: SkillData, label: String, on_press: Callable) -> void:
 	if not _second_presses.has(skill):
 		_second_presses[skill] = SecondPress.new()
-	_second_presses[skill].rename(label)
+	_second_presses[skill].label = label
 	_second_presses[skill].on_press = on_press
 
 

@@ -16,9 +16,6 @@ const SP_UNLOCK_HOLD_DURATION: float = 6.0
 const LEVEL_UP_HOLD_DURATION: float = 2.2
 const LEVEL_UP_FADE_DURATION: float = 0.6
 const SKILL_SLOT_SCENE: PackedScene = preload("res://ui/skill_slot.tscn")
-const SECOND_PRESS_PROMPT_SCENE: PackedScene = preload("res://ui/second_press_prompt.tscn")
-## Écart sous les pieds du joueur, en pixels.
-const SECOND_PRESS_OFFSET: Vector2 = Vector2(0.0, 46.0)
 
 # ── UI Nodes ─────────────────────────────────────────────
 @onready var health_bar: ProgressBar = $RootControl/HealthBar
@@ -45,12 +42,9 @@ const SECOND_PRESS_OFFSET: Vector2 = Vector2(0.0, 46.0)
 @onready var save_notification_panel: PanelContainer = $RootControl/SaveNotificationPanel
 @onready var save_notification_label: Label = $RootControl/SaveNotificationPanel/SaveNotificationLabel
 @onready var skill_bar: HBoxContainer = $RootControl/SkillBar
-@onready var second_press_box: VBoxContainer = $RootControl/SecondPressBox
 
 # ── Runtime state ────────────────────────────────────────
 var _skill_slots: Array[SkillSlot] = []
-## Un rappel par case, montré sous le joueur quand elle attend une deuxième pression.
-var _second_press_prompts: Array[SecondPressPrompt] = []
 var _weapon_manager: WeaponManager = null
 var _player_controller: PlayerController = null
 var _was_potion_on_cd: bool = false
@@ -295,10 +289,6 @@ func _refresh_skill_bar() -> void:
 		skill_bar.remove_child(slot)
 		slot.queue_free()
 	_skill_slots.clear()
-	for prompt: SecondPressPrompt in _second_press_prompts:
-		second_press_box.remove_child(prompt)
-		prompt.queue_free()
-	_second_press_prompts.clear()
 	skill_bar.visible = is_instance_valid(_player_controller)
 	if not skill_bar.visible:
 		return
@@ -309,10 +299,6 @@ func _refresh_skill_bar() -> void:
 		skill_bar.add_child(slot)
 		slot.setup(skills[i].skill_name, PlayerSkills.get_key_label(i))
 		_skill_slots.append(slot)
-		var prompt: SecondPressPrompt = SECOND_PRESS_PROMPT_SCENE.instantiate()
-		second_press_box.add_child(prompt)
-		prompt.setup(PlayerSkills.get_key_label(i))
-		_second_press_prompts.append(prompt)
 	_refresh_skill_cooldowns()
 
 
@@ -322,22 +308,10 @@ func _refresh_skill_cooldowns() -> void:
 	var skills: PlayerSkills = _player_controller.skills
 	for i: int in _skill_slots.size():
 		var second_press: SecondPress = skills.get_second_press(i)
-		_second_press_prompts[i].refresh(second_press)
 		if second_press == null:
 			_skill_slots[i].show_cooldown(skills.get_cooldown_left(i), skills.get_cooldown(i))
 		else:
 			_skill_slots[i].show_second_press(second_press)
-	_follow_player()
-
-
-## Garde les rappels sous les pieds du joueur.
-func _follow_player() -> void:
-	var camera: Camera3D = _player_controller.camera
-	if camera == null or not camera.is_inside_tree():
-		return
-	var point: Vector2 = camera.unproject_position(_player_controller.global_position) + SECOND_PRESS_OFFSET
-	second_press_box.set_begin(point)
-	second_press_box.set_end(point)
 
 
 # ── Signal callbacks ─────────────────────────────────────

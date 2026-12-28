@@ -94,7 +94,7 @@ Avec la SP Guerrier, une Riposte réussie fait tomber l'ennemi, boss compris. Ri
 - Un anneau au sol montre l'ennemi qui reçoit plus de dégâts : violet pour la Marque de l'Assassin, doré pour le Coup de bouclier.
 - La lame s'illumine pendant l'élan de la Sentence. Une onde dorée montre un ennemi exécuté à terre.
 - Sans spécialisation active, la couleur de la lame indique l'arme équipée.
-- **Compétence à réactiver** (Acharnement, Otage, Rappel) : tant que la même touche attend une deuxième pression, un rappel sous le joueur montre la touche, ce qu'elle fait et le temps qui reste. La case de la compétence bat au même rythme. Tout passe du doré au rouge quand le temps va manquer.
+- **Compétence à réactiver** (Acharnement, Otage, Rappel) : tant que la même touche attend une deuxième pression, la case de la compétence reste allumée et dit ce que la touche fera. Une ligne fait le tour du cadre et se vide avec le temps qui reste, dorée, puis rouge quand il va manquer.
 
 ## 4. Personnage
 
@@ -177,7 +177,7 @@ Ces valeurs sont *(à régler)*. Le Rappel doit laisser sa place à Harpon : voi
 - **Acharnement** : il ne part que sur un ennemi à terre. Un cercle rétrécit jusqu'au moment où l'ennemi se relève, et rougit à la fin. S'il se relève avant le saut, il rejette le joueur et le blesse d'un coup normal, et le coup final est perdu. On ne peut sauter qu'après le premier coup. Rien ne protège le joueur des autres ennemis, mais la Riposte peut l'interrompre.
 - **Palet** : l'ennemi reste à terre pendant qu'il glisse. À l'arrêt, il prend × 1, plus × 0,5 par ennemi percuté ou contre un mur. Un ennemi percuté est repoussé sans tomber ; s'il était déjà à terre, il glisse à son tour. Sur un ennemi debout ou sur un boss, trop lourd, il fait l'effet du Coup de bouclier. Les deux partagent la même recharge.
 - **Otage** : le joueur ne bouge plus et tourne l'ennemi avec la souris. L'ennemi protège une zone de 150° devant lui, montrée au sol, contre tous les coups, projectiles et attaques de boss compris. Les coups venus de derrière touchent le joueur.
-- **Force de la poussée** : l'ennemi tenu n'est pas blessé par les coups qu'il prend, ils renforcent la poussée. Elle ne blesse que lui. Sa force s'affiche au-dessus du joueur, dans la case de la compétence et dans le rappel sous le joueur, qui montre « MAX » à × 5.
+- **Force de la poussée** : l'ennemi tenu n'est pas blessé par les coups qu'il prend, ils renforcent la poussée. Elle ne blesse que lui. Sa force s'affiche au-dessus du joueur et dans la case de la compétence, qui montre « MAX » à × 5.
 - **Pendant la prise** : ni marche, ni épée, ni autre compétence. Un clic attend la fin. Seule la Riposte part, et elle fait lâcher l'ennemi.
 - **Fin de la prise** : le cœur de la zone rétrécit avec le temps restant, puis devient rouge et l'ennemi tremble pendant la dernière seconde. Au bout des 4 s, il se libère debout, et la force gagnée est perdue. Changer de SP ou de version le libère aussi.
 - **Otage, ennemi debout ou boss** : comme Palet, il fait l'effet du Coup de bouclier, avec la même recharge partagée.
