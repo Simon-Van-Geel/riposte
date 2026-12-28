@@ -29,6 +29,7 @@ func _run_tests() -> void:
 
 	await _test_recall_while_busy()
 	await _test_other_skills()
+	await _test_recall_after_pierce()
 	await _test_launch_press_does_not_recall()
 	await _test_buffered_launch()
 	await _test_no_second_shield()
@@ -276,6 +277,24 @@ func _test_other_skills() -> void:
 		await _press([KEY_SPACE, KEY_1, KEY_2][slot])
 		_check(_cooldown(_player, slot) > 0.0 and _is_waiting(), "touche %d : utilisable pendant qu'il est dehors, sans le rappeler" % slot)
 		_forget_variants()
+
+
+## Rappel et Percée ensemble : le bouclier traverse des ennemis déjà fragilisés.
+func _test_recall_after_pierce() -> void:
+	var foe: Node3D = await _spawn_recall_duel(5.0)
+	var between: Node3D = await _add_foe(LORD, Vector3(0.0, 0.0, -2.5))
+	_choose_variant(2, "percee")
+	_cast(_player, 3)
+	await _wait_until(_is_waiting, 1.0)
+	await _wait(0.6)
+	_cast(_player, 2)
+	await _wait_until(func() -> bool: return _player.get(&"_state") != DASHING, 1.0)
+	_check([_foe_lost(foe), _foe_lost(between)] == [WEAPON * 2, WEAPON] and _is_waiting(), "la Percée ne rappelle pas le bouclier (%d, %d)" % [_foe_lost(foe), _foe_lost(between)])
+	await _press(KEY_3)
+	await _wait(0.2)
+	_check(_foe_lost(foe) == WEAPON * 2 + roundi(WEAPON * 1.2), "rappelé, il blesse 20 %% de plus un ennemi fragilisé (%d)" % _foe_lost(foe))
+	_check(_shields().is_empty() and _has_shield(), "il revient en main derrière le groupe")
+	_forget_variants()
 
 
 func _test_launch_press_does_not_recall() -> void:

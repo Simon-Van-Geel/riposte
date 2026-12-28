@@ -87,10 +87,32 @@ func update(delta: float) -> bool:
 
 func finish() -> void:
 	if _is_alive(_target):
+		if player.get_selected_health() == _target:
+			_target = _find_next_opponent()
+			player.selection.select(_target)
 		var to_target: Vector3 = _get_push_from_player(_target.get_parent() as Node3D)
 		if to_target.length_squared() > 0.001:
 			player.face_now(to_target.normalized())
 	super()
+
+
+## La cible, si elle est à portée d'épée. Sinon l'ennemi touché le plus proche : les autres
+## lui barreraient la route.
+func _find_next_opponent() -> HealthComponent:
+	var nearest: HealthComponent = _target
+	var nearest_distance: float = _get_distance_to(_target)
+	if nearest_distance <= player.attack_range:
+		return _target
+	# Non typé : un ennemi touché peut avoir été libéré entre-temps.
+	for health: Variant in _already_hit:
+		if _is_alive(health) and _get_distance_to(health) < nearest_distance:
+			nearest = health
+			nearest_distance = _get_distance_to(health)
+	return nearest
+
+
+func _get_distance_to(health: HealthComponent) -> float:
+	return _get_push_from_player(health.get_parent() as Node3D).length()
 
 
 ## Frappe les ennemis de la ligne pas encore touchés, jusqu'à [param along] mètres du départ.

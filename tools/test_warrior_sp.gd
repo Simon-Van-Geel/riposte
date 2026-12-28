@@ -58,6 +58,7 @@ func _run_tests() -> void:
 	await _test_pierce_diagonal()
 	await _test_pierce_width()
 	await _test_pierce_keeps_fighting()
+	await _test_pierce_fights_nearest()
 	await _test_pierce_up_close()
 	await _test_pierce_length()
 	await _test_pierce_against_wall()
@@ -467,8 +468,8 @@ func _test_pierce() -> void:
 	_check(foes.map(_rings) == [1, 1, 1] and _foe_lost(beside) == 0 and _rings(beside) == 0, "tous fragilisés, sauf celui à côté de la ligne (%s, %d)" % [foes.map(_rings), _foe_lost(beside)])
 	_pierce_check_stop(6.4, "il s'arrête derrière le dernier")
 	_check(_player.get(&"collision_mask") == 5, "les ennemis l'arrêtent de nouveau")
-	var to_target: Vector3 = (foe.global_position - _player.global_position) * Vector3(1.0, 0.0, 1.0)
-	_check((_player.call(&"get_facing_direction") as Vector3).dot(to_target.normalized()) > 0.99, "il se retourne vers la cible")
+	var to_last: Vector3 = (foes[2].global_position - _player.global_position) * Vector3(1.0, 0.0, 1.0)
+	_check((_player.call(&"get_facing_direction") as Vector3).dot(to_last.normalized()) > 0.99, "il se retourne vers le dernier")
 	_check(foes.map(_push) == [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO] and not foes.any(_is_down)
 		and foes.map(func(other: Node3D) -> Vector3: return other.global_position) == places, "ni recul, ni mise à terre")
 	_health(foes[2]).call(&"take_damage", 100)
@@ -515,6 +516,32 @@ func _test_pierce_keeps_fighting() -> void:
 		_pierce_check_stop(5.4, "%s seul" % foe.name)
 		await _wait(1.0)
 		_check(_foe_lost(foe) > WEAPON and _player.get(&"current_target") == foe, "%s : il continue de l'attaquer (%d)" % [foe.name, _foe_lost(foe)])
+	_forget_variants()
+
+
+## La cible est restée derrière les autres : il se bat contre celui qu'il a devant lui.
+func _test_pierce_fights_nearest() -> void:
+	for pick: int in 3:
+		var foe: Node3D = await _pierce_spawn_duel(WARRIOR, 2.5)
+		var foes: Array[Node3D] = [foe, await _pierce_add_foe(WARRIOR, Vector3(0.0, 0.0, -3.8)), await _pierce_add_foe(WARRIOR, Vector3(0.0, 0.0, -5.2))]
+		_player.get(&"selection").call(&"select", _health(foes[pick]))
+		_cast(_player, 2)
+		await _pierce_end()
+		_check(foes.map(_foe_lost) == [WEAPON, WEAPON, WEAPON], "cible n°%d : les trois sont touchés (%s)" % [pick + 1, foes.map(_foe_lost)])
+		_check(_player.call(&"get_selected_health") == _health(foes[2]), "cible n°%d : le dernier est sélectionné" % (pick + 1))
+		await _wait(1.0)
+		_check(_player.get(&"current_target") == foes[2] and _foe_lost(foes[2]) > WEAPON, "cible n°%d : il attaque le dernier (%s)" % [pick + 1, foes.map(_foe_lost)])
+
+	# Un autre choix fait pendant le bond est respecté.
+	var target: Node3D = await _pierce_spawn_duel(WARRIOR, 2.5)
+	await _pierce_add_foe(WARRIOR, Vector3(0.0, 0.0, -5.2))
+	var chosen: Node3D = await _pierce_add_foe(WARRIOR, Vector3(6.0, 0.0, -3.0))
+	_cast(_player, 2)
+	await _wait(0.05)
+	_player.get(&"selection").call(&"select", _health(chosen))
+	await _pierce_end()
+	_check(_foe_lost(target) == WEAPON and _player.call(&"get_selected_health") == _health(chosen) and _player.get(&"current_target") == null,
+		"un ennemi sélectionné pendant le bond le reste")
 	_forget_variants()
 
 

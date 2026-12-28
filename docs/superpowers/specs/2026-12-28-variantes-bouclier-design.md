@@ -11,9 +11,10 @@ Donner une variante à chaque compétence de la SP 1, après [Onde de choc et Se
 **Percée, variante du Coup de bouclier**
 - Même visée : l'ennemi sélectionné ou sous le curseur, à 6 m au plus, avec un chemin direct.
 - Le bond part en ligne droite vers lui et ne tourne plus †. Il touche tous les ennemis à moins de 1,2 m de cette ligne, une fois chacun, quand le joueur passe à leur hauteur : dégâts × 1, puis fragilisés (+ 20 % reçus, 5 s).
+- Un mur ou un poteau entre le joueur et l'ennemi visé l'empêche de partir, sans perdre la recharge †.
 - Il s'arrête derrière le dernier, juste à portée d'épée, à 9 m au plus du départ †.
 - Le joueur ne finit jamais dans un ennemi, dans un mur ou hors du sol. Sans place derrière le dernier, il s'arrête plus tôt ; s'il n'y en a nulle part, il s'arrête devant l'ennemi visé, comme le Coup de bouclier.
-- À l'arrivée, il se retourne vers l'ennemi visé et continue de l'attaquer †.
+- À l'arrivée, il se retourne et attaque l'ennemi visé s'il est à portée d'épée, sinon l'ennemi touché le plus proche, qui devient sélectionné †. Revenir vers l'ennemi visé échouait souvent : les autres lui barraient la route.
 - Aucun recul † : les ennemis restent en ligne pour la suite. Personne ne tombe : seule la Riposte met à terre.
 - Recharge 10 s au lieu de 8 †.
 
@@ -24,7 +25,8 @@ Donner une variante à chaque compétence de la SP 1, après [Onde de choc et Se
 - Pressée pendant l'aller, la touche est retenue : il revient dès qu'il a touché †.
 - Si l'ennemi visé disparaît pendant l'aller, il finit son vol à sa dernière place et attend †.
 - Le rappel marche à tout moment tant que le joueur est vivant, même pendant une garde ou un bond †.
-- Changer de SP ou de variante le fait revenir aussitôt †. La mort du joueur l'arrête, comme aujourd'hui.
+- Au retour, il traverse les murs et blesse aussi derrière †.
+- Changer de SP ou de variante le fait revenir aussitôt, même à l'aller †. La mort du joueur l'arrête, comme aujourd'hui.
 - Au retour, les ennemis touchés sont légèrement poussés dans le sens du vol, donc vers le joueur †.
 - Recharge 10 s au lieu de 8, comptée dès le lancer †. La barre de compétences montre quand le rappel est possible.
 - Les autres compétences restent utilisables sans le bouclier en main †, comme pendant le vol aujourd'hui.
