@@ -5,7 +5,7 @@ class_name SkillData
 extends Resource
 
 ## À compléter par la fin : les ressources enregistrent le numéro.
-enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, EXECUTION, SHIELD_BASH, SHIELD_THROW }
+enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, EXECUTION, SHIELD_BASH, SHIELD_THROW, SHIELD_PIERCE }
 
 # ── Identity ─────────────────────────────────────────────
 ## Unique identifier for this skill.
@@ -37,16 +37,16 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 ## Pour SHIELD_THROW : portée d'un rebond.
 @export_range(0.5, 30.0, 0.25, "suffix:m") var radius: float = 4.0
 
-## Travel distance in meters (DASH, TELEPORT), or targeting range (SHADOW_STEP, MARK, EXECUTION, SHIELD_BASH, SHIELD_THROW).
+## Travel distance in meters (DASH, TELEPORT), or targeting range (SHADOW_STEP, MARK, EXECUTION, SHIELD_BASH, SHIELD_THROW, SHIELD_PIERCE).
 @export_range(0.5, 30.0, 0.25, "suffix:m") var dash_distance: float = 5.0
 
 ## Flight speed in m/s (PROJECTILE, RIPOSTE, SHIELD_THROW).
 @export_range(1.0, 60.0, 0.5, "suffix:m/s") var projectile_speed: float = 18.0
 
-## Part de dégâts en plus reçue par la cible (MARK, SHIELD_BASH) : 0,3 = +30 %.
+## Part de dégâts en plus reçue par la cible (MARK, SHIELD_BASH, SHIELD_PIERCE) : 0,3 = +30 %.
 @export_range(0.0, 5.0, 0.05) var mark_bonus: float = 0.3
 
-## Durée de la Marque sur la cible (MARK, SHIELD_BASH).
+## Durée de la Marque sur la cible (MARK, SHIELD_BASH, SHIELD_PIERCE).
 @export_range(0.1, 60.0, 0.1, "suffix:s") var mark_duration: float = 5.0
 
 ## Durée de la rotation (SPIN).
@@ -78,3 +78,16 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 
 ## Rebonds après le premier ennemi touché (SHIELD_THROW).
 @export_range(0, 20) var bounce_count: int = 3
+
+## Temps où le bouclier attend au bout de son vol d'être rappelé, avant de revenir seul (SHIELD_THROW).
+## 0 : il revient aussitôt, sans blesser personne.
+@export_range(0.0, 30.0, 0.5, "suffix:s") var recall_wait: float = 0.0
+
+## Le bouclier rappelé touche les ennemis à cette distance de lui (SHIELD_THROW).
+@export_range(0.0, 5.0, 0.1, "suffix:m") var recall_radius: float = 0.0
+
+## Longueur maximale du bond à travers les ennemis (SHIELD_PIERCE).
+@export_range(0.0, 30.0, 0.25, "suffix:m") var pierce_distance: float = 0.0
+
+## Le bond touche les ennemis à cette distance de sa ligne (SHIELD_PIERCE).
+@export_range(0.0, 5.0, 0.1, "suffix:m") var pierce_radius: float = 0.0

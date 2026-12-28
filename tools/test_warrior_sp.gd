@@ -742,8 +742,13 @@ func _spawn_sentence_duel(scene_path: String, health: int) -> Node3D:
 
 
 func _choose_execution(variant_id: String) -> void:
+	_choose_variant(1, variant_id)
+
+
+## Choisit une version de la compétence de la touche [param slot]. Vide : celle de départ.
+func _choose_variant(slot: int, variant_id: String) -> void:
 	var sp: Resource = _sps.call(&"get_sp", WARRIOR_SP)
-	_sps.call(&"choose_variant", sp, sp.get(&"skills")[0], variant_id)
+	_sps.call(&"choose_variant", sp, sp.get(&"skills")[slot - 1], variant_id)
 
 
 func _forget_variants() -> void:
