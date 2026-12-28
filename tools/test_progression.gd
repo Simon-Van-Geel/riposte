@@ -7,6 +7,7 @@ extends "res://tools/test_combat.gd"
 const HUD_SCENE: String = "res://ui/hud.tscn"
 const SHEET_PATH: String = "CharacterSheet"
 const SAVE_FILE: String = "user://savegame.save"
+const BACKUP_FILE: String = "user://savegame.save.bak"
 
 var _state: Node
 var _save: Node
@@ -27,6 +28,7 @@ func _run_tests() -> void:
 	_test_save_round_trip()
 	_test_old_save()
 	_test_broken_save()
+	_test_interrupted_save()
 	_test_new_game()
 	_test_multipliers()
 	await _test_strength_and_spirit()
@@ -256,6 +258,47 @@ func _test_broken_save() -> void:
 	)
 	_save.call(&"load_game")
 	_check(_level() == 20 and _xp() == 0 and _unspent() == 57, "valeurs impossibles corrigées")
+
+
+## Coupure de courant ou plantage pendant l'écriture : la partie précédente est reprise.
+func _test_interrupted_save() -> void:
+	_new_game()
+	_save_at_level(3)
+	_save_at_level(5)
+	_write_text(SAVE_FILE, "{ \"player\": { \"lev")
+	_state.call(&"restore_progression", 1, 0, {})
+	_check(_save.call(&"load_game") and _level() == 3, "une sauvegarde coupée en route est remplacée par la précédente")
+
+	_save_at_level(6)
+	_write_text(SAVE_FILE, "")
+	_save.call(&"load_game")
+	_check(_level() == 3, "une sauvegarde abîmée ne remplace jamais la copie de secours")
+
+	_save_at_level(7)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_FILE))
+	_check(_save.call(&"has_save"), "la copie de secours suffit pour continuer")
+	_save.call(&"load_game")
+	_check(_level() == 3, "la copie de secours se charge sans la sauvegarde")
+
+	_write_text(SAVE_FILE, "abc")
+	_write_text(BACKUP_FILE, "abc")
+	_check(not _save.call(&"load_game"), "deux fichiers illisibles ne se chargent pas")
+
+	_save_at_level(8)
+	_save_at_level(9)
+	_save.call(&"reset_save")
+	_check(not _save.call(&"has_save") and not _save.call(&"load_game"), "une nouvelle partie efface aussi la copie de secours")
+
+
+func _save_at_level(level: int) -> void:
+	_state.call(&"restore_progression", level, 0, {})
+	_save.call(&"save_game")
+
+
+func _write_text(path: String, text: String) -> void:
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
 
 
 func _test_new_game() -> void:

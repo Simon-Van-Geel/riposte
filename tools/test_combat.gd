@@ -34,7 +34,7 @@ var _suite: String = "test_combat"
 func _initialize() -> void:
 	# Les scripts du jeu dépendent des autoloads : ils sont chargés après leur démarrage.
 	await process_frame
-	if FileAccess.file_exists("user://savegame.save"):
+	if FileAccess.file_exists("user://savegame.save") or FileAccess.file_exists("user://savegame.save.bak"):
 		printerr("[%s] ÉCHEC : sauvegarde présente, relance avec un APPDATA temporaire." % _suite)
 		quit(1)
 		return
