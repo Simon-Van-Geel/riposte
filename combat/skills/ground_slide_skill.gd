@@ -1,31 +1,11 @@
 ## Envoie un ennemi à terre glisser vers le curseur, comme un palet (Palet).
-##
-## Sur un ennemi debout ou un boss, c'est le Coup de bouclier habituel.
-extends "res://combat/skills/shield_bash_skill.gd"
+extends "res://combat/skills/ground_bash_skill.gd"
 
 ## Curseur trop près de l'ennemi : il part tout droit devant le joueur.
 const MIN_CURSOR_DISTANCE: float = 0.8
 
 
-func get_blocker() -> String:
-	var blocker: String = super()
-	var grounded: HealthComponent = skills.find_grounded_target(skill.dash_distance)
-	if grounded == null or not player.has_clear_path(grounded.get_parent() as Node3D):
-		return blocker
-	_target = grounded
-	return ""
-
-
-func _hit(direction: Vector3) -> void:
-	var enemy := _target.get_parent() as BaseEnemy
-	if not enemy.is_down():
-		super(direction)
-		return
-	if enemy is BaseBoss:
-		player.show_text("Trop lourd !", HIT_COLOR)
-		super(direction)
-		return
-
+func _use_body(enemy: BaseEnemy, direction: Vector3) -> void:
 	var cursor: Variant = skills.get_cursor_point()
 	if cursor != null:
 		var to_cursor: Vector3 = (cursor as Vector3) - enemy.global_position

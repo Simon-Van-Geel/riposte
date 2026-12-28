@@ -14,7 +14,7 @@ extends CharacterBody3D
 ## L'ennemi sélectionné n'est pas forcément attaqué : le joueur peut s'en éloigner sans le perdre.
 ## Une fois l'ordre d'attaque donné, il reprend de lui-même à l'arrêt s'il est assez près, sans le poursuivre.
 ##
-## Le Tourbillon n'est pas un état : il remplace l'épée pendant que le joueur
+## Le Tourbillon et l'Otage ne sont pas des états : ils remplacent l'épée pendant que le joueur
 ## s'arrête, court ou poursuit sa cible.
 ##
 ## Scène attendue :
@@ -163,6 +163,9 @@ var _flash_material: StandardMaterial3D
 var _flash_tween: Tween = null
 var _attack_sequence_id: int = 0
 var _is_spinning: bool = false
+## Tient un ennemi devant lui, et part de sa vitesse normale gardée.
+var _is_holding: bool = false
+var _hold_speed_ratio: float = 1.0
 var _combo: ComboTracker = null
 var _is_attack_in_progress: bool = false
 var _attack_buffer_timer: float = 0.0
@@ -279,7 +282,7 @@ func _physics_process(delta: float) -> void:
 
 	_apply_gravity(delta)
 
-	if _is_spinning and skills.update_active(delta):
+	if (_is_spinning or _is_holding) and skills.update_active(delta):
 		skills.finish_active()
 
 	match _state:
@@ -512,6 +515,25 @@ func is_spinning() -> bool:
 	return _is_spinning
 
 
+## Tient un ennemi devant lui jusqu'à [method end_hold] : il marche à [param speed_ratio] de sa vitesse, sans épée.
+## La compétence choisit où il regarde, avec [method turn_towards].
+func begin_hold(speed_ratio: float) -> void:
+	_cancel_attack()
+	_clear_attack_buffer()
+	_go_idle()
+	_is_holding = true
+	_hold_speed_ratio = speed_ratio
+
+
+func end_hold() -> void:
+	_is_holding = false
+	_hold_speed_ratio = 1.0
+
+
+func is_holding() -> bool:
+	return _is_holding
+
+
 ## Vrai pendant une compétence qui dure et dirige le joueur : aucune autre action ne peut partir.
 func is_busy() -> bool:
 	return _state in [State.DASHING, State.GUARDING, State.CASTING]
@@ -649,7 +671,7 @@ func _on_target_died() -> void:
 ## À l'arrêt, reprend de lui-même l'attaque de l'ennemi sélectionné s'il est assez près.
 func _update_idle() -> void:
 	var health: HealthComponent = selection.get_health()
-	if health == null or not selection.is_attack_ordered or not _nav_ready:
+	if health == null or _is_holding or not selection.is_attack_ordered or not _nav_ready:
 		return
 	var body := health.get_parent() as Node3D
 	var distance: float = _flat_distance_to(body.global_position)
@@ -726,7 +748,7 @@ func _update_attack(delta: float) -> void:
 	if dist > 0.001:
 		_face_direction(to_target / dist, delta)
 
-	if weapon_manager.can_attack and not _is_attack_in_progress and not _is_spinning:
+	if weapon_manager.can_attack and not _is_attack_in_progress and not _is_spinning and not _is_holding:
 		_perform_attack()
 
 
@@ -929,6 +951,12 @@ func _apply_gravity(delta: float) -> void:
 
 
 func _face_direction(direction: Vector3, delta: float) -> void:
+	if not _is_holding:
+		turn_towards(direction, delta)
+
+
+## Tourne peu à peu le modèle vers [param direction].
+func turn_towards(direction: Vector3, delta: float) -> void:
 	if visual_root == null:
 		return
 	var target_yaw := atan2(-direction.x, -direction.z)  # avant = -Z
@@ -956,7 +984,7 @@ func _check_stuck(delta: float) -> void:
 
 ## Retourne la vitesse de déplacement effective (incluant le bonus de SP active).
 func get_effective_move_speed() -> float:
-	return move_speed * SPManager.get_speed_multiplier()
+	return move_speed * SPManager.get_speed_multiplier() * _hold_speed_ratio
 
 
 func _on_weapon_changed(weapon: WeaponData) -> void:

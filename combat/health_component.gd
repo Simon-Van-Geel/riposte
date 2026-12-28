@@ -12,6 +12,8 @@ var current_health: int = 100
 var is_invulnerable: bool = false
 ## Garde levée : le prochain coup est bloqué et signalé, au lieu de blesser.
 var is_blocking: bool = false
+## Appelée avant chaque coup avec ses dégâts et son auteur. Si elle renvoie [code]true[/code], un autre l'a pris.
+var interceptor: Callable = Callable()
 
 var _is_player: bool = false
 ## Part de dégâts en plus reçue pendant la Marque.
@@ -68,6 +70,8 @@ func take_damage(amount: int, attacker: Node3D = null) -> void:
 		return # Déjà mort
 	if is_blocking:
 		damage_blocked.emit(amount, attacker)
+		return
+	if interceptor.is_valid() and interceptor.call(amount, attacker):
 		return
 
 	if is_marked():

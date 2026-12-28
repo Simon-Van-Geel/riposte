@@ -1,10 +1,11 @@
-## Vérifie les compétences du Guerrier qui se servent d'un ennemi à terre : Acharnement, Palet et Enclume.
+## Vérifie les compétences du Guerrier qui se servent d'un ennemi à terre : Acharnement, Palet, Otage et Enclume.
 ##
 ## Refuse de démarrer si une sauvegarde existe : lance-le avec un APPDATA temporaire.
 ## Usage : godot --headless --fixed-fps 60 --path . --script res://tools/test_ground_skills.gd
 extends "res://tools/test_warrior_sp.gd"
 
 const SKELETON: String = "res://entities/enemies/enemy_skeleton.tscn"
+const HOSTAGE_TIME: float = 4.0
 
 
 func _run_tests() -> void:
@@ -24,6 +25,15 @@ func _run_tests() -> void:
 	await _test_slide_wall()
 	await _test_slide_chain()
 	await _test_slide_standing_and_boss()
+	await _test_hostage_grab()
+	await _test_hostage_takes_blows()
+	await _test_hostage_real_fight()
+	await _test_hostage_shove()
+	await _test_hostage_frees_himself()
+	await _test_hostage_dies()
+	await _test_hostage_interrupted()
+	await _test_hostage_stays_on_ground()
+	await _test_hostage_standing_and_boss()
 	await _test_anvil(true)
 	await _test_anvil(false)
 	await _test_anvil_target_gone()
@@ -205,8 +215,9 @@ func _test_frenzy_mashed() -> void:
 
 ## Du blocage à la suite, avec un autre ennemi sélectionné : le vrai enchaînement du joueur.
 func _test_after_riposte() -> void:
-	for slot: int in [1, 2, 3]:
-		var selected: Node3D = await _duel(SKELETON, 2.0, slot, ["", "acharnement", "palet", "enclume"][slot])
+	for choice: Array in [[1, "acharnement"], [2, "palet"], [2, "otage"], [3, "enclume"]]:
+		var slot: int = choice[0]
+		var selected: Node3D = await _duel(SKELETON, 2.0, slot, choice[1])
 		var attacker: Node3D = await _pierce_add_foe(SKELETON, Vector3(1.8, 0.0, 0.0))
 		# Sinon, trop loin de son point de départ, il y retourne et ne peut pas tomber.
 		attacker.set(&"_spawn_position", attacker.global_position)
@@ -222,6 +233,10 @@ func _test_after_riposte() -> void:
 		var before: int = _foe_lost(attacker)
 		if slot != 3:
 			_player.call(&"_press_skill", slot)
+		if choice[1] == "otage":
+			await _wait(0.6)
+			_check(_is_held(attacker), "otage : l'attaquant à terre est pris, pas celui qui est sélectionné")
+			_player.call(&"_press_skill", slot)
 		await _wait(1.5)
 		_check(_foe_lost(attacker) - before >= WEAPON, "touche %d : l'attaquant à terre est touché (%d, l'autre %d)"
 			% [slot, _foe_lost(attacker) - before, _foe_lost(selected)])
@@ -235,3 +250,196 @@ func _test_anvil_sp_change() -> void:
 	_sps.call(&"deactivate_sp")
 	await _wait(3.0)
 	_check(_player.get(&"held_shield").call(&"is_shown") and _foe_lost(foe) == WEAPON, "enclume : retombe et revient sans la SP (%d)" % _foe_lost(foe))
+
+
+# ── Otage ────────────────────────────────────────────────
+
+## Ennemi pris en otage à deux mètres devant le joueur, qui regarde vers -Z.
+func _take_hostage(scene_path: String = SKELETON) -> Node3D:
+	var foe: Node3D = await _duel(scene_path, 2.0, 2, "otage")
+	await _down(foe)
+	_aim_ahead(Vector3.FORWARD)
+	_player.call(&"_press_skill", 2)
+	await _wait(0.2)
+	return foe
+
+
+## Curseur à trois mètres du joueur, dans cette direction.
+func _aim_ahead(direction: Vector3) -> void:
+	_aim_point(_player.global_position + direction * 3.0)
+
+
+func _is_held(foe: Node) -> bool:
+	return foe.call(&"is_held")
+
+
+func _is_holding() -> bool:
+	return _player.call(&"is_holding")
+
+
+## Le joueur a tout retrouvé : ses mains, ses jambes, et ses points de vie à lui.
+func _check_let_go(context: String) -> void:
+	for i: int in 2:
+		await process_frame
+	_check(not _is_holding() and not (_player_health().get(&"interceptor") as Callable).is_valid()
+		and (_skills(_player).get(&"_second_presses") as Dictionary).is_empty()
+		and _player.find_children("*", "HostageArc", true, false).is_empty()
+		and _player.find_children("*", "ArmsPose", true, false).is_empty()
+		and (int(_player.get(&"collision_mask")) & 4) == 4, "%s : plus rien ne reste de la prise" % context)
+
+
+func _check_freed(foe: Node3D, context: String) -> void:
+	var visual: Node3D = foe.get_node("VisualRoot")
+	_check(not _is_held(foe) and foe.get(&"collision_layer") == 4 and visual.rotation.x == 0.0 and visual.position.x == 0.0,
+		"%s : l'ennemi retrouve son corps" % context)
+
+
+func _test_hostage_grab() -> void:
+	var foe: Node3D = await _take_hostage()
+	_check(_is_held(foe) and _is_holding() and _foe_lost(foe) == 0, "otage : relevé sans être blessé (%d)" % _foe_lost(foe))
+	_check(absf(_distance(foe) - 0.95) < 0.05 and foe.global_position.z < _player.global_position.z, "otage : tenu devant le joueur (%.2f m)" % _distance(foe))
+	_check(_height(foe) > 1.0, "otage : debout (%.2f m)" % _height(foe))
+	_check(absf(_cooldown(_player, 2) - 10.0) < 0.3, "otage : recharge de 10 s")
+	for slot: int in [1, 3]:
+		_check(not _skills(_player).call(&"can_use", slot), "otage : la compétence %d attend" % slot)
+	_check(_skills(_player).call(&"can_use", 0), "otage : la Riposte reste possible")
+
+	# Il marche plus lentement, et l'ennemi suit la souris, pas la marche.
+	var from: Vector3 = _player.global_position
+	_player.call(&"move_to", from + Vector3(8.0, 0.0, 0.0))
+	await _wait(1.0)
+	var walked: float = _player.global_position.x - from.x
+	_check(walked > 3.5 and walked < 4.8, "otage : 60 %% de la vitesse (%.1f m en 1 s)" % walked)
+	_check(foe.global_position.z < _player.global_position.z - 0.85, "otage : reste du côté de la souris (%s)" % (foe.global_position - _player.global_position))
+	_aim_ahead(Vector3.BACK)
+	await _wait(0.6)
+	_check(foe.global_position.z > _player.global_position.z + 0.85, "otage : la souris le fait tourner (%s)" % (foe.global_position - _player.global_position))
+	_check(_foe_lost(foe) == 0, "otage : pas de coup d'épée pendant la prise")
+	_player.call(&"stop")
+	await _check_let_go("otage lâché")
+	_check_freed(foe, "otage lâché")
+
+
+func _test_hostage_takes_blows() -> void:
+	var foe: Node3D = await _take_hostage()
+	var front: Node3D = await _pierce_add_foe(SKELETON, _player.global_position + Vector3(0.0, 0.0, -3.0))
+	var side: Node3D = await _pierce_add_foe(SKELETON, _player.global_position + Vector3(-2.0, 0.0, -1.0))
+	var behind: Node3D = await _pierce_add_foe(SKELETON, _player.global_position + Vector3(0.5, 0.0, 2.0))
+	_hit_player(20, front)
+	_check(_hurts.is_empty() and _foe_lost(foe) == 60, "otage : prend le coup de devant, trois fois plus fort (%s, %d)" % [_hurts, _foe_lost(foe)])
+	_hit_player(20, side)
+	_check(_hurts.is_empty() and _foe_lost(foe) == 120, "otage : prend aussi un coup de biais (%s, %d)" % [_hurts, _foe_lost(foe)])
+	_hit_player(20, null)
+	_check(_hurts.is_empty() and _foe_lost(foe) == 180, "otage : prend le tir d'un ennemi disparu (%s, %d)" % [_hurts, _foe_lost(foe)])
+	_hit_player(20, behind)
+	_check(_hurts == [20] and _foe_lost(foe) == 180, "otage : ne protège pas le dos (%s, %d)" % [_hurts, _foe_lost(foe)])
+	foe.call(&"_shoot", load("res://combat/enemy_projectile.tscn"), front.global_position + Vector3(0.0, 1.0, 0.0), Vector3.BACK, 20.0, 13.5)
+	await _wait(0.6)
+	_check(_hurts == [20] and _foe_lost(foe) == 240 and _projectiles().is_empty(), "otage : prend un projectile (%s, %d)" % [_hurts, _foe_lost(foe)])
+	_player.call(&"stop")
+	_hit_player(20, front)
+	_check(_hurts == [20, 20], "otage lâché : le joueur prend de nouveau les coups (%s)" % [_hurts])
+
+
+## De vraies attaques d'un autre squelette, sans aider le test.
+func _test_hostage_real_fight() -> void:
+	var foe: Node3D = await _take_hostage()
+	var other: Node3D = await _pierce_add_foe(SKELETON, _player.global_position + Vector3(0.0, 0.0, -4.0))
+	other.set(&"_spawn_position", other.global_position)
+	other.set_physics_process(true)
+	other.call(&"_lock_target", _player)
+	await _wait(3.2)
+	_check(_hurts.is_empty() and _foe_lost(foe) >= 60, "otage : un vrai attaquant frappe son allié (%s, %d)" % [_hurts, _foe_lost(foe)])
+
+	foe = await _take_hostage()
+	var boss: Node3D = await _pierce_add_foe(GUARDIAN, _player.global_position + Vector3(0.0, 0.0, -4.0))
+	boss.call(&"_lock_target", _player)
+	_start_line(boss)
+	await _wait(1.2)
+	_check(_hurts.is_empty() and _foe_lost(foe) == 3 * int(boss.get(&"attack_damage")), "otage : prend la frappe en ligne d'un boss (%s, %d)" % [_hurts, _foe_lost(foe)])
+
+
+func _test_hostage_shove() -> void:
+	var foe: Node3D = await _duel(SKELETON, 2.0, 2, "otage")
+	await _down(foe)
+	_aim_ahead(Vector3.FORWARD)
+	for i: int in 3:
+		_player.call(&"_press_skill", 2)
+		await _wait(0.1)
+	_check(_is_held(foe), "otage : marteler la touche ne le repousse pas aussitôt")
+	await _wait(0.4)
+	_check(_skills(_player).call(&"get_second_press_label", 2) == "Repousser !", "otage : la case propose de le repousser")
+	_player.call(&"_press_skill", 2)
+	await _wait(0.1)
+	_check(_is_down(foe) and _foe_lost(foe) == WEAPON, "otage repoussé : il retombe et il est blessé (%d)" % _foe_lost(foe))
+	await _check_let_go("otage repoussé")
+	_check_freed(foe, "otage repoussé")
+	await _wait(0.4)
+	_check(_distance(foe) > 1.3 and _distance(foe) < 3.0, "otage repoussé : reste à portée de Sentence (%.1f m)" % _distance(foe))
+	_check(_is_down(foe) and _hurts.is_empty(), "otage repoussé : encore à terre")
+	await _wait_until(func() -> bool: return not _is_down(foe), 3.0)
+	_check(not _is_down(foe), "otage repoussé : il finit par se relever")
+
+
+func _test_hostage_frees_himself() -> void:
+	var foe: Node3D = await _take_hostage()
+	await _wait(HOSTAGE_TIME - 0.4)
+	_check(_is_held(foe), "otage : encore tenu juste avant la fin")
+	await _wait(0.4)
+	_check(not _is_held(foe) and not _is_down(foe) and _foe_lost(foe) == 0, "otage : après 4 s, il se libère debout (%d)" % _foe_lost(foe))
+	_check(_label_texts().has("Libéré !"), "otage : le jeu le dit (%s)" % [_label_texts()])
+	await _check_let_go("otage libéré")
+	_check_freed(foe, "otage libéré")
+
+
+func _test_hostage_dies() -> void:
+	var foe: Node3D = await _take_hostage()
+	var front: Node3D = await _pierce_add_foe(SKELETON, _player.global_position + Vector3(0.0, 0.0, -3.0))
+	_health(foe).set(&"current_health", 10)
+	_hit_player(20, front)
+	_check(_hurts.is_empty() and _is_dead(foe), "otage : le coup qui le tue ne touche pas le joueur (%s)" % [_hurts])
+	await _wait(0.1)
+	await _check_let_go("otage mort")
+	_hit_player(20, front)
+	_check(_hurts == [20], "otage mort : il ne protège plus (%s)" % [_hurts])
+	await _wait(1.5)
+	_check(not is_instance_valid(foe), "otage mort : son corps disparaît")
+
+
+func _test_hostage_interrupted() -> void:
+	var foe: Node3D = await _take_hostage()
+	await _wait(0.5)
+	_player.call(&"_press_skill", 0)
+	await _wait(0.05)
+	_check(_player.get(&"_state") == GUARDING and not _is_held(foe), "otage : la Riposte le fait lâcher et lève la garde")
+	await _check_let_go("otage et Riposte")
+	_hit_player(20, foe)
+	_check(_hurts.is_empty(), "otage : la garde bloque ensuite (%s)" % [_hurts])
+	foe = await _take_hostage()
+	_sps.call(&"deactivate_sp")
+	await _wait(0.1)
+	_check(not _is_held(foe) and not _is_down(foe), "otage : changer de SP le fait lâcher")
+	await _check_let_go("otage sans SP")
+
+
+## Au bord du vide, l'ennemi tenu reste sur le sol.
+func _test_hostage_stays_on_ground() -> void:
+	var foe: Node3D = await _take_hostage()
+	_player.global_position = Vector3(20.3, _player.global_position.y, 0.0)
+	_aim_ahead(Vector3.RIGHT)
+	await _wait(0.5)
+	_check(_is_held(foe) and foe.global_position.x <= 20.6, "otage : ne passe pas au-dessus du vide (%.2f)" % foe.global_position.x)
+	_player.call(&"stop")
+
+
+func _test_hostage_standing_and_boss() -> void:
+	var foe: Node3D = await _duel(SKELETON, 3.0, 2, "otage")
+	_player.call(&"_press_skill", 2)
+	await _wait(0.5)
+	_check(_foe_lost(foe) >= WEAPON and _health(foe).call(&"is_marked") and not _is_holding(), "otage debout : Coup de bouclier")
+	foe = await _duel(LORD, 3.0, 2, "otage")
+	await _down(foe)
+	_player.call(&"_press_skill", 2)
+	await _wait(0.5)
+	_check(_foe_lost(foe) >= WEAPON and not _is_held(foe) and not _is_holding(), "otage : un boss est trop lourd")
+	_check(_label_texts().has("Trop lourd !"), "otage : le jeu le dit (%s)" % [_label_texts()])

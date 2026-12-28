@@ -5,7 +5,7 @@ class_name SkillData
 extends Resource
 
 ## À compléter par la fin : les ressources enregistrent le numéro.
-enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, EXECUTION, SHIELD_BASH, SHIELD_THROW, SHIELD_PIERCE, GROUND_FRENZY, GROUND_SLIDE, SHIELD_ANVIL }
+enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, EXECUTION, SHIELD_BASH, SHIELD_THROW, SHIELD_PIERCE, GROUND_FRENZY, GROUND_SLIDE, SHIELD_ANVIL, HOSTAGE }
 
 # ── Identity ─────────────────────────────────────────────
 ## Unique identifier for this skill.
@@ -60,7 +60,7 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 ## Protection après un coup bloqué, le temps du contre-coup (RIPOSTE).
 @export_range(0.0, 2.0, 0.05, "suffix:s") var guard_protection: float = 0.3
 
-## Temps à terre d'un ennemi riposté, avant sa résistance (RIPOSTE). 0 : il ne tombe pas.
+## Temps à terre d'un ennemi riposté (RIPOSTE) ou repoussé (HOSTAGE), avant sa résistance. 0 : il ne tombe pas.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var knockdown_duration: float = 0.0
 
 ## Les ennemis à cette distance de celui qui est riposté tombent aussi (RIPOSTE). 0 : lui seul.
@@ -105,3 +105,15 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 
 ## Temps avant que le bouclier retombe (SHIELD_ANVIL).
 @export_range(0.5, 10.0, 0.1, "suffix:s") var fall_delay: float = 3.0
+
+## Temps avant que l'ennemi tenu se libère (HOSTAGE).
+@export_range(0.5, 20.0, 0.1, "suffix:s") var hold_duration: float = 4.0
+
+## Part de la vitesse gardée en tenant un ennemi (HOSTAGE).
+@export_range(0.1, 1.0, 0.05) var hold_speed_ratio: float = 0.6
+
+## Largeur de la zone protégée par l'ennemi tenu, devant le joueur (HOSTAGE).
+@export_range(10.0, 360.0, 5.0, "suffix:°") var hold_arc: float = 150.0
+
+## Dégâts des coups que l'ennemi tenu prend à la place du joueur (HOSTAGE).
+@export_range(0.0, 20.0, 0.1, "suffix:x") var hostage_damage_multiplier: float = 3.0

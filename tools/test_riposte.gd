@@ -518,11 +518,11 @@ func _test_wave_not_in_base_version() -> void:
 func _offer_every_version() -> void:
 	var versions: Array[SkillData] = []
 	for file_name: String in ["riposte_renforcee", "onde_de_choc", "execution", "sentence", "acharnement",
-			"coup_bouclier", "percee", "palet", "lancer_bouclier", "rappel", "enclume"]:
+			"coup_bouclier", "percee", "palet", "otage", "lancer_bouclier", "rappel", "enclume"]:
 		versions.append(load("res://data/skills/skill_%s.tres" % file_name))
 	var sp: Resource = _sps.call(&"get_sp", "sp_guerrier")
 	sp.set(&"variants", versions)
-	# La SP n'a que Palet sur la touche 2 : le Coup de bouclier simple y revient pour les tests.
+	# La SP n'a que Palet et Otage sur la touche 2 : le Coup de bouclier simple y revient pour les tests.
 	var skills: Array[SkillData] = (sp.get(&"skills") as Array[SkillData]).duplicate()
 	skills[1] = load("res://data/skills/skill_coup_bouclier.tres")
 	sp.set(&"skills", skills)

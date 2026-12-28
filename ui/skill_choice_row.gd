@@ -27,9 +27,9 @@ func setup(sp: SPData, skill: SkillData) -> void:
 	add_child(heading)
 	var key_label: Label = _add_label(heading, "KeyLabel", PlayerSkills.get_key_label(_get_slot_index()), &"KeyLabel")
 	key_label.custom_minimum_size.x = KEY_WIDTH
-	_add_label(heading, "SkillLabel", skill.skill_name, &"SkillLabel")
-
 	var choices: Array[SkillData] = SPManager.get_choices(sp, skill)
+	_add_label(heading, "SkillLabel", _get_title(choices), &"SkillLabel")
+
 	if choices.size() < 2:
 		if not skill.description.is_empty():
 			_add_label(self, "DescriptionLabel", skill.description)
@@ -77,6 +77,13 @@ func _add_label(parent: Container, label_name: String, text: String, variation: 
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(label)
 	return label
+
+
+## Nom de la compétence. Si c'est aussi celui d'une carte, les noms des deux cartes.
+func _get_title(choices: Array[SkillData]) -> String:
+	if choices.size() < 2 or not choices.has(_skill):
+		return _skill.skill_name
+	return " ou ".join(choices.map(func(version: SkillData) -> String: return version.skill_name))
 
 
 func _get_slot_index() -> int:

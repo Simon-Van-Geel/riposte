@@ -139,7 +139,7 @@ Ces valeurs sont *(à régler)*.
 | Spécialisation | Dégâts | Vitesse | Compétence 1 | Compétence 2 | Compétence 3 |
 |---|---|---|---|---|---|
 | Aucune | × 1 | × 1 | **Charge** : ruée de 5 m, × 1,5, recharge 4 s | **Tourbillon** : tourne 2 s, 5 coups à × 0,6 à moins de 2,5 m, recharge 6 s | **Coup de bouclier** : bond sur l'ennemi visé, × 1, puis + 20 % de dégâts reçus pendant 5 s, portée 6 m, recharge 8 s |
-| Guerrier | × 1,5 | × 1,2 | **Exécution** : [deux versions au choix](#51-les-choix-de-la-sp-guerrier) | **Palet** : [sans choix pour l'instant](#51-les-choix-de-la-sp-guerrier) | **Lancer de bouclier** : [deux versions au choix](#51-les-choix-de-la-sp-guerrier) |
+| Guerrier | × 1,5 | × 1,2 | **Exécution** : [deux versions au choix](#51-les-choix-de-la-sp-guerrier) | **Palet ou Otage** : [au choix](#51-les-choix-de-la-sp-guerrier) | **Lancer de bouclier** : [deux versions au choix](#51-les-choix-de-la-sp-guerrier) |
 | Mage | × 1,7 | × 1,15 | **Boule d'Arcane** : projectile, × 1,8, recharge 2,5 s | **Transfert** : téléportation de 6 m, × 1 autour de l'arrivée, recharge 4,5 s | |
 | Assassin | × 1,4 | × 1,35 | **Pas de l'ombre** : apparaît derrière l'ennemi visé et le frappe, × 1,6, portée 8 m, recharge 4 s | **Marque** : l'ennemi visé reçoit + 30 % de dégâts pendant 5 s, portée 8 m, recharge 8 s | |
 
@@ -157,13 +157,13 @@ Toutes ces valeurs sont *(à régler)*.
 
 ### 5.1 Les choix de la SP Guerrier
 
-Chaque compétence de la SP se joue dans l'une de ses **deux versions**, au choix. La Riposte renforcée n'en a qu'une : c'est la mécanique principale de la SP. Palet n'en a qu'une aussi, en attendant Otage. La classe de base n'a rien à choisir.
+Chaque compétence de la SP se joue dans l'une de ses **deux versions**, au choix. La Riposte renforcée n'en a qu'une : c'est la mécanique principale de la SP. La classe de base n'a rien à choisir.
 
 | Touche | Compétence | Premier choix, par défaut | Deuxième choix |
 |---|---|---|---|
 | Espace | Riposte renforcée | Pas de choix | |
 | 1 | Exécution | **Sentence** : coup lent sur l'ennemi visé, × 2, ou × 4 s'il est [à terre](#34-à-terre), portée 3 m. Tuer un ennemi à terre la recharge aussitôt, sinon 10 s | **Acharnement** *(à l'essai)* : monter sur un ennemi à terre, portée 4 m, et le frapper à × 0,4 toutes les 0,3 s. Rappuyer pour sauter avec un coup final à × 0,6 par coup déjà donné. Recharge 10 s |
-| 2 | Palet | **Palet** *(à l'essai)* : l'ennemi à terre glisse vers la souris, environ 7 m, et percute les autres à × 1,5. Portée 6 m, recharge 8 s | Otage *(prévu)* |
+| 2 | Palet ou Otage | **Palet** *(à l'essai)* : l'ennemi à terre glisse vers la souris, environ 7 m, et percute les autres à × 1,5. Portée 6 m, recharge 8 s | **Otage** *(à l'essai)* : relever un ennemi à terre et le tenir devant soi, 4 s au plus. Il prend les coups venus de devant, à × 3. Rappuyer le repousse, × 1, et le refait tomber 1,5 s. Portée 6 m, recharge 10 s |
 | 3 | Lancer de bouclier | **Rappel** *(à l'essai)* : le bouclier touche l'ennemi visé, × 1, et attend sur place, 5 s au plus. Rappuyer le ramène en ligne droite : × 1 à tous les ennemis sur son passage. Portée 6 m, recharge 10 s | **Enclume** *(à l'essai)* : le bouclier part en l'air et retombe 3 s plus tard, × 5 si l'ennemi est à terre, × 1 sinon. Portée 8 m, recharge 12 s |
 
 Ces valeurs sont *(à régler)*. Le Rappel doit laisser sa place à Harpon : voir la [direction de la SP 1](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md).
@@ -172,9 +172,12 @@ Ces valeurs sont *(à régler)*. Le Rappel doit laisser sa place à Harpon : voi
 - Pour l'instant, les choix sont offerts et se changent à tout moment. Leur déblocage reste [à décider](VISION.md#8-à-décider).
 - Les deux versions d'une compétence partagent leur recharge : en changer ne la rend pas plus tôt.
 - Le choix est sauvegardé ; une nouvelle partie l'oublie.
-- **Acharnement, Palet et Enclume** cherchent l'ennemi à terre : celui qui est sélectionné, sinon le plus proche. Celui qui tombe est celui qui a attaqué, pas forcément celui qui est sélectionné.
+- **Acharnement, Palet, Otage et Enclume** cherchent l'ennemi à terre : celui qui est sélectionné, sinon le plus proche. Celui qui tombe est celui qui a attaqué, pas forcément celui qui est sélectionné.
 - **Acharnement** : il ne part que sur un ennemi à terre. Un cercle rétrécit jusqu'au moment où l'ennemi se relève, et rougit à la fin. S'il se relève avant le saut, il rejette le joueur et le blesse d'un coup normal, et le coup final est perdu. On ne peut sauter qu'après le premier coup. Rien ne protège le joueur des autres ennemis, mais la Riposte peut l'interrompre.
 - **Palet** : l'ennemi reste à terre pendant qu'il glisse. À l'arrêt, il prend × 1, plus × 0,5 par ennemi percuté ou contre un mur. Un ennemi percuté est repoussé sans tomber ; s'il était déjà à terre, il glisse à son tour. Sur un ennemi debout ou sur un boss, trop lourd, il fait l'effet du Coup de bouclier. Les deux partagent la même recharge.
+- **Otage** : le joueur marche à 60 % de sa vitesse et oriente l'ennemi avec la souris. L'ennemi protège une zone de 150° devant lui, montrée au sol, contre tous les coups, projectiles et attaques de boss compris. Les coups venus de derrière touchent le joueur.
+- **Pendant la prise** : ni épée, ni autre compétence. Seule la Riposte part, et elle fait lâcher l'ennemi. Le cœur de la zone rétrécit avec le temps restant, puis devient rouge et l'ennemi tremble pendant la dernière seconde. Au bout des 4 s, il se libère debout. Changer de SP ou de version le libère aussi. S'il meurt, le coup qui le tue ne touche pas le joueur.
+- **Otage, ennemi debout ou boss** : comme Palet, il fait l'effet du Coup de bouclier, avec la même recharge partagée.
 - **Rappel** : le bouclier ne blesse personne tant qu'il attend. Il revient seul au bout de 5 s, ou si le joueur change de SP ou de version, et blesse alors de la même façon. L'ennemi visé peut être touché une deuxième fois au retour. La recharge commence au lancer. Au retour, il traverse les murs et pousse légèrement les ennemis vers le joueur. Changer de SP ou de version pendant l'aller lui fait faire demi-tour.
 - **Enclume** : un cercle au sol suit l'ennemi et se remplit jusqu'à l'impact ; il est vert si l'ennemi est à terre. Si un autre ennemi tombe pendant ce temps, le bouclier le suit. Il ne touche qu'un ennemi.
 - **Sans le bouclier en main**, les autres compétences restent utilisables.

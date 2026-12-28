@@ -10,9 +10,9 @@ const SP_MENU_PATH: String = "SPMenu"
 const SAVE_FILE: String = "user://savegame.save"
 const BACKUP_FILE: String = "user://savegame.save.bak"
 const WARRIOR_CARD: String = "sp_guerrier"
-## Compétences de la SP Guerrier, dans l'ordre des touches.
-const BASE_NAMES: Array[String] = ["Riposte renforcée", "Exécution", "Palet", "Lancer de bouclier"]
 ## Leur version par défaut : la première proposée.
+## Titre de chaque ligne du menu : Palet n'a pas d'autre nom que ceux de ses deux cartes.
+const ROW_TITLES: Array[String] = ["Riposte renforcée", "Exécution", "Palet ou Otage", "Lancer de bouclier"]
 const FIRST_NAMES: Array[String] = ["Riposte renforcée", "Sentence", "Palet", "Rappel"]
 
 var _state: Node
@@ -584,10 +584,10 @@ func _test_sp_menu_follows_sp() -> void:
 func _test_sp_menu_shows_two_choices() -> void:
 	var menu: CanvasLayer = await _open_sp_menu()
 	_check(_rows(menu).map(func(row: Node) -> String: return _sheet_text(row, "KeyLabel")) == ["Espace", "1", "2", "3"], "touche de chaque compétence")
-	_check(_rows(menu).map(func(row: Node) -> String: return _sheet_text(row, "SkillLabel")) == BASE_NAMES, "nom de chaque compétence")
+	_check(_rows(menu).map(func(row: Node) -> String: return _sheet_text(row, "SkillLabel")) == ROW_TITLES, "nom de chaque compétence")
 	_check(range(4).map(func(row: int) -> Array: return _version_names(menu, row)) == [[], ["Sentence", "Acharnement"],
-		[], ["Rappel", "Enclume"]], "deux choix pour 1 et 3, aucun pour la Riposte, ni pour Palet en attendant Otage")
-	_check(_marked_names(menu) == [[], ["Sentence"], [], ["Rappel"]], "premières versions marquées (%s)" % [_marked_names(menu)])
+		["Palet", "Otage"], ["Rappel", "Enclume"]], "deux choix par compétence, aucun pour la Riposte")
+	_check(_marked_names(menu) == [[], ["Sentence"], ["Palet"], ["Rappel"]], "premières versions marquées (%s)" % [_marked_names(menu)])
 	await process_frame
 	var panel: Control = menu.get_node("Backdrop/MenuPanel")
 	# Sans affichage, l'écran de test est plus haut que celui du jeu.
@@ -612,7 +612,9 @@ func _test_sp_menu_chooses() -> void:
 	await _click_version(menu, 1, 1)
 	_check(_marked_names(menu)[1] == ["Acharnement"], "recliquer sur la version choisie la garde marquée")
 	await _click_version(menu, 3, 1)
-	_check(_chosen_names() == _names({1: "Acharnement", 3: "Enclume"}), "chaque compétence a son choix")
+	await _click_version(menu, 2, 1)
+	_check(_chosen_names() == _names({1: "Acharnement", 2: "Otage", 3: "Enclume"}), "chaque compétence a son choix")
+	await _click_version(menu, 2, 0)
 	await _click_version(menu, 1, 0)
 	_check(_chosen_names() == _names({3: "Enclume"}) and _marked_names(menu)[1] == ["Sentence"], "retour à la première version")
 	await _press(KEY_P)
@@ -628,8 +630,9 @@ func _test_sp_menu_with_keyboard() -> void:
 	await _press(KEY_RIGHT)
 	await _press(KEY_ENTER)
 	_check(_chosen_names() == _names({1: "Acharnement"}), "Entrée choisit la version sélectionnée (%s)" % [_chosen_names()])
-	await _press(KEY_DOWN)
-	_check(root.gui_get_focus_owner() == _version_buttons(menu, 3)[1], "les flèches passent la ligne sans choix")
+	for row: int in [2, 3]:
+		await _press(KEY_DOWN)
+		_check(root.gui_get_focus_owner() == _version_buttons(menu, row)[1], "les flèches atteignent la ligne %d" % (row + 1))
 	await _press(KEY_DOWN)
 	_check(root.gui_get_focus_owner() == _sheet_node(menu, "CloseButton"), "puis le bouton du bas")
 	await _press(KEY_ENTER)

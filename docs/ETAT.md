@@ -19,7 +19,7 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 | 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
 | Base de code | ✅ fait | Compétences, ménage, puis base commune des ennemis et des boss, sans changement en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md) |
 | 7.1 Guerrier de base | ✅ fait | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, Coup de bouclier sur 3, dès le début et sans SP. Joué et approuvé, [Tourbillon refait](superpowers/specs/2026-12-23-tourbillon-design.md) compris. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) |
-| **7.2 SP 1 du Guerrier** | 🔶 **quatre compétences en jeu**, deux choix pour l'Exécution et le Lancer, menu sur P | Tout tourne autour de la [cible à terre](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md). Conceptions : [SP](superpowers/specs/2026-12-23-guerrier-sp1-design.md), [Lancer](superpowers/specs/2026-12-24-lancer-bouclier-design.md), [Sentence](superpowers/specs/2026-12-28-variantes-guerrier-design.md), [Rappel](superpowers/specs/2026-12-28-variantes-bouclier-design.md). Reste : juger Acharnement, Palet et Enclume en jeu, puis Otage (deuxième choix à côté de Palet), Harpon et le système d'amélioration |
+| **7.2 SP 1 du Guerrier** | 🔶 **quatre compétences en jeu**, deux choix pour chacune sauf la Riposte, menu sur P | Tout tourne autour de la [cible à terre](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md). Conceptions : [SP](superpowers/specs/2026-12-23-guerrier-sp1-design.md), [Lancer](superpowers/specs/2026-12-24-lancer-bouclier-design.md), [Sentence](superpowers/specs/2026-12-28-variantes-guerrier-design.md), [Rappel](superpowers/specs/2026-12-28-variantes-bouclier-design.md). Reste : juger Acharnement, Palet, Otage et Enclume en jeu, puis Harpon et le système d'amélioration |
 | Sélection de l'ennemi | ✅ fait | Le premier clic sélectionne, le deuxième ou la touche A attaque. Barre en haut avec une croix, attaque reprise à l'arrêt. [Conception](superpowers/specs/2026-12-23-selection-design.md) |
 | 7.3 SP 2, puis SP 3 du Guerrier | ⬜ prévu | Épéiste agile, puis tourbillon. Plus gros groupes d'ennemis pour la SP 3 |
 | 7.4 Choix de la première SP | ⬜ prévu | Choix orienté après le premier boss, les deux autres SP à débloquer ensuite |
@@ -81,6 +81,10 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Percée (en réserve pour la SP 2) : bond à travers les ennemis en ligne | `combat/skills/shield_pierce_skill.gd` |
 | Acharnement : monter sur un ennemi à terre, sauter ou être rejeté | `combat/skills/ground_frenzy_skill.gd` |
 | Palet : ennemi à terre qui glisse et percute | `combat/skills/ground_slide_skill.gd`, `combat/ground_slide.gd` |
+| Otage : prise, coups pris à la place du joueur, fin | `combat/skills/hostage_skill.gd`, `hostage_arc.gd` (zone au sol). Base commune avec Palet : `ground_bash_skill.gd` |
+| Ennemi tenu, joueur qui tient quelqu'un | `seize()` et `release()` dans `entities/enemies/base_enemy.gd`, `begin_hold()` dans `entities/player/player.gd` |
+| Coup pris par quelqu'un d'autre | `interceptor` dans `combat/health_component.gd` |
+| Bras figés dans une pose pendant que les jambes bougent | `combat/arms_pose.gd` |
 | Enclume : bouclier qui retombe | `combat/skills/shield_anvil_skill.gd`, `combat/falling_shield.gd` |
 | Viser un ennemi à terre | `find_grounded_target()` dans `entities/player/player_skills.gd` |
 | Lancer de bouclier : vol, rebonds, attente et rappel, retour en main | `combat/thrown_shield.gd`, `combat/skills/shield_throw_skill.gd` |
@@ -148,5 +152,6 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour en même 
 - **Pause à l'impact dans les tests** : elle suit l'horloge, pas le jeu, et fausse les durées comptées en images. Coupe-la avec `_calm()` de `tools/test_riposte.gd`.
 - **Versions en réserve dans les tests** : la SP Guerrier ne propose que deux choix. `_offer_every_version()` de `tools/test_riposte.gd` remet les autres, pour vérifier leur code.
 - **Ennemi déplacé dans un test** : loin de son point de départ, il y retourne et ne peut pas tomber. Change aussi son `_spawn_position`.
+- **Souris dans une vraie fenêtre** : le jeu lit la position réelle de la souris de l'ordinateur. `_aim()` ne marche que sans affichage.
 - **Mort du joueur dans un test** : elle charge le village et fausse tout ce qui suit. Donne-lui assez de PV pour un combat entier.
 - **Curseur dans les tests** : sans affichage, la souris ne bouge pas seule. Utilise `_aim()` de `tools/test_skills.gd`.

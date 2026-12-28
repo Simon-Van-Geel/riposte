@@ -23,7 +23,7 @@ Chaque SP du Guerrier prend une seule mécanique : la cible à terre pour la SP 
 
 **En SP, chaque compétence a exactement deux choix**, sans version de départ en plus. Les compétences sans SP sont à part et n'ont rien à choisir. Le choix se fait dans un menu séparé des statistiques, sur la touche P pour l'instant.
 
-**Le Coup de bouclier est une compétence de la classe de base**, sur la touche 3 †, et n'est plus proposé en SP. Palet est donc seul sur la touche 2 en attendant Otage. Rappel tient la place de Harpon †.
+**Le Coup de bouclier est une compétence de la classe de base**, sur la touche 3 †, et n'est plus proposé en SP. La touche 2 propose Palet ou Otage. Rappel tient la place de Harpon †.
 
 ## Idées écartées
 
@@ -40,10 +40,20 @@ Chaque SP du Guerrier prend une seule mécanique : la cible à terre pour la SP 
 
 ## Premier essai
 
-Acharnement, Palet et Enclume, d'abord en version jetable, puis reprises au propre dans le jeu, pour juger si elles se jouent vraiment autrement. Otage est la plus difficile, à cause des animations.
+Acharnement, Palet et Enclume, d'abord en version jetable, puis reprises au propre dans le jeu, pour juger si elles se jouent vraiment autrement. Otage a suivi, sans nouvelle animation : le joueur garde les bras de sa pose de garde pendant que ses jambes courent.
 
 Première partie : les variantes ne partaient presque jamais. Elles visaient l'ennemi sélectionné, alors que celui qui tombe est celui qui a attaqué. À garder pour la version définitive :
 
 - Acharnement et Palet visent l'ennemi à terre : celui qui est sélectionné, sinon le plus proche †. Enclume suit l'ennemi qui tombe pendant qu'elle est en l'air †.
 - La deuxième pression d'Acharnement ne compte qu'après le premier coup : marteler la touche ne fait pas descendre †.
 - Les contrôles se font avec un groupe, pas avec un seul ennemi.
+
+## Otage
+
+Les règles complètes sont dans le [GDD](../../GDD.md#51-les-choix-de-la-sp-guerrier). Choix faits pour la première version †, à juger en jouant :
+
+- **La souris oriente l'ennemi, les clics déplacent le joueur** : c'est le geste propre à cette version. Il faut garder les attaquants devant soi.
+- **Les coups pris comptent triple** : laisser les ennemis s'entretuer doit valoir la peine.
+- **Le repousser le refait tomber** : la chute gagnée avec la Riposte sert deux fois, et Sentence ou Acharnement peuvent suivre.
+- **Trop attendre fait perdre la chute** : il se libère debout, sans blesser le joueur.
+- **La Riposte reste possible**, mais fait lâcher l'ennemi.

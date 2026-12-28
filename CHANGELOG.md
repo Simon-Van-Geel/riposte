@@ -30,8 +30,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ### Ajouté
 - Menu de la SP, sur la touche P : le principe de la SP équipée, ses compétences et leurs deux versions au choix. La fiche personnage (C) ne montre que les statistiques.
-- Spécialisation Guerrier : deux versions au choix pour l'Exécution et le Lancer de bouclier. **Exécution** : Sentence, qui se recharge en tuant un ennemi à terre, ou Acharnement, qui monte sur lui et le frappe tant qu'on ose. **Lancer de bouclier** : Rappel, qui revient à travers les ennemis, ou Enclume, qui retombe trois secondes plus tard.
-- Palet (Guerrier), sur la touche 2 : un ennemi à terre glisse vers la souris et percute les autres.
+- Spécialisation Guerrier : deux versions au choix pour chaque compétence, sauf la Riposte. **Exécution** : Sentence, qui se recharge en tuant un ennemi à terre, ou Acharnement, qui monte sur lui et le frappe tant qu'on ose. **Lancer de bouclier** : Rappel, qui revient à travers les ennemis, ou Enclume, qui retombe trois secondes plus tard.
+- Palet ou Otage (Guerrier), au choix sur la touche 2. **Palet** : un ennemi à terre glisse vers la souris et percute les autres. **Otage** : relever un ennemi à terre et le tenir devant soi ; il prend les coups à la place du joueur, puis on le repousse.
 - Test automatique des compétences contre un ennemi à terre (`tools/test_ground_skills.gd`).
 - Test automatique du rappel du bouclier (`tools/test_shield_recall.gd`).
 - Bruits de pas du joueur, calés sur ses pieds, et son à la mort des ennemis.

@@ -25,6 +25,7 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 	SkillData.SkillType.GROUND_FRENZY: preload("res://combat/skills/ground_frenzy_skill.gd"),
 	SkillData.SkillType.GROUND_SLIDE: preload("res://combat/skills/ground_slide_skill.gd"),
 	SkillData.SkillType.SHIELD_ANVIL: preload("res://combat/skills/shield_anvil_skill.gd"),
+	SkillData.SkillType.HOSTAGE: preload("res://combat/skills/hostage_skill.gd"),
 }
 
 @export_group("Classe de base")
@@ -116,11 +117,11 @@ func can_use(slot_index: int) -> bool:
 		and get_cooldown_left(slot_index) <= 0.0 and _is_player_free(slot_index)
 
 
-## Seule la défense coupe le Tourbillon et l'élan d'une Exécution.
+## Seule la défense coupe le Tourbillon, l'Otage et l'élan d'une Exécution.
 func _is_player_free(slot_index: int) -> bool:
 	if slot_index == DEFENSE_SLOT:
 		return not player.is_busy() or player.is_casting()
-	return not player.is_busy() and not player.is_spinning()
+	return not player.is_busy() and not player.is_spinning() and not player.is_holding()
 
 
 func create_action(skill: SkillData) -> SkillAction:

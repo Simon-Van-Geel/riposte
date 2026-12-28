@@ -1119,9 +1119,13 @@ func _shields() -> Array[Node]:
 
 
 func _aim_at(foe: Node3D) -> void:
+	_aim_point(foe.global_position)
+
+
+func _aim_point(point: Vector3) -> void:
 	var event := InputEventMouseMotion.new()
 	var camera: Camera3D = _player.get(&"camera")
-	event.position = root.get_final_transform() * camera.unproject_position(foe.global_position)
+	event.position = root.get_final_transform() * camera.unproject_position(point)
 	event.global_position = event.position
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
