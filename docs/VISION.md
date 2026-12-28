@@ -63,9 +63,10 @@ Pistes *(proposition)* :
 
 - **Quatre compétences par SP** pour commencer. La barre doit pouvoir en accueillir plus, si quatre se révèlent lassantes en jouant.
 - **Elles remplacent celles de la classe de base.** L'une d'elles est la version renforcée de la compétence de base qui annonçait cette SP.
-- Cette version renforcée est aussi la défense de la SP, sur Espace *(proposition)*.
+- Cette version renforcée est aussi la défense de la SP, sur Espace *(proposition)*. Piste : **Espace porte la mécanique principale de la SP**, et les trois autres compétences s'en servent.
 - **Elles arrivent petit à petit** : deux au départ, puis la troisième et la quatrième en avançant.
-- **Chacune de ces quatre compétences a deux variantes au choix**, donc huit par SP. La classe de base n'en a aucune. Elles sont débloquées en améliorant la SP. Une variante change la façon de jouer, pas seulement un chiffre. On n'en prévoit pas plus de deux tant que les trois SP du Guerrier ne sont pas finies.
+- **Les trois autres compétences ont chacune deux variantes au choix**, donc six par SP. Celle sur Espace n'en a sans doute pas besoin, et la classe de base n'en a aucune. Elles sont débloquées en améliorant la SP. On n'en prévoit pas plus de deux tant que les trois SP du Guerrier ne sont pas finies.
+- **Une variante apporte une vraie diversité** : un autre geste, un autre moment ou un autre choix de cible. Plus de dégâts, plus de durée ou plus de cibles, c'est de l'optimisation, pas une variante.
 
 ### 4.3 Les SP du Guerrier
 
@@ -77,7 +78,7 @@ Pistes *(proposition)* :
 | Compétence de base qui l'annonce | Riposte | Charge | Tourbillon |
 
 - **Riposte** : une garde courte qui bloque le premier coup reçu et le rend plus fort. **Elle bloque aussi les grosses attaques des boss.** Son équilibre vient de son temps de recharge : on ne peut pas tout riposter, il faut choisir quel coup.
-- **SP 1** : attendre le bon moment, bloquer, faire tomber l'ennemi, puis le finir d'un coup énorme. Son grand moment est un boss qui s'écroule parce qu'on a bien lu son attaque. Une riposte réussie met l'ennemi à terre, et l'Exécution fait bien plus mal à un ennemi à terre. Référence : le Gladiateur, SP 5 de l'Escrimeur dans NosTale. Ses quatre compétences sont en jeu ([règles](GDD.md#5-compétences-et-spécialisations-sp)) ; quatre [variantes](GDD.md#51-variantes) sur huit aussi, dont deux à l'essai. Il reste les autres et l'amélioration de la SP.
+- **SP 1** : attendre le bon moment, bloquer, faire tomber l'ennemi, puis le finir d'un coup énorme. Son grand moment est un boss qui s'écroule parce qu'on a bien lu son attaque. Une riposte réussie met l'ennemi à terre, et l'Exécution fait bien plus mal à un ennemi à terre. Référence : le Gladiateur, SP 5 de l'Escrimeur dans NosTale. Ses quatre compétences sont en jeu ([règles](GDD.md#5-compétences-et-spécialisations-sp)). Ses variantes sont repensées autour de la cible à terre : Acharnement, Palet, Otage, Harpon et Enclume ([direction](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md)). Il reste aussi l'amélioration de la SP.
 - **SP 2** : chaque coup donné augmente la vitesse et les dégâts, et tout est perdu dès qu'on est touché *(proposition)*.
 - **SP 3** : le personnage avance en tournant, plus longtemps s'il y a beaucoup d'ennemis. Elle est plus lente contre un boss, sans y être inutile *(proposition)*.
 
@@ -142,7 +143,7 @@ Chaque étape doit être jouable et amusante avant de passer à la suivante.
 4. **Obtention des SP** : comment se gagnent les deux que le joueur n'a pas choisies, et comment l'histoire explique la première. Dépend de la question précédente.
 5. **Nom des SP** : un terme original. Pistes : Écho, Serment, Héritage. Il faut aussi un nom pour chacune des trois SP du Guerrier.
 6. **Amélioration des SP** : quelles ressources, combien de niveaux, et ce qu'elle apporte en plus des variantes. Peut-on changer de variante librement ?
-7. **Compétences** : le détail des quatre compétences et des variantes de chaque SP, et leurs touches. Pour la SP 1, le Coup de bouclier, le Lancer de bouclier et leurs variantes ne se servent pas encore de la cible à terre.
+7. **Compétences** : le détail des quatre compétences et des variantes de chaque SP, et leurs touches. Pour la SP 1, la direction est choisie ; il reste des [points ouverts](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md#à-décider).
 8. **Guildes** : leurs noms, leurs personnages et leurs idées.
 9. **Étages** : combien, et quels biomes.
 10. **Difficulté** : la mort doit-elle coûter quelque chose ?

@@ -160,7 +160,7 @@ Toutes ces valeurs sont *(à régler)*.
 
 ### 5.1 Variantes
 
-Une variante remplace une compétence de la SP par une autre version. À terme, chaque compétence de la SP en aura deux ; la classe de base n'en a pas. Les deux premières, jouées et approuvées :
+Une variante remplace une compétence de la SP par une autre version. La classe de base n'en a pas. La suite est décrite dans la [direction de la SP 1](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md). Les deux premières, jouées et approuvées :
 
 | Compétence | Variante | Ce qui change |
 |---|---|---|
