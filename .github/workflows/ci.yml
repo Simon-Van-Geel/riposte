@@ -71,3 +71,8 @@ jobs:
           set -o pipefail
           godot --headless --fixed-fps 60 --path . --script res://tools/test_selection.gd 2>&1 | tee selection.log
           ! grep 'SCRIPT ERROR' selection.log
+      - name: Tester le rappel du bouclier
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 --path . --script res://tools/test_shield_recall.gd 2>&1 | tee shield_recall.log
+          ! grep 'SCRIPT ERROR' shield_recall.log

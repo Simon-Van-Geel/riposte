@@ -19,7 +19,7 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 | 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
 | Base de code | ✅ fait | Compétences, ménage, puis base commune des ennemis et des boss, sans changement en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md) |
 | 7.1 Guerrier de base | ✅ fait | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Joué et approuvé, [Tourbillon refait](superpowers/specs/2026-12-23-tourbillon-design.md) compris. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) |
-| **7.2 SP 1 du Guerrier** | 🔶 **quatre compétences en jeu**, [deux variantes sur huit](superpowers/specs/2026-12-28-variantes-guerrier-design.md) approuvées | Riposte renforcée qui met à terre, Exécution, Coup de bouclier, [Lancer de bouclier](superpowers/specs/2026-12-24-lancer-bouclier-design.md) à essayer en jeu. [Conception](superpowers/specs/2026-12-23-guerrier-sp1-design.md) et mesures. Variantes Onde de choc et Sentence. Reste : les six autres variantes et le système d'amélioration |
+| **7.2 SP 1 du Guerrier** | 🔶 **quatre compétences en jeu**, [deux variantes sur huit](superpowers/specs/2026-12-28-variantes-guerrier-design.md) approuvées, [deux autres](superpowers/specs/2026-12-28-variantes-bouclier-design.md) à l'essai | Riposte renforcée qui met à terre, Exécution, Coup de bouclier, [Lancer de bouclier](superpowers/specs/2026-12-24-lancer-bouclier-design.md) à essayer en jeu. [Conception](superpowers/specs/2026-12-23-guerrier-sp1-design.md) et mesures. Variantes Onde de choc et Sentence. Reste : juger Percée et Rappel en jeu, puis les quatre autres variantes et le système d'amélioration |
 | Sélection de l'ennemi | ✅ fait | Le premier clic sélectionne, le deuxième ou la touche A attaque. Barre en haut avec une croix, attaque reprise à l'arrêt. [Conception](superpowers/specs/2026-12-23-selection-design.md) |
 | 7.3 SP 2, puis SP 3 du Guerrier | ⬜ prévu | Épéiste agile, puis tourbillon. Plus gros groupes d'ennemis pour la SP 3 |
 | 7.4 Choix de la première SP | ⬜ prévu | Choix orienté après le premier boss, les deux autres SP à débloquer ensuite |
@@ -78,7 +78,8 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Mise à terre d'un ennemi | `knock_down()` dans `entities/enemies/base_enemy.gd`, `knockdown_resistance` dans la scène de l'ennemi |
 | Exécution : élan, impact, éclat de la lame | `combat/skills/execution_skill.gd`, `blade_glow.gd`, `begin_cast()` dans `entities/player/player.gd` |
 | Coup de bouclier : bond et fragilisation | `combat/skills/shield_bash_skill.gd` |
-| Lancer de bouclier : vol, rebonds, retour en main | `combat/thrown_shield.gd`, `combat/skills/shield_throw_skill.gd` |
+| Percée : bond à travers les ennemis en ligne | `combat/skills/shield_pierce_skill.gd` |
+| Lancer de bouclier : vol, rebonds, attente et rappel, retour en main | `combat/thrown_shield.gd`, `combat/skills/shield_throw_skill.gd` |
 | Variantes d'une compétence : choix, version utilisée | `variants` dans `resources/sp_data.gd`, section « Variantes » de `autoloads/sp_manager.gd` |
 | Onde de choc de la Riposte | `combat/knockdown_wave.gd` |
 | Défense propre à une spécialisation | `defense_skill` dans `resources/sp_data.gd` |
@@ -106,7 +107,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
 | Bruits de pas du joueur | `_update_footsteps()` et `footstep_moments` dans `entities/player/player.gd`, sons dans `data/footsteps.tres` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
-| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd`, `tools/test_enemies.gd`, `tools/test_riposte.gd`, `tools/test_warrior_sp.gd`, `tools/test_selection.gd` |
+| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd`, `tools/test_enemies.gd`, `tools/test_riposte.gd`, `tools/test_warrior_sp.gd`, `tools/test_selection.gd`, `tools/test_shield_recall.gd` |
 
 ## 3. Recettes
 

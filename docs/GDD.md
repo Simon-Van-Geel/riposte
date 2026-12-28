@@ -181,7 +181,7 @@ Ces valeurs sont *(à régler)*.
 - Toutes les versions d'une compétence partagent leur recharge : en changer ne la rend pas plus tôt.
 - **Onde de choc** : l'onde ne blesse et ne repousse personne, et ne traverse pas les murs. Un coup renvoyé de loin la crée là où il touche. Un ennemi déjà à terre garde son temps restant. Un ennemi au repos qu'elle fait tomber ne remarque le joueur que s'il est dans sa zone.
 - **Percée** : elle vise comme le Coup de bouclier. S'il n'y a pas de place derrière le dernier ennemi, le joueur s'arrête plus tôt. Elle ne traverse pas les murs et ne fait tomber personne.
-- **Rappel** : le bouclier ne blesse personne tant qu'il attend. Il revient seul au bout de 5 s, ou si le joueur change de SP ou de variante, et blesse alors de la même façon. L'ennemi visé peut être touché une deuxième fois au retour. La recharge commence au lancer. Les autres compétences restent utilisables sans le bouclier en main.
+- **Rappel** : le bouclier ne blesse personne tant qu'il attend. Il revient seul au bout de 5 s, ou si le joueur change de SP ou de variante, et blesse alors de la même façon. L'ennemi visé peut être touché une deuxième fois au retour. La recharge commence au lancer. Au retour, il traverse les murs et pousse légèrement les ennemis vers le joueur. Changer de SP ou de variante pendant l'aller lui fait faire demi-tour. Les autres compétences restent utilisables sans le bouclier en main.
 - Le choix est sauvegardé ; une nouvelle partie l'oublie.
 
 ## 6. Équipement et économie

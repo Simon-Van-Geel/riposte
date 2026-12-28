@@ -54,7 +54,7 @@ Conventions :
 - **Arme** : créer le `.tres` dans `data/weapons/` avec sa couleur de lame (`blade_color`), l'ajouter à `data/weapon_database.tres`, puis à `WEAPON_TIER_PATHS` dans `entities/npcs/blacksmith.gd` si le forgeron la vend.
 - **Coup du joueur** : créer un `AttackStep` dans `data/attacks/`, l'ajouter à `attack_steps` dans `player.tscn` et son animation à l'`AnimationPlayer`. `anim_hit_time` est l'instant de l'impact dans l'animation.
 - **Compétence** : créer un `SkillData` dans `data/skills/` et l'ajouter à `skills` dans la SP, ou à `base_skills` du nœud `Skills` de `player.tscn` pour la classe de base. Une SP peut aussi remplacer la défense sur Espace (`defense_skill`). Pour un effet nouveau, créer aussi une `SkillAction` dans `combat/skills/`, puis ajouter son type à la fin de `SkillType` et à `ACTIONS` dans `entities/player/player_skills.gd`.
-- **Variante d'une compétence** : créer un `SkillData` complet avec le même `skill_id` que la version de départ, un `variant_id` et une `description` (celle de la version de départ aussi), puis l'ajouter à `variants` dans la SP. La fiche personnage et la sauvegarde la prennent en compte seules.
+- **Variante d'une compétence** : créer un `SkillData` complet avec le même `skill_id` que la version de départ, un `variant_id` et une `description` (celle de la version de départ aussi ; une seule ligne dans la fiche, environ 70 caractères), puis l'ajouter à `variants` dans la SP. La fiche personnage et la sauvegarde la prennent en compte seules.
 - **Quête** : créer le `.tres` dans `data/quests/`, puis l'ajouter à la chaîne de son étage, dans `FLOOR_QUEST_CHAINS` de `autoloads/game_data.gd`. `target_id` doit être l'`enemy_id` de la cible, et `target_name` son nom montré au joueur.
 - **Ennemi ou boss** : créer un script qui hérite de `BaseEnemy` ou de `BaseBoss`, avec seulement ses attaques (`_start_attack()`), puis sa scène dans `entities/`. Copie la scène d'un ennemi proche : les nœuds attendus sont listés en haut de `base_enemy.gd`. Règle ses valeurs dans la scène, dont `display_name`, le nom montré au joueur, et ajoute-le à `FOES` dans `tools/test_enemies.gd`.
 - **Étage** : créer la scène dans `scenes/`, l'ajouter à `FLOOR_DEFINITIONS` dans `autoloads/game_data.gd`, avec sa musique dans la bibliothèque audio.
@@ -89,9 +89,10 @@ godot --headless --fixed-fps 60 --path . --script res://tools/test_enemies.gd
 godot --headless --fixed-fps 60 --path . --script res://tools/test_riposte.gd
 godot --headless --fixed-fps 60 --path . --script res://tools/test_warrior_sp.gd
 godot --headless --fixed-fps 60 --path . --script res://tools/test_selection.gd
+godot --headless --fixed-fps 60 --path . --script res://tools/test_shield_recall.gd
 ```
 
-`godot` désigne l'exécutable de Godot 4.7.2 ; sous Windows, utilise la version `_console.exe`. Les dix scripts doivent finir par `0 échec(s)`, sans `SCRIPT ERROR`. Les neuf tests refusent de démarrer s'ils trouvent une sauvegarde : lance-les avec un `APPDATA` temporaire, un dossier différent pour chacun. Lance aussi les scènes modifiées.
+`godot` désigne l'exécutable de Godot 4.7.2 ; sous Windows, utilise la version `_console.exe`. Les onze scripts doivent finir par `0 échec(s)`, sans `SCRIPT ERROR`. Les dix tests refusent de démarrer s'ils trouvent une sauvegarde : lance-les avec un `APPDATA` temporaire, un dossier différent pour chacun. Lance aussi les scènes modifiées.
 
 ## État actuel
 
