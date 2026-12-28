@@ -2,7 +2,7 @@
 
 **Ce document décrit le jeu visé, pas le jeu actuel.** Les règles déjà en jeu sont dans le [GDD](GDD.md), l'avancement dans [ETAT.md](ETAT.md).
 
-**Dernière mise à jour : 23/12/2026** (Guerrier d'abord, ses trois SP ; Guerrier de base en jeu).
+**Dernière mise à jour : 28/12/2026** (objectif de chaque SP du Guerrier : une mécanique à elle).
 
 - Une règle passe dans le GDD quand on la construit.
 - *(proposition)* signale une idée pas encore validée. Le reste est décidé.
@@ -35,7 +35,7 @@ Pistes *(proposition)* :
 - Au début de l'histoire, le joueur rejoint une guilde ou une confrérie. Ce choix fixe sa voie : Guerrier, Mage, Assassin ou Archer.
 - **La voie est définitive** pour toute la partie.
 - **Le jeu se construit d'abord avec le Guerrier seul.** Une nouvelle partie commence juste après le choix de la guilde. Le début de l'histoire et les autres voies s'ajoutent ensuite.
-- **La classe de base est un aperçu des SP** : elle a trois compétences, une par SP de sa voie. Le joueur goûte ainsi aux trois styles avant d'en choisir un.
+- **La classe de base est un aperçu des SP** : elle a trois compétences, une par SP de sa voie. Le joueur goûte ainsi aux trois styles avant d'en choisir un. Elle mélange tout, sans rien approfondir.
 - L'histoire principale est commune aux quatre voies. Chaque guilde a son introduction, son mentor et quelques quêtes *(proposition)*.
 
 ### Se défendre
@@ -53,6 +53,7 @@ Pistes *(proposition)* :
 - Chaque voie débloque plusieurs SP au fil du jeu. Le joueur n'a accès qu'à celles de sa voie.
 - L'objectif est de 3 SP par voie, soit 12 en tout.
 - Chaque SP a sa tenue ou sa couleur, son arme, ses compétences et **un rôle différent**, pas seulement de meilleurs chiffres.
+- **Une SP est une vraie spécialisation**, pas la classe de base en plus fort. Elle prend une seule mécanique et tout son jeu tourne autour : ses compétences, ses variantes et son amélioration.
 - Une SP est un style de jeu. En obtenir une nouvelle ne rend pas les anciennes inutiles.
 - Le joueur en change librement hors combat, mais il finira sans doute le jeu avec une seule. **Chaque SP doit donc suffire pour tout le jeu**, boss compris.
 - Chaque SP s'améliore séparément, avec des ressources : on investit dans une SP à la fois, pas dans toutes.
@@ -70,12 +71,13 @@ Pistes *(proposition)* :
 
 | | SP 1 | SP 2 | SP 3 |
 |---|---|---|---|
-| Style | Riposte, dégâts sur une seule cible | Épéiste très agile et nerveux | Tourner au milieu des ennemis |
+| **Mécanique** | **La cible à terre** | **Le dash et la mobilité** | **Les dégâts de zone** |
+| Style | Faire tomber l'ennemi, puis l'achever ; plutôt une cible seule | Épéiste très agile et nerveux | Tourner au milieu des ennemis |
 | Pour qui | Des commandes simples, mais il faut bien choisir quand utiliser ses compétences | Gros risque, grosse récompense | Jouer sans se prendre la tête |
 | Compétence de base qui l'annonce | Riposte | Charge | Tourbillon |
 
 - **Riposte** : une garde courte qui bloque le premier coup reçu et le rend plus fort. **Elle bloque aussi les grosses attaques des boss.** Son équilibre vient de son temps de recharge : on ne peut pas tout riposter, il faut choisir quel coup.
-- **SP 1** : une riposte réussie met l'ennemi à terre, et l'Exécution fait bien plus mal à un ennemi à terre. Référence : le Gladiateur, SP 5 de l'Escrimeur dans NosTale. Ses quatre compétences sont en jeu ([règles](GDD.md#5-compétences-et-spécialisations-sp)) ; quatre [variantes](GDD.md#51-variantes) sur huit aussi, dont deux à l'essai. Il reste les autres et l'amélioration de la SP.
+- **SP 1** : attendre le bon moment, bloquer, faire tomber l'ennemi, puis le finir d'un coup énorme. Son grand moment est un boss qui s'écroule parce qu'on a bien lu son attaque. Une riposte réussie met l'ennemi à terre, et l'Exécution fait bien plus mal à un ennemi à terre. Référence : le Gladiateur, SP 5 de l'Escrimeur dans NosTale. Ses quatre compétences sont en jeu ([règles](GDD.md#5-compétences-et-spécialisations-sp)) ; quatre [variantes](GDD.md#51-variantes) sur huit aussi, dont deux à l'essai. Il reste les autres et l'amélioration de la SP.
 - **SP 2** : chaque coup donné augmente la vitesse et les dégâts, et tout est perdu dès qu'on est touché *(proposition)*.
 - **SP 3** : le personnage avance en tournant, plus longtemps s'il y a beaucoup d'ennemis. Elle est plus lente contre un boss, sans y être inutile *(proposition)*.
 
@@ -140,7 +142,7 @@ Chaque étape doit être jouable et amusante avant de passer à la suivante.
 4. **Obtention des SP** : comment se gagnent les deux que le joueur n'a pas choisies, et comment l'histoire explique la première. Dépend de la question précédente.
 5. **Nom des SP** : un terme original. Pistes : Écho, Serment, Héritage. Il faut aussi un nom pour chacune des trois SP du Guerrier.
 6. **Amélioration des SP** : quelles ressources, combien de niveaux, et ce qu'elle apporte en plus des variantes. Peut-on changer de variante librement ?
-7. **Compétences** : le détail des quatre compétences et des variantes de chaque SP, et leurs touches.
+7. **Compétences** : le détail des quatre compétences et des variantes de chaque SP, et leurs touches. Pour la SP 1, le Coup de bouclier, le Lancer de bouclier et leurs variantes ne se servent pas encore de la cible à terre.
 8. **Guildes** : leurs noms, leurs personnages et leurs idées.
 9. **Étages** : combien, et quels biomes.
 10. **Difficulté** : la mort doit-elle coûter quelque chose ?
