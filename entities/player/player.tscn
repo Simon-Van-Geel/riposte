@@ -27,6 +27,7 @@
 [ext_resource type="Resource" path="res://data/skills/skill_riposte.tres" id="22_riposte"]
 [ext_resource type="Resource" path="res://data/skills/skill_charge.tres" id="23_charge"]
 [ext_resource type="Resource" path="res://data/skills/skill_tourbillon.tres" id="24_tourbillon"]
+[ext_resource type="Resource" path="res://data/skills/skill_coup_bouclier.tres" id="31_coup_bouclier"]
 [ext_resource type="Resource" path="res://data/attacks/player_riposte.tres" id="25_riposte_step"]
 [ext_resource type="Script" path="res://combat/held_shield.gd" id="26_shield"]
 [ext_resource type="Animation" path="res://assets/models/players/anims/Melee_2H_Attack_Spinning.res" id="27_spin"]
@@ -99,7 +100,7 @@ starting_weapon = ExtResource("3_2hs0m")
 [node name="Skills" type="Node" parent="."]
 script = ExtResource("18_skills")
 defense_skill = ExtResource("22_riposte")
-base_skills = Array[ExtResource("21_skill_data")]([ExtResource("23_charge"), ExtResource("24_tourbillon")])
+base_skills = Array[ExtResource("21_skill_data")]([ExtResource("23_charge"), ExtResource("24_tourbillon"), ExtResource("31_coup_bouclier")])
 shadow_step_attack = ExtResource("10_stab")
 anim_spin = &"Melee_2H_Attack_Spinning"
 anim_guard = &"Melee_Blocking"

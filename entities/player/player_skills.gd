@@ -66,10 +66,10 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 @export var block_shake: float = 0.5
 @export var block_hitstop: float = 0.07
 
-@export_group("SP Guerrier")
+@export_group("Bouclier et Exécution")
 ## Élan, impact et secousse de l'Exécution. Les dégâts viennent de la compétence.
 @export var execution_attack: AttackStep
-## Impact du Coup de bouclier, au bout du bond. Sert aussi de geste au Lancer de bouclier.
+## Impact du Coup de bouclier, au bout du bond. Sert aussi au Palet et de geste au Lancer de bouclier.
 @export var bash_attack: AttackStep
 
 @onready var player: PlayerController = get_parent() as PlayerController

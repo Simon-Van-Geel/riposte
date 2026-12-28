@@ -16,14 +16,14 @@ Chaque SP du Guerrier prend une seule mécanique : la cible à terre pour la SP 
 |---|---|---|---|---|
 | Exécution | Achever | **Acharnement** | Il monte sur l'ennemi à terre et frappe tant qu'il ose. S'il descend trop tard, il est rejeté et blessé | « J'aime beaucoup » |
 | | | **Sentence** (en jeu) | Il enchaîne les ennemis à terre | « Amusant, on garde » |
-| Coup de bouclier | Se servir du corps | **Palet** | L'ennemi à terre devient un projectile, qui glisse et percute les autres | « A l'air fun » |
+| Palet ou Otage | Se servir du corps | **Palet** | L'ennemi à terre devient un projectile, qui glisse et percute les autres | « A l'air fun » |
 | | | **Otage** | Il relève l'ennemi et le tient devant lui : l'ennemi prend les coups à sa place | « A l'air fun » |
 | Lancer de bouclier | Préparer ou ramener | **Harpon** | Le bouclier s'accroche à l'ennemi à terre ; une deuxième pression le ramène au joueur | « Fun aussi » |
 | | | **Enclume** | Le bouclier part en l'air et retombe 3 s plus tard : il faut faire tomber l'ennemi juste avant | « Fun aussi » |
 
 **En SP, chaque compétence a exactement deux choix**, sans version de départ en plus. Les compétences sans SP sont à part et n'ont rien à choisir. Le choix se fait dans un menu séparé des statistiques, sur la touche P pour l'instant.
 
-En attendant Otage et Harpon, leur place est tenue par le Coup de bouclier et par Rappel †.
+**Le Coup de bouclier est une compétence de la classe de base**, sur la touche 3 †, et n'est plus proposé en SP. Palet est donc seul sur la touche 2 en attendant Otage. Rappel tient la place de Harpon †.
 
 ## Idées écartées
 

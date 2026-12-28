@@ -383,7 +383,7 @@ func _test_old_save_gets_base_skills() -> void:
 	_save.call(&"load_game")
 	_check(_unlocked_ids() == [WARRIOR_SP, MAGE_SP], "une ancienne partie garde ses SP (%s)" % [_unlocked_ids()])
 	var ids: Array = (_skills(_player).call(&"get_skills") as Array).map(func(skill: Resource) -> String: return skill.get(&"skill_id"))
-	_check(ids == ["riposte", "charge", "tourbillon"], "une ancienne partie reçoit les compétences de base (%s)" % [ids])
+	_check(ids == ["riposte", "charge", "tourbillon", "coup_bouclier"], "une ancienne partie reçoit les compétences de base (%s)" % [ids])
 
 
 # ── Onde de choc ─────────────────────────────────────────
@@ -520,7 +520,12 @@ func _offer_every_version() -> void:
 	for file_name: String in ["riposte_renforcee", "onde_de_choc", "execution", "sentence", "acharnement",
 			"coup_bouclier", "percee", "palet", "lancer_bouclier", "rappel", "enclume"]:
 		versions.append(load("res://data/skills/skill_%s.tres" % file_name))
-	_sps.call(&"get_sp", "sp_guerrier").set(&"variants", versions)
+	var sp: Resource = _sps.call(&"get_sp", "sp_guerrier")
+	sp.set(&"variants", versions)
+	# La SP n'a que Palet sur la touche 2 : le Coup de bouclier simple y revient pour les tests.
+	var skills: Array[SkillData] = (sp.get(&"skills") as Array[SkillData]).duplicate()
+	skills[1] = load("res://data/skills/skill_coup_bouclier.tres")
+	sp.set(&"skills", skills)
 
 
 ## Duel contre un squelette immobile et solide, avec la variante « Onde de choc » choisie.

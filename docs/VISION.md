@@ -75,10 +75,10 @@ Pistes *(proposition)* :
 | **Mécanique** | **La cible à terre** | **Le dash et la mobilité** | **Les dégâts de zone** |
 | Style | Faire tomber l'ennemi, puis l'achever ; plutôt une cible seule | Épéiste très agile et nerveux | Tourner au milieu des ennemis |
 | Pour qui | Des commandes simples, mais il faut bien choisir quand utiliser ses compétences | Gros risque, grosse récompense | Jouer sans se prendre la tête |
-| Compétence de base qui l'annonce | Riposte | Charge | Tourbillon |
+| Compétence de base qui l'annonce | Riposte, Coup de bouclier | Charge | Tourbillon |
 
 - **Riposte** : une garde courte qui bloque le premier coup reçu et le rend plus fort. **Elle bloque aussi les grosses attaques des boss.** Son équilibre vient de son temps de recharge : on ne peut pas tout riposter, il faut choisir quel coup.
-- **SP 1** : attendre le bon moment, bloquer, faire tomber l'ennemi, puis le finir d'un coup énorme. Son grand moment est un boss qui s'écroule parce qu'on a bien lu son attaque. Une riposte réussie met l'ennemi à terre, et l'Exécution fait bien plus mal à un ennemi à terre. Référence : le Gladiateur, SP 5 de l'Escrimeur dans NosTale. Ses quatre compétences sont en jeu ([règles](GDD.md#51-les-choix-de-la-sp-guerrier)), avec deux choix chacune, sauf la Riposte. Il reste Otage, Harpon ([direction](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md)) et l'amélioration de la SP.
+- **SP 1** : attendre le bon moment, bloquer, faire tomber l'ennemi, puis le finir d'un coup énorme. Son grand moment est un boss qui s'écroule parce qu'on a bien lu son attaque. Une riposte réussie met l'ennemi à terre, et l'Exécution fait bien plus mal à un ennemi à terre. Référence : le Gladiateur, SP 5 de l'Escrimeur dans NosTale. Ses quatre compétences sont en jeu ([règles](GDD.md#51-les-choix-de-la-sp-guerrier)), avec deux choix pour l'Exécution et le Lancer de bouclier. Il reste Otage, le deuxième choix à côté de Palet, Harpon ([direction](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md)) et l'amélioration de la SP.
 - **SP 2** : chaque coup donné augmente la vitesse et les dégâts, et tout est perdu dès qu'on est touché *(proposition)*.
 - **SP 3** : le personnage avance en tournant, plus longtemps s'il y a beaucoup d'ennemis. Elle est plus lente contre un boss, sans y être inutile *(proposition)*.
 
@@ -114,14 +114,14 @@ Exemples de rôles, pour donner une idée *(proposition)* :
 | Étages, boss et quêtes | Structure conservée, contenu remplaçable *(proposition)* |
 | Village | Devient la ville construite autour du donjon |
 | Guerrier, Mage et Assassin, débloqués par quête et interchangeables | Deviennent des voies, choisies au début et définitives. En attendant leur tour, le Mage et l'Assassin actuels restent comme outils de test |
-| Trois compétences de base, dont deux remplacées par celles de la SP active | Trois compétences de base par voie, remplacées par les quatre de la SP active |
+| Quatre compétences de base, remplacées par celles de la SP active | Des compétences de base pour chaque voie, remplacées par les quatre de la SP active |
 
 ## 7. Étapes
 
 Chaque étape doit être jouable et amusante avant de passer à la suivante.
 
 1. **Le Guerrier complet**, joué sur l'étage 1. C'est le vrai test de l'idée. Quatre lots, dans cet ordre :
-   1. **Classe de base** : Riposte, Charge et Tourbillon disponibles dès le début, sans SP. *(en jeu)*
+   1. **Classe de base** : Riposte, Charge, Tourbillon et Coup de bouclier disponibles dès le début, sans SP. *(en jeu)*
    2. **SP 1**, avec ses quatre compétences, leurs variantes et le système d'amélioration.
    3. **SP 2, puis SP 3**, avec de plus gros groupes d'ennemis pour la SP 3.
    4. **Le choix orienté** de la première SP, une fois les trois prêtes.

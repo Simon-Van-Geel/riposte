@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="2_skilldata"]
 [ext_resource type="Resource" path="res://data/skills/skill_riposte_renforcee.tres" id="3_riposte"]
 [ext_resource type="Resource" path="res://data/skills/skill_execution.tres" id="4_execution"]
-[ext_resource type="Resource" path="res://data/skills/skill_coup_bouclier.tres" id="5_bouclier"]
 [ext_resource type="Resource" path="res://data/skills/skill_lancer_bouclier.tres" id="6_lancer"]
 [ext_resource type="Resource" path="res://data/skills/skill_sentence.tres" id="7_sentence"]
 [ext_resource type="Resource" path="res://data/skills/skill_acharnement.tres" id="8_acharnement"]
@@ -21,5 +20,5 @@ damage_multiplier = 1.5
 speed_multiplier = 1.2
 sp_color = Color(1, 0.35, 0.2, 1)
 defense_skill = ExtResource("3_riposte")
-skills = Array[ExtResource("2_skilldata")]([ExtResource("4_execution"), ExtResource("5_bouclier"), ExtResource("6_lancer")])
-variants = Array[ExtResource("2_skilldata")]([ExtResource("7_sentence"), ExtResource("8_acharnement"), ExtResource("5_bouclier"), ExtResource("9_palet"), ExtResource("10_rappel"), ExtResource("11_enclume")])
+skills = Array[ExtResource("2_skilldata")]([ExtResource("4_execution"), ExtResource("9_palet"), ExtResource("6_lancer")])
+variants = Array[ExtResource("2_skilldata")]([ExtResource("7_sentence"), ExtResource("8_acharnement"), ExtResource("10_rappel"), ExtResource("11_enclume")])

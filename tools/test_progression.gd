@@ -11,9 +11,9 @@ const SAVE_FILE: String = "user://savegame.save"
 const BACKUP_FILE: String = "user://savegame.save.bak"
 const WARRIOR_CARD: String = "sp_guerrier"
 ## Compétences de la SP Guerrier, dans l'ordre des touches.
-const BASE_NAMES: Array[String] = ["Riposte renforcée", "Exécution", "Coup de bouclier", "Lancer de bouclier"]
+const BASE_NAMES: Array[String] = ["Riposte renforcée", "Exécution", "Palet", "Lancer de bouclier"]
 ## Leur version par défaut : la première proposée.
-const FIRST_NAMES: Array[String] = ["Riposte renforcée", "Sentence", "Coup de bouclier", "Rappel"]
+const FIRST_NAMES: Array[String] = ["Riposte renforcée", "Sentence", "Palet", "Rappel"]
 
 var _state: Node
 var _save: Node
@@ -349,12 +349,10 @@ func _test_variants_round_trip() -> void:
 	_check(_chosen_names() == saved, "choix rechargés (%s)" % [_chosen_names()])
 	_check(names_at_activation == [saved], "choix rétablis avant d'activer la SP (%s)" % [names_at_activation])
 
-	_choose_version(2, "palet")
-	_choose_version(2, "")
 	_choose_version(1, "sentence")
 	_save.call(&"save_game")
 	_choose_version(1, "acharnement")
-	_choose_version(2, "palet")
+	_choose_version(3, "rappel")
 	_save.call(&"load_game")
 	_check(_chosen_names() == _names({3: "Enclume"}), "retour aux premières versions rechargé (%s)" % [_chosen_names()])
 	_new_game()
@@ -403,7 +401,7 @@ func _test_broken_variants() -> void:
 func _test_new_game_forgets_variants() -> void:
 	_new_game()
 	_choose_version(1, "acharnement")
-	_choose_version(2, "palet")
+	_choose_version(3, "enclume")
 	_save.call(&"reset_save")
 	_check(_chosen_names() == FIRST_NAMES, "une nouvelle partie oublie les choix (%s)" % [_chosen_names()])
 
@@ -588,8 +586,8 @@ func _test_sp_menu_shows_two_choices() -> void:
 	_check(_rows(menu).map(func(row: Node) -> String: return _sheet_text(row, "KeyLabel")) == ["Espace", "1", "2", "3"], "touche de chaque compétence")
 	_check(_rows(menu).map(func(row: Node) -> String: return _sheet_text(row, "SkillLabel")) == BASE_NAMES, "nom de chaque compétence")
 	_check(range(4).map(func(row: int) -> Array: return _version_names(menu, row)) == [[], ["Sentence", "Acharnement"],
-		["Coup de bouclier", "Palet"], ["Rappel", "Enclume"]], "deux choix par compétence, aucun pour la Riposte")
-	_check(_marked_names(menu) == [[], ["Sentence"], ["Coup de bouclier"], ["Rappel"]], "premières versions marquées (%s)" % [_marked_names(menu)])
+		[], ["Rappel", "Enclume"]], "deux choix pour 1 et 3, aucun pour la Riposte, ni pour Palet en attendant Otage")
+	_check(_marked_names(menu) == [[], ["Sentence"], [], ["Rappel"]], "premières versions marquées (%s)" % [_marked_names(menu)])
 	await process_frame
 	var panel: Control = menu.get_node("Backdrop/MenuPanel")
 	# Sans affichage, l'écran de test est plus haut que celui du jeu.
@@ -630,9 +628,8 @@ func _test_sp_menu_with_keyboard() -> void:
 	await _press(KEY_RIGHT)
 	await _press(KEY_ENTER)
 	_check(_chosen_names() == _names({1: "Acharnement"}), "Entrée choisit la version sélectionnée (%s)" % [_chosen_names()])
-	for row: int in [2, 3]:
-		await _press(KEY_DOWN)
-		_check(root.gui_get_focus_owner() == _version_buttons(menu, row)[1], "les flèches atteignent la ligne %d" % (row + 1))
+	await _press(KEY_DOWN)
+	_check(root.gui_get_focus_owner() == _version_buttons(menu, 3)[1], "les flèches passent la ligne sans choix")
 	await _press(KEY_DOWN)
 	_check(root.gui_get_focus_owner() == _sheet_node(menu, "CloseButton"), "puis le bouton du bas")
 	await _press(KEY_ENTER)
@@ -650,7 +647,7 @@ func _test_sp_menu_saves_once() -> void:
 	_check(saves[0] == 0, "choisir la version déjà choisie ne sauvegarde pas")
 	await _press(KEY_P)
 	await _click_version(menu, 1, 1)
-	await _click_version(menu, 2, 1)
+	await _click_version(menu, 3, 1)
 	_check(saves[0] == 0, "aucune sauvegarde menu ouvert")
 	await _press(KEY_ESCAPE)
 	_check(saves[0] == 1, "fermer après deux choix sauvegarde une seule fois (%d)" % saves[0])
@@ -660,7 +657,7 @@ func _test_sp_menu_saves_once() -> void:
 	_save.disconnect(&"game_saved", on_saved)
 	_choose_version(1, "sentence")
 	_save.call(&"load_game")
-	_check(_chosen_names() == _names({1: "Acharnement", 2: "Palet"}), "choix du menu rechargés")
+	_check(_chosen_names() == _names({1: "Acharnement", 3: "Enclume"}), "choix du menu rechargés")
 	_new_game()
 
 
@@ -669,8 +666,8 @@ func _test_hud_variant_name() -> void:
 	_sp_manager().call(&"toggle_sp", WARRIOR_CARD)
 	_check(_skill_bar_names(menu) == FIRST_NAMES, "barre avec les premières versions (%s)" % [_skill_bar_names(menu)])
 	await _click_version(menu, 1, 1)
-	await _click_version(menu, 2, 1)
-	var chosen: Array = _names({1: "Acharnement", 2: "Palet"})
+	await _click_version(menu, 3, 1)
+	var chosen: Array = _names({1: "Acharnement", 3: "Enclume"})
 	_check(_skill_bar_names(menu) == chosen, "la barre suit le choix (%s)" % [_skill_bar_names(menu)])
 	await _press(KEY_P)
 	_choose_version(1, "sentence")
@@ -678,7 +675,7 @@ func _test_hud_variant_name() -> void:
 	_save.call(&"load_game")
 	_check(_skill_bar_names(menu) == chosen, "la barre suit le choix au chargement (%s)" % [_skill_bar_names(menu)])
 	_sp_manager().call(&"deactivate_sp")
-	_check(_skill_bar_names(menu) == ["Riposte", "Charge", "Tourbillon"], "sans SP : les compétences de base (%s)" % [_skill_bar_names(menu)])
+	_check(_skill_bar_names(menu) == ["Riposte", "Charge", "Tourbillon", "Coup de bouclier"], "sans SP : les compétences de base (%s)" % [_skill_bar_names(menu)])
 	_new_game()
 
 
