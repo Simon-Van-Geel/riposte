@@ -116,7 +116,7 @@ func _compute_quest_indicator_state() -> StringName:
 
 
 func _refresh_label() -> void:
-	if not _player_in_zone:
+	if not _is_active:
 		_label_3d.text = npc_name
 		return
 	if _has_ready_quest():

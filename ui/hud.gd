@@ -221,11 +221,12 @@ func _refresh_quest_display() -> void:
 
 func _show_quest_progress(quest: QuestData, current: int, required: int) -> void:
 	quest_title_label.text = quest.title
+	var target: String = quest.target_name if not quest.target_name.is_empty() else quest.target_id
 	if current >= required:
-		quest_status_label.text = "%s : %d / %d (Voir le PNJ)" % [quest.target_id, current, required]
+		quest_status_label.text = "%s : %d / %d (Voir le PNJ)" % [target, current, required]
 		quest_status_label.modulate = Color.GOLD
 	else:
-		quest_status_label.text = "%s : %d / %d" % [quest.target_id, current, required]
+		quest_status_label.text = "%s : %d / %d" % [target, current, required]
 		quest_status_label.modulate = COLOR_QUEST_ACTIVE
 
 

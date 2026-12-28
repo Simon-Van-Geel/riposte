@@ -9,6 +9,7 @@ title = "TUEZ LE GRAND MECHANT SHROOM"
 description = "TERASSER LE BOSS"
 prerequisite_quest_id = "quest_f1_orc"
 target_id = "boss_guardian"
+target_name = "Gardien de l'Étage 1"
 reward_sp_id = "sp_mage"
 reward_gold = 140
 reward_xp = 600

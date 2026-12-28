@@ -181,6 +181,7 @@ Prix, dégâts et coûts sont *(à régler)*.
 ### 7.1 Règles communes
 
 - Le **village** relie tout : maître des quêtes, forgeron, fontaine et portail avec choix de l'étage.
+- Si le joueur est à portée de deux PNJ, seul le plus proche répond.
 - Chaque **étage** a son refuge (portail, fontaine, maître des quêtes, forgeron), des zones de combat, puis l'arène du boss.
 - Vaincre le boss débloque l'étage suivant pour de bon.
 - Un ennemi trop éloigné de sa zone abandonne la poursuite, rentre et se soigne.

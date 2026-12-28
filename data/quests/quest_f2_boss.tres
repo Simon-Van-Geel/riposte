@@ -10,6 +10,7 @@ description = "IL FAUT LE BUTER"
 required_floor = 2
 prerequisite_quest_id = "quest_f2_mage"
 target_id = "skeleton_lord"
+target_name = "Seigneur Squelette"
 reward_gold = 300
 reward_xp = 1250
 metadata/_custom_type_script = "uid://csn3a4lowl46c"

@@ -10,6 +10,11 @@ const NPC_SCENE: String = "res://entities/npcs/npc.tscn"
 const BLACKSMITH_SCENE: String = "res://entities/npcs/blacksmith.tscn"
 const PORTAL_SCENE: String = "res://world/portal.tscn"
 const GUARDIAN_SCENE: String = "res://entities/bosses/boss_guardian.tscn"
+const FOE_SCENES: PackedStringArray = [
+	"res://entities/enemies/enemy.tscn", "res://entities/enemies/enemy_brute.tscn",
+	"res://entities/enemies/enemy_skeleton.tscn", "res://entities/enemies/enemy_skeleton_mage.tscn",
+	GUARDIAN_SCENE, BOSS_SCENE,
+]
 const SETTINGS_FILE: String = "user://settings.cfg"
 const QUEST_ORDER: PackedStringArray = [
 	"quest_f1_mushnub", "quest_f1_orc", "quest_f1_boss",
@@ -40,13 +45,16 @@ func _run_tests() -> void:
 	await _test_floor_npc_quests()
 	await _test_npc_label_and_marker()
 	await _test_blacksmith()
+	await _test_overlapping_npcs()
+	await _test_quest_tracker()
 	_test_quest_rewards()
 	_test_legacy_quests()
 	await _test_locked_portal()
 	await _test_floor_selector()
 	await _test_scene_music()
 	await _test_boss_victory(GUARDIAN_SCENE, 2, "Etage 2 débloqué")
-	await _test_boss_victory(BOSS_SCENE, 3, "Etage suivant debloque !")
+	await _test_boss_victory(BOSS_SCENE, 2, "Etage suivant debloque !")
+	await _test_boss_victory(BOSS_SCENE, 3, "La suite du donjon n'est pas encore ouverte")
 	_save.call(&"reset_save")
 
 
@@ -216,6 +224,52 @@ func _test_blacksmith() -> void:
 	player.global_position = Vector3(10.0, 1.0, 0.0)
 	await create_timer(0.1).timeout
 	_check(label.text == "Forgeron\nArme +1 | Armure +1", "forgeron de loin (%s)" % label.text)
+
+
+## Au village, les deux PNJ sont si proches que leurs zones se chevauchent.
+func _test_overlapping_npcs() -> void:
+	var player: Node3D = await _spawn_player()
+	_inventory.call(&"add_resource", "minerai", 5)
+	player.global_position = Vector3(1.5, 1.0, 0.9)
+	var npc: Node3D = _add(NPC_SCENE)
+	var smith: Node3D = (load(BLACKSMITH_SCENE) as PackedScene).instantiate()
+	smith.position = Vector3(0.0, 0.0, 2.5)
+	_world.add_child(smith)
+	var npc_label: Label3D = npc.get_node("Label3D")
+	var smith_label: Label3D = smith.get_node("Label3D")
+	await create_timer(0.1).timeout
+	_check(npc_label.text.contains("[E]") and not smith_label.text.contains("[E]"), "zones communes : seul le PNJ le plus proche invite")
+	await _press(KEY_E)
+	_check(_quests.call(&"is_quest_active", QUEST_ORDER[0]) and _inventory.get(&"weapon_upgrade_level") == 0,
+		"zones communes : E parle au PNJ le plus proche")
+
+	player.global_position = Vector3(1.5, 1.0, 1.6)
+	await create_timer(0.1).timeout
+	_check(smith_label.text.contains("[E]") and not npc_label.text.contains("[E]"), "zones communes : l'invitation change en marchant")
+	await _press(KEY_E)
+	_check(_inventory.get(&"weapon_upgrade_level") == 1, "zones communes : E améliore l'arme près du forgeron")
+
+	npc.queue_free()
+	smith.position = Vector3(0.0, 0.0, 3.0)
+	await create_timer(0.1).timeout
+	_check(smith_label.text.contains("[E]"), "un PNJ disparu ne garde pas la place")
+
+
+## Le suivi de quête montre le nom de l'ennemi, le même que dans sa scène, pas son identifiant.
+func _test_quest_tracker() -> void:
+	await _spawn_player()
+	var hud: Node = _add("res://ui/hud.tscn")
+	var status: Label = _find(hud, "QuestStatusLabel")
+	var names: Dictionary = {}
+	for path: String in FOE_SCENES:
+		var foe: Node = (load(path) as PackedScene).instantiate()
+		names[foe.get(&"enemy_id")] = foe.get(&"boss_name") if foe.get(&"boss_name") != null else foe.get(&"display_name")
+		foe.free()
+	for quest_id: String in QUEST_ORDER:
+		var quest: Resource = load("res://data/quests/%s.tres" % quest_id)
+		_quests.emit_signal(&"quest_updated", quest, 0, quest.get(&"required_amount"))
+		_check(status.text == "%s : 0 / %d" % [names.get(quest.get(&"target_id")), quest.get(&"required_amount")],
+			"suivi de %s (%s)" % [quest_id, status.text])
 
 
 func _test_quest_rewards() -> void:

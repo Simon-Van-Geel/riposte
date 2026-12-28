@@ -113,7 +113,7 @@ func _on_floor_unlocked(_floor_index: int) -> void:
 func _refresh_label() -> void:
 	var weapon_level: int = InventoryManager.weapon_upgrade_level
 	var armor_level: int = PlayerState.armor_level
-	if _player_in_zone:
+	if _is_active:
 		var next_weapon: WeaponData = _get_next_weapon_tier()
 		var weapon_shop_line: String = "\nArme Palier max atteinte"
 		if next_weapon != null:

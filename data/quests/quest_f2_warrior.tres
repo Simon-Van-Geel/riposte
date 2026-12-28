@@ -9,6 +9,7 @@ title = "Tuez des squelletes"
 description = "Facile non ?"
 required_floor = 2
 target_id = "skeleton_warrior"
+target_name = "Squelette guerrier"
 required_amount = 5
 reward_gold = 110
 reward_xp = 220
