@@ -95,3 +95,9 @@ func _use_mesh(mesh: Mesh) -> void:
 		_material.emission_energy_multiplier = glow
 		_mesh.set_surface_override_material(0, _material)
 	set_tint(tint)
+
+
+## Godot perd la trace de ce matériau sous un `material_override` (SP, flash) : le retirer avant la destruction.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_mesh):
+		_mesh.set_surface_override_material(0, null)
