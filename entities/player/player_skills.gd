@@ -21,6 +21,11 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 	SkillData.SkillType.EXECUTION: preload("res://combat/skills/execution_skill.gd"),
 	SkillData.SkillType.SHIELD_BASH: preload("res://combat/skills/shield_bash_skill.gd"),
 	SkillData.SkillType.SHIELD_THROW: preload("res://combat/skills/shield_throw_skill.gd"),
+	SkillData.SkillType.SHIELD_PIERCE: preload("res://combat/skills/shield_pierce_skill.gd"),
+	SkillData.SkillType.GROUND_FRENZY: preload("res://combat/skills/ground_frenzy_skill.gd"),
+	SkillData.SkillType.GROUND_SLIDE: preload("res://combat/skills/ground_slide_skill.gd"),
+	SkillData.SkillType.SHIELD_ANVIL: preload("res://combat/skills/shield_anvil_skill.gd"),
+	SkillData.SkillType.HOSTAGE: preload("res://combat/skills/hostage_skill.gd"),
 }
 
 @export_group("Classe de base")
@@ -62,10 +67,10 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 @export var block_shake: float = 0.5
 @export var block_hitstop: float = 0.07
 
-@export_group("SP Guerrier")
+@export_group("Bouclier et Exécution")
 ## Élan, impact et secousse de l'Exécution. Les dégâts viennent de la compétence.
 @export var execution_attack: AttackStep
-## Impact du Coup de bouclier, au bout du bond. Sert aussi de geste au Lancer de bouclier.
+## Impact du Coup de bouclier, au bout du bond. Sert aussi au Palet et de geste au Lancer de bouclier.
 @export var bash_attack: AttackStep
 
 @onready var player: PlayerController = get_parent() as PlayerController
@@ -74,6 +79,8 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 var _cooldowns: Dictionary[String, float] = {}
 ## Compétence qui dure, comme la Charge ou le Tourbillon.
 var _active: SkillAction = null
+## Compétences déjà lancées dont la même touche déclenche la suite, et le mot montré dans la barre.
+var _second_presses: Dictionary[SkillData, SecondPress] = {}
 
 
 func _physics_process(delta: float) -> void:
@@ -109,7 +116,7 @@ func can_use(slot_index: int) -> bool:
 		and get_cooldown_left(slot_index) <= 0.0 and _is_player_free(slot_index)
 
 
-## Seule la défense coupe le Tourbillon et l'élan d'une Exécution.
+## Seule la défense coupe le Tourbillon, une prise d'otage et l'élan d'une Exécution.
 func _is_player_free(slot_index: int) -> bool:
 	if slot_index == DEFENSE_SLOT:
 		return not player.is_busy() or player.is_casting()
@@ -140,6 +147,46 @@ func cancel_active() -> void:
 	if action != null:
 		action.cancel()
 
+
+# ── Deuxième pression ────────────────────────────────────
+
+## La prochaine pression sur la touche de [param skill] appellera [param on_press] au lieu de la lancer,
+## même si le joueur est occupé. [param label] nomme cette suite dans la barre.
+func expect_second_press(skill: SkillData, label: String, on_press: Callable) -> void:
+	if not _second_presses.has(skill):
+		_second_presses[skill] = SecondPress.new()
+	_second_presses[skill].label = label
+	_second_presses[skill].on_press = on_press
+
+
+## Montre le temps qui reste pour cette pression. [param is_ending] : il va manquer.
+func show_second_press_time(skill: SkillData, time_ratio: float, is_ending: bool) -> void:
+	if _second_presses.has(skill):
+		_second_presses[skill].time_ratio = clampf(time_ratio, 0.0, 1.0)
+		_second_presses[skill].is_ending = is_ending
+
+
+func forget_second_press(skill: SkillData) -> void:
+	_second_presses.erase(skill)
+
+
+## Déclenche la suite de la compétence de l'emplacement. Renvoie [code]false[/code] si elle n'en attend pas.
+func press_again(slot_index: int) -> bool:
+	var skill: SkillData = _get_skill(slot_index)
+	if not _second_presses.has(skill):
+		return false
+	var on_press: Callable = _second_presses[skill].on_press
+	forget_second_press(skill)
+	on_press.call()
+	return true
+
+
+## Suite attendue par l'emplacement, ou [code]null[/code].
+func get_second_press(slot_index: int) -> SecondPress:
+	return _second_presses.get(_get_skill(slot_index))
+
+
+# ── Emplacements ─────────────────────────────────────────
 
 ## Compétences disponibles, dans l'ordre des emplacements : la défense, puis celles de la SP active
 ## ou de la classe de base. Chacune dans sa version choisie.
@@ -199,6 +246,24 @@ func find_target(max_range: float, screen_pos: Vector2 = _get_cursor_screen_pos(
 		return selected
 	var aimed: HealthComponent = _find_enemy_at_cursor(screen_pos)
 	return aimed if _is_within(aimed, max_range) else null
+
+
+## Ennemi à terre à moins de [param max_range] mètres : celui qui est sélectionné, sinon le plus proche.
+## Celui qui tombe est celui qui a attaqué, pas forcément celui qui est sélectionné.
+func find_grounded_target(max_range: float, min_time_left: float = 0.0) -> HealthComponent:
+	var nearest: HealthComponent = null
+	var nearest_distance: float = INF
+	for health: HealthComponent in collect_enemies(max_range, player.global_position):
+		var enemy := health.get_parent() as BaseEnemy
+		if enemy == null or enemy.get_down_time_left() <= min_time_left or not _is_within(health, max_range):
+			continue
+		if health == player.get_selected_health():
+			return health
+		var distance: float = get_flat_distance(enemy.global_position, player.global_position)
+		if distance < nearest_distance:
+			nearest = health
+			nearest_distance = distance
+	return nearest
 
 
 func _is_within(health: HealthComponent, max_range: float) -> bool:

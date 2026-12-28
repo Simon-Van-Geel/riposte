@@ -19,12 +19,13 @@ Télécharge la dernière version Windows dans les [releases](https://github.com
 | Clic gauche ou droit | Se déplacer, sélectionner un ennemi |
 | A, ou un deuxième clic | Attaquer l'ennemi sélectionné |
 | Espace | Riposte : bloquer le prochain coup et le rendre |
-| 1, 2, 3 | Compétences : Charge et Tourbillon, ou celles de la spécialisation active |
+| 1, 2, 3 | Compétences : Charge, Tourbillon et Coup de bouclier, ou celles de la spécialisation active |
 | 4 | Boire une potion |
 | R | Changer de spécialisation (SP) |
 | T | Activer ou désactiver la spécialisation |
 | E | Interagir |
 | C | Fiche personnage : répartir ses points (Maj + clic : 5 à la fois) |
+| P | Menu de la SP : choisir la version de chaque compétence |
 | F, G | Chez le forgeron : améliorer l'armure, acheter l'arme suivante |
 | Échap | Pause |
 | F9 | Sauvegarder |

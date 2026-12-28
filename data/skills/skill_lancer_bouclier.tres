@@ -7,6 +7,7 @@ script = ExtResource("1_skill")
 skill_id = "lancer_bouclier"
 skill_name = "Lancer de bouclier"
 skill_type = 9
+description = "Touche l'ennemi visé, puis rebondit sur trois autres au plus. Recharge 8 s."
 cooldown = 8.0
 damage_multiplier = 1.0
 radius = 6.0

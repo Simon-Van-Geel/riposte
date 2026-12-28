@@ -85,7 +85,6 @@ Avec la SP Guerrier, une Riposte réussie fait tomber l'ennemi, boss compris. Ri
 - Le frapper ne le relève pas. Il compte comme à terre jusqu'à ce qu'il soit debout, 0,4 s plus tard, puis attend encore 0,5 s avant d'attaquer.
 - Un coup renvoyé de loin fait aussi tomber celui qu'il touche.
 - Un ennemi qui rentre à son point de départ ne tombe pas.
-- Avec la variante [Onde de choc](#51-variantes), les ennemis proches tombent aussi, moins longtemps.
 
 ### 3.5 Lisibilité
 
@@ -93,8 +92,9 @@ Avec la SP Guerrier, une Riposte réussie fait tomber l'ennemi, boss compris. Ri
 - Les dégâts reçus s'affichent en rouge. Le geste de blessure ne coupe ni une attaque, ni une course, ni une garde.
 - Une lueur entoure le joueur pendant la garde et baisse jusqu'à sa fin. Un coup bloqué affiche « Bloqué ! » à la place des dégâts.
 - Un anneau au sol montre l'ennemi qui reçoit plus de dégâts : violet pour la Marque de l'Assassin, doré pour le Coup de bouclier.
-- La lame s'illumine pendant l'élan d'une Exécution. Une onde dorée montre un ennemi exécuté à terre.
+- La lame s'illumine pendant l'élan de la Sentence. Une onde dorée montre un ennemi exécuté à terre.
 - Sans spécialisation active, la couleur de la lame indique l'arme équipée.
+- **Compétence à réactiver** (Acharnement, Otage, Rappel) : tant que la même touche attend une deuxième pression, la case de la compétence reste allumée et dit ce que la touche fera. Une ligne fait le tour du cadre et se vide avec le temps qui reste, dorée, puis rouge quand il va manquer.
 
 ## 4. Personnage
 
@@ -131,49 +131,60 @@ Ces valeurs sont *(à régler)*.
 
 ## 5. Compétences et spécialisations (SP)
 
-- **Classe de base** : le Guerrier. Il a trois compétences dès le début : la [Riposte](#33-riposte) sur Espace, la **Charge** sur 1 et le **Tourbillon** sur 2.
+- **Classe de base** : le Guerrier. Il a quatre compétences dès le début : la [Riposte](#33-riposte) sur Espace, la **Charge** sur 1, le **Tourbillon** sur 2 et le **Coup de bouclier** sur 3. Elles sont à part de celles des SP, et il n'y a rien à y choisir.
 
 - Une spécialisation se débloque en récompense de quête. On l'active et la désactive librement ; une seule est active à la fois.
-- Active, elle change la couleur du personnage, augmente ses dégâts et sa vitesse, et remplace les compétences 1 et 2 ; le Guerrier en a une troisième. La Riposte reste sur Espace ; celle du Guerrier est renforcée. Les deux partagent la même recharge.
+- Active, elle change la couleur du personnage, augmente ses dégâts et sa vitesse, et remplace toutes les compétences numérotées : trois pour le Guerrier, deux pour le Mage et l'Assassin. La Riposte reste sur Espace ; celle du Guerrier est renforcée. Les deux partagent la même recharge.
 - Les dégâts des compétences partent de ceux de l'arme.
 
-| Spécialisation | Dégâts | Vitesse | Compétence 1 | Compétence 2 |
-|---|---|---|---|---|
-| Aucune | × 1 | × 1 | **Charge** : ruée de 5 m, × 1,5, recharge 4 s | **Tourbillon** : tourne 2 s, 5 coups à × 0,6 à moins de 2,5 m, recharge 6 s |
-| Guerrier | × 1,5 | × 1,2 | **Exécution** : coup lent sur l'ennemi visé, × 2, ou × 4 s'il est [à terre](#34-à-terre), portée 3 m, recharge 8 s | **Coup de bouclier** : bond sur l'ennemi visé, × 1, puis + 20 % de dégâts reçus pendant 5 s, portée 6 m, recharge 8 s |
-| Mage | × 1,7 | × 1,15 | **Boule d'Arcane** : projectile, × 1,8, recharge 2,5 s | **Transfert** : téléportation de 6 m, × 1 autour de l'arrivée, recharge 4,5 s |
-| Assassin | × 1,4 | × 1,35 | **Pas de l'ombre** : apparaît derrière l'ennemi visé et le frappe, × 1,6, portée 8 m, recharge 4 s | **Marque** : l'ennemi visé reçoit + 30 % de dégâts pendant 5 s, portée 8 m, recharge 8 s |
+| Spécialisation | Dégâts | Vitesse | Compétence 1 | Compétence 2 | Compétence 3 |
+|---|---|---|---|---|---|
+| Aucune | × 1 | × 1 | **Charge** : ruée de 5 m, × 1,5, recharge 4 s | **Tourbillon** : tourne 2 s, 5 coups à × 0,6 à moins de 2,5 m, recharge 6 s | **Coup de bouclier** : bond sur l'ennemi visé, × 1, puis + 20 % de dégâts reçus pendant 5 s, portée 6 m, recharge 8 s |
+| Guerrier | × 1,5 | × 1,2 | **Exécution** : [deux versions au choix](#51-les-choix-de-la-sp-guerrier) | **Palet ou Otage** : [au choix](#51-les-choix-de-la-sp-guerrier) | **Lancer de bouclier** : [deux versions au choix](#51-les-choix-de-la-sp-guerrier) |
+| Mage | × 1,7 | × 1,15 | **Boule d'Arcane** : projectile, × 1,8, recharge 2,5 s | **Transfert** : téléportation de 6 m, × 1 autour de l'arrivée, recharge 4,5 s | |
+| Assassin | × 1,4 | × 1,35 | **Pas de l'ombre** : apparaît derrière l'ennemi visé et le frappe, × 1,6, portée 8 m, recharge 4 s | **Marque** : l'ennemi visé reçoit + 30 % de dégâts pendant 5 s, portée 8 m, recharge 8 s | |
 
 Toutes ces valeurs sont *(à régler)*.
 
 - **Ennemi visé** : celui qui est [sélectionné](#sélection). S'il est hors de portée, ou s'il n'y en a pas, celui sous le curseur, sinon le plus proche du curseur à moins de 1,5 m. Sans ennemi visé à portée, la compétence ne part pas et ne se recharge pas.
 - **Tourbillon** : le joueur tourne avec son épée et frappe tout autour de lui toutes les 0,4 s. On le dirige au clic, à vitesse normale, et les ennemis ne lui barrent pas la route. Le recul est léger, puis fort au dernier coup.
 - **Pendant le Tourbillon** : ni coup d'épée normal, ni autre compétence, et aucune protection. Seule la Riposte part, et elle l'arrête. À la fin, le joueur reprend l'attaque de l'ennemi visé. La recharge compte depuis le début.
-- **Exécution** : si un ennemi est sélectionné, elle ne vise que lui, même s'il est trop loin. L'épée se lève 0,6 s, puis le joueur fait un pas et l'abat. Il ne bouge pas pendant l'élan ; un clic est retenu pour la fin. Seule la Riposte peut l'interrompre, et la recharge est alors perdue. Le × 4 se décide à l'impact. Une cible partie à plus de 3,5 m n'est pas touchée.
+- **Sentence** : si un ennemi est sélectionné, elle ne vise que lui, même s'il est trop loin. L'épée se lève 0,6 s, puis le joueur fait un pas et l'abat. Il ne bouge pas pendant l'élan ; un clic est retenu pour la fin. Seule la Riposte peut l'interrompre, et la recharge est alors perdue. Le × 4 se décide à l'impact. Une cible partie à plus de 3,5 m n'est pas touchée.
 - **Coup de bouclier** : le joueur passe entre les autres ennemis sans les blesser. Il ne part pas si un mur le sépare de sa cible.
-- **Lancer de bouclier** (Guerrier, touche 3) : × 1, portée 6 m, recharge 8 s. Le bouclier rebondit jusqu'à 3 fois vers l'ennemi le plus proche, à moins de 6 m, sans perdre de dégâts ni toucher deux fois le même. Il ne traverse pas les murs et ne fait pas tomber.
-- **Pendant son vol**, le joueur bouge, attaque et riposte normalement. Lancer ne le fait pas courir vers l'ennemi. Si la cible meurt avant d'être touchée, le bouclier part vers la plus proche.
 - **Pas de l'ombre** : le joueur arrive du côté opposé, ou sur un côté libre si un mur gêne, puis continue d'attaquer. Un ennemi inatteignable à pied ne peut pas être visé.
 - **Marque** : elle augmente tous les dégâts reçus, même après un changement de spécialisation. La relancer remet la durée à 5 s, sans cumul. Le bonus du Coup de bouclier la remplace, et inversement.
 - L'Assassin tient une dague à la place de l'épée. Le Mage et l'Assassin n'ont pas de bouclier : seule la lueur montre leur garde.
 - La spécialisation active est conservée au chargement de la partie.
 
-### 5.1 Variantes
+### 5.1 Les choix de la SP Guerrier
 
-Une variante remplace une compétence de la SP par une autre version. Les deux premières, jouées et approuvées :
+Chaque compétence de la SP se joue dans l'une de ses **deux versions**, au choix. La Riposte renforcée n'en a qu'une : c'est la mécanique principale de la SP. La classe de base n'a rien à choisir.
 
-| Compétence | Variante | Ce qui change |
-|---|---|---|
-| Riposte renforcée | **Onde de choc** | Les ennemis à moins de 3 m de celui qui est riposté tombent aussi, 2 s (1,2 s pour un boss). Recharge 8 s |
-| Exécution | **Sentence** | Tuer un ennemi à terre la recharge aussitôt. Sinon, recharge 10 s |
+| Touche | Compétence | Premier choix, par défaut | Deuxième choix |
+|---|---|---|---|
+| Espace | Riposte renforcée | Pas de choix | |
+| 1 | Exécution | **Sentence** : coup lent sur l'ennemi visé, × 2, ou × 4 s'il est [à terre](#34-à-terre), portée 3 m. Tuer un ennemi à terre la recharge aussitôt, sinon 10 s | **Acharnement** *(à l'essai)* : monter sur un ennemi à terre, portée 4 m, et le frapper à × 0,4 toutes les 0,3 s. Rappuyer pour sauter avec un coup final à × 0,6 par coup déjà donné. Recharge 10 s |
+| 2 | Palet ou Otage | **Palet** *(à l'essai)* : l'ennemi à terre glisse vers la souris, environ 7 m, et percute les autres à × 1,5. Portée 6 m, recharge 8 s | **Otage** *(à l'essai)* : relever un ennemi à terre et le tenir devant soi, sur place, 4 s au plus. Il prend les coups venus de devant. Rappuyer le repousse, × 1 et × 0,5 de plus par coup pris, jusqu'à × 5, et le refait tomber 1,5 s. Portée 6 m, recharge 10 s |
+| 3 | Lancer de bouclier | **Rappel** *(à l'essai)* : le bouclier touche l'ennemi visé, × 1, et attend sur place, 5 s au plus. Rappuyer le ramène en ligne droite : × 1 à tous les ennemis sur son passage. Portée 6 m, recharge 10 s | **Enclume** *(à l'essai)* : le bouclier part en l'air et retombe 3 s plus tard, × 5 si l'ennemi est à terre, × 1 sinon. Portée 8 m, recharge 12 s |
 
-Ces valeurs sont *(à régler)*.
+Ces valeurs sont *(à régler)*. Le Rappel doit laisser sa place à Harpon : voir la [direction de la SP 1](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md).
 
-- Le choix se fait dans la fiche personnage (**C**). La version de départ reste disponible.
-- Pour l'instant, les variantes sont offertes et se changent à tout moment. Leur déblocage reste [à décider](VISION.md#8-à-décider).
-- Toutes les versions d'une compétence partagent leur recharge : en changer ne la rend pas plus tôt.
-- **Onde de choc** : l'onde ne blesse et ne repousse personne, et ne traverse pas les murs. Un coup renvoyé de loin la crée là où il touche. Un ennemi déjà à terre garde son temps restant. Un ennemi au repos qu'elle fait tomber ne remarque le joueur que s'il est dans sa zone.
+- Le choix se fait dans le **menu de la SP** (touche **P**), à part de la fiche personnage. Il montre la SP équipée, même inactive.
+- Pour l'instant, les choix sont offerts et se changent à tout moment. Leur déblocage reste [à décider](VISION.md#8-à-décider).
+- Les deux versions d'une compétence partagent leur recharge : en changer ne la rend pas plus tôt.
 - Le choix est sauvegardé ; une nouvelle partie l'oublie.
+- **Acharnement, Palet, Otage et Enclume** cherchent l'ennemi à terre : celui qui est sélectionné, sinon le plus proche. Celui qui tombe est celui qui a attaqué, pas forcément celui qui est sélectionné.
+- **Acharnement** : il ne part que sur un ennemi à terre. Un cercle rétrécit jusqu'au moment où l'ennemi se relève, et rougit à la fin. S'il se relève avant le saut, il rejette le joueur et le blesse d'un coup normal, et le coup final est perdu. On ne peut sauter qu'après le premier coup. Rien ne protège le joueur des autres ennemis, mais la Riposte peut l'interrompre.
+- **Palet** : l'ennemi reste à terre pendant qu'il glisse. À l'arrêt, il prend × 1, plus × 0,5 par ennemi percuté ou contre un mur. Un ennemi percuté est repoussé sans tomber ; s'il était déjà à terre, il glisse à son tour. Sur un ennemi debout ou sur un boss, trop lourd, il fait l'effet du Coup de bouclier. Les deux partagent la même recharge.
+- **Otage** : le joueur ne bouge plus et tourne l'ennemi avec la souris. L'ennemi protège une zone de 150° devant lui, montrée au sol, contre tous les coups, projectiles et attaques de boss compris. Les coups venus de derrière touchent le joueur.
+- **Force de la poussée** : l'ennemi tenu n'est pas blessé par les coups qu'il prend, ils renforcent la poussée. Elle ne blesse que lui. Sa force s'affiche au-dessus du joueur et dans la case de la compétence, qui montre « MAX » à × 5.
+- **Pendant la prise** : ni marche, ni épée, ni autre compétence. Un clic attend la fin. Seule la Riposte part, et elle fait lâcher l'ennemi.
+- **Fin de la prise** : le cœur de la zone rétrécit avec le temps restant, puis devient rouge et l'ennemi tremble pendant la dernière seconde. Au bout des 4 s, il se libère debout, et la force gagnée est perdue. Changer de SP ou de version le libère aussi.
+- **Otage, ennemi debout ou boss** : comme Palet, il fait l'effet du Coup de bouclier, avec la même recharge partagée.
+- **Rappel** : le bouclier ne blesse personne tant qu'il attend. Il revient seul au bout de 5 s, ou si le joueur change de SP ou de version, et blesse alors de la même façon. L'ennemi visé peut être touché une deuxième fois au retour. La recharge commence au lancer. Au retour, il traverse les murs et pousse légèrement les ennemis vers le joueur. Changer de SP ou de version pendant l'aller lui fait faire demi-tour.
+- **Enclume** : un cercle au sol suit l'ennemi et se remplit jusqu'à l'impact ; il est vert si l'ennemi est à terre. Si un autre ennemi tombe pendant ce temps, le bouclier le suit. Il ne touche qu'un ennemi.
+- **Sans le bouclier en main**, les autres compétences restent utilisables.
+- **En réserve**, codées mais plus proposées : l'Exécution simple, le Lancer de bouclier à rebonds, [Onde de choc](superpowers/specs/2026-12-28-variantes-guerrier-design.md) et [Percée](superpowers/specs/2026-12-28-variantes-bouclier-design.md), prévue pour la SP 2.
 
 ## 6. Équipement et économie
 

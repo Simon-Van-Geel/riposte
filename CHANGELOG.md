@@ -5,17 +5,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Modifié
+- La liste des touches du menu pause est à jour, et le texte de la SP en bas à gauche ne passe plus sous les compétences.
 - Le mage squelette et le Seigneur Squelette tendent la main pour lancer un sort, avec une vraie animation de sort.
 - La potion passe de la touche 3 à la touche 4.
 - Exécution : si l'ennemi sélectionné est trop loin, elle ne frappe plus celui sous le curseur à sa place.
 - Les compétences ciblées visent d'abord l'ennemi sélectionné, puis celui sous le curseur.
 - Le nom d'une zone s'affiche un peu plus bas, sous les barres de vie.
-- Spécialisation Guerrier : elle a maintenant ses propres compétences, Riposte renforcée, Exécution et Coup de bouclier. La Charge et le Tourbillon restent ceux de la classe de base. Une ancienne partie garde sa carte.
+- Spécialisation Guerrier : elle a maintenant ses propres compétences. La Charge et le Tourbillon restent ceux de la classe de base. Une ancienne partie garde sa carte.
 - Une compétence pressée un peu trop tôt part dès que possible.
 - Les deux boss ont trois fois plus de PV : 1080 pour le Gardien, 2160 pour le Seigneur Squelette.
-- Le personnage commence avec trois compétences, sans spécialisation : Riposte sur Espace, Charge sur 1, Tourbillon sur 2. Une ancienne partie les reçoit au chargement.
+- Le personnage commence avec quatre compétences, sans spécialisation : Riposte sur Espace, Charge sur 1, Tourbillon sur 2, Coup de bouclier sur 3. Une ancienne partie les reçoit au chargement.
 - Tourbillon : le personnage tourne pendant 2 s en se déplaçant, traverse les groupes et frappe cinq fois tout autour, au lieu d'une seule onde.
-- Une spécialisation active remplace les compétences 1 et 2 ; la Riposte reste sur Espace.
+- Une spécialisation active remplace les compétences 1, 2 et 3 ; la Riposte reste sur Espace.
 - L'Agilité accélère la recharge de toutes les compétences.
 - Une seule barre montre la touche, le nom et la recharge de chaque compétence.
 - L'attaque du joueur est un enchaînement automatique de trois coups d'épée ; le dernier est plus fort.
@@ -28,16 +29,21 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Origine et licence CC0 de tous les assets vérifiées.
 
 ### Ajouté
-- Variantes de compétences (Guerrier), au choix dans la fiche personnage. **Onde de choc** : la Riposte fait aussi tomber les ennemis proches. **Sentence** : tuer un ennemi à terre recharge aussitôt l'Exécution.
+- Menu de la SP, sur la touche P : le principe de la SP équipée, ses compétences et leurs deux versions au choix. La fiche personnage (C) ne montre que les statistiques.
+- Spécialisation Guerrier : deux versions au choix pour chaque compétence, sauf la Riposte. **Exécution** : Sentence, qui se recharge en tuant un ennemi à terre, ou Acharnement, qui monte sur lui et le frappe tant qu'on ose. **Lancer de bouclier** : Rappel, qui revient à travers les ennemis, ou Enclume, qui retombe trois secondes plus tard.
+- Palet ou Otage (Guerrier), au choix sur la touche 2. **Palet** : un ennemi à terre glisse vers la souris et percute les autres. **Otage** : relever un ennemi à terre et le tenir devant soi, sans bouger ; chaque coup qu'il prend à la place du joueur renforce la poussée qui le renvoie au sol.
+- Compétences à réactiver (Acharnement, Otage, Rappel) : la case reste allumée et dit ce que la touche fera. Une ligne fait le tour du cadre et se vide avec le temps qui reste, puis rougit quand il va manquer.
+- Test automatique des compétences contre un ennemi à terre (`tools/test_ground_skills.gd`).
+- Test automatique du rappel du bouclier (`tools/test_shield_recall.gd`).
 - Bruits de pas du joueur, calés sur ses pieds, et son à la mort des ennemis.
-- Lancer de bouclier (Guerrier), sur la touche 3 : le bouclier touche l'ennemi visé, puis rebondit jusqu'à trois fois avant de revenir en main.
+- Lancer de bouclier (Guerrier), sur la touche 3.
 - Sélection : un premier clic sélectionne un ennemi sans l'attaquer, un deuxième l'attaque. Il reste sélectionné, même quand on s'éloigne. Sa barre de vie s'affiche en haut, avec une croix pour le désélectionner, et un anneau blanc l'entoure.
 - Touche A : attaquer l'ennemi sélectionné, sans viser.
 - À l'arrêt, le personnage reprend tout seul l'attaque de l'ennemi sélectionné s'il est tout près.
 - Test automatique de la sélection (`tools/test_selection.gd`).
 - Riposte renforcée (Guerrier) : l'ennemi riposté tombe à terre, boss compris.
 - Exécution (Guerrier) : un coup lent et énorme, deux fois plus fort sur un ennemi à terre.
-- Coup de bouclier (Guerrier) : un bond sur l'ennemi visé, qui reçoit ensuite 20 % de dégâts en plus.
+- Coup de bouclier, dès le début : un bond sur l'ennemi visé, qui reçoit ensuite 20 % de dégâts en plus.
 - Test automatique de la SP Guerrier (`tools/test_warrior_sp.gd`).
 - Riposte : une garde d'une seconde qui bloque le premier coup, boss compris, et le rend plus fort. Un tir est renvoyé.
 - Petit bouclier rond en main, sauf avec le Mage et l'Assassin.

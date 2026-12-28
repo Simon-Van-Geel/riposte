@@ -65,18 +65,23 @@ func cancel() -> void:
 
 
 func _hit(direction: Vector3) -> void:
-	var enemy := _target.get_parent() as Node3D
+	_strike(_target)
+	_push(_target.get_parent() as Node3D, direction, PUSH)
+	CombatJuice.shake(skills.bash_attack.shake)
+	CombatJuice.hitstop(skills.bash_attack.hitstop)
+
+
+## Blesse [param health] d'un coup de bouclier, puis le fragilise.
+func _strike(health: HealthComponent) -> void:
+	var enemy := health.get_parent() as Node3D
 	var step: AttackStep = skills.bash_attack
 	player.play_strike(step)
 	_delay_next_hit(step.interval_mult)
 	_spawn_hit_vfx(enemy, HIT_COLOR, 1.5)
 	_mark_heavy(enemy)
-	_target.take_damage(_damage, player)
+	health.take_damage(_damage, player)
 	# Après les dégâts : le coup lui-même n'est pas augmenté.
-	if _is_alive(_target):
-		_target.apply_mark(skill.mark_bonus, skill.mark_duration)
-		MarkIndicator.attach(enemy, _target, RING_COLOR, player.ground_height)
-	_push(enemy, direction, PUSH)
+	if _is_alive(health):
+		health.apply_mark(skill.mark_bonus, skill.mark_duration)
+		MarkIndicator.attach(enemy, health, RING_COLOR, player.ground_height)
 	AudioManager.play_sfx("guard_block")
-	CombatJuice.shake(step.shake)
-	CombatJuice.hitstop(step.hitstop)

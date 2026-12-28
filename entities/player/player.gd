@@ -9,7 +9,7 @@ extends CharacterBody3D
 ##   ATTACKING : à portée de la cible, frappe à chaque fin de cooldown
 ##   DASHING   : déplacé par une compétence (Charge, Coup de bouclier)
 ##   GUARDING  : immobile, garde levée puis contre-coup (Riposte)
-##   CASTING   : prépare un coup lent, que seule la défense interrompt (Exécution)
+##   CASTING   : prépare un coup lent ou tient un ennemi, que seule la défense interrompt (Exécution, Otage)
 ##
 ## L'ennemi sélectionné n'est pas forcément attaqué : le joueur peut s'en éloigner sans le perdre.
 ## Une fois l'ordre d'attaque donné, il reprend de lui-même à l'arrêt s'il est assez près, sans le poursuivre.
@@ -490,6 +490,14 @@ func begin_cast() -> void:
 	_state = State.CASTING
 
 
+## La compétence en cours finit son bond et reste sur place, comme un coup lent.
+func turn_dash_into_cast() -> void:
+	end_dash()
+	_clear_attack_buffer()
+	_forget_held_click()
+	_state = State.CASTING
+
+
 ## Tourne sur lui-même jusqu'à [method end_spin], sans changer de cible ni de direction.
 ## Les ennemis ne lui barrent plus la route : il traverse les groupes.
 ## [param turn_duration] : durée d'un tour.
@@ -724,7 +732,7 @@ func _update_attack(delta: float) -> void:
 
 	_hold_position()
 	if dist > 0.001:
-		_face_direction(to_target / dist, delta)
+		turn_towards(to_target / dist, delta)
 
 	if weapon_manager.can_attack and not _is_attack_in_progress and not _is_spinning:
 		_perform_attack()
@@ -913,7 +921,7 @@ func _follow_path(delta: float) -> bool:
 
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
-	_face_direction(direction, delta)
+	turn_towards(direction, delta)
 	return false
 
 
@@ -928,7 +936,8 @@ func _apply_gravity(delta: float) -> void:
 		velocity.y = maxf(velocity.y, -max_fall_speed)
 
 
-func _face_direction(direction: Vector3, delta: float) -> void:
+## Tourne peu à peu le modèle vers [param direction].
+func turn_towards(direction: Vector3, delta: float) -> void:
 	if visual_root == null:
 		return
 	var target_yaw := atan2(-direction.x, -direction.z)  # avant = -Z
@@ -1131,6 +1140,8 @@ func get_facing_direction() -> Vector3:
 
 
 func _press_skill(slot: int) -> void:
+	if skills.press_again(slot):
+		return
 	if skills.can_use(slot):
 		_skill_buffer_timer = 0.0
 		skills.try_use(slot)

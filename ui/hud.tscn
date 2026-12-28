@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://4jatt46in2su" path="res://ui/hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="2_pause_menu"]
 [ext_resource type="PackedScene" path="res://ui/character_sheet.tscn" id="3_character_sheet"]
+[ext_resource type="PackedScene" path="res://ui/sp_menu.tscn" id="4_sp_menu"]
 [ext_resource type="Script" path="res://ui/target_panel.gd" id="4_target_panel"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
@@ -275,6 +276,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="SPLabel" type="Label" parent="RootControl/SPPanel" unique_id=337932900]
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "SP : Verrouillée"
 vertical_alignment = 1
 
@@ -469,3 +471,5 @@ vertical_alignment = 1
 [node name="PauseMenu" parent="." instance=ExtResource("2_pause_menu")]
 
 [node name="CharacterSheet" parent="." instance=ExtResource("3_character_sheet")]
+
+[node name="SPMenu" parent="." instance=ExtResource("4_sp_menu")]

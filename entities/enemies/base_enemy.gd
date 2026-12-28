@@ -9,7 +9,7 @@
 class_name BaseEnemy
 extends CharacterBody3D
 
-enum State { IDLE, CHASE, ATTACK, RETURNING, DEAD, DOWN }
+enum State { IDLE, CHASE, ATTACK, RETURNING, DEAD, DOWN, HELD }
 
 @export_group("Identity")
 ## Identifiant suivi par les quêtes.
@@ -74,6 +74,9 @@ const BIG_DAMAGE: int = 30
 const FALL_DURATION: float = 0.4
 ## Répit laissé au joueur quand l'ennemi vient de se relever.
 const RISE_ATTACK_DELAY: float = 0.5
+## Un ennemi tenu penche vers le joueur, et tremble quand il va se libérer.
+const HELD_LEAN: float = 0.2
+const HELD_TREMBLE: float = 0.06
 ## Temps avant de disparaître pour un ennemi tué à terre.
 const GROUND_DEATH_DURATION: float = 0.6
 const FLOATING_DAMAGE_SCENE: PackedScene = preload("res://combat/floating_damage.tscn")
@@ -100,6 +103,8 @@ var _attack_tween: Tween = null
 ## Temps restant à terre, puis à se relever.
 var _down_time_left: float = 0.0
 var _is_rising: bool = false
+## Calque physique à rendre quand le joueur le lâche.
+var _free_collision_layer: int = 0
 
 ## Attaque ou coup reçu en cours d'animation, vide sinon.
 var _action_anim: StringName = &""
@@ -143,6 +148,10 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	_attack_cooldown_left = maxf(0.0, _attack_cooldown_left - delta)
+	if is_held():
+		if _action_anim.is_empty():
+			play_anim(anim_idle)
+		return
 
 	if is_on_floor():
 		velocity.y = 0.0
@@ -464,7 +473,7 @@ func _restore_materials() -> void:
 ## La chute rejoue l'animation de mort, à l'envers pour se relever.
 func knock_down(duration: float) -> void:
 	var time_down: float = duration * (1.0 - knockdown_resistance)
-	if time_down <= 0.0 or _state in [State.DEAD, State.RETURNING, State.DOWN]:
+	if time_down <= 0.0 or _state in [State.DEAD, State.RETURNING, State.DOWN, State.HELD]:
 		return
 	_cancel_attack()
 	_action_anim = &""
@@ -479,6 +488,27 @@ func is_down() -> bool:
 	return _state == State.DOWN
 
 
+## Temps avant qu'il commence à se relever. 0 s'il est debout ou se relève déjà.
+func get_down_time_left() -> float:
+	return _down_time_left if is_down() and not _is_rising else 0.0
+
+
+## Le garde à terre au moins [param duration] secondes, et le recouche s'il se relevait.
+func keep_down(duration: float) -> void:
+	if not is_down():
+		return
+	if _is_rising:
+		_is_rising = false
+		_down_time_left = 0.0
+		play_anim(anim_death, true, _get_fall_speed())
+	_down_time_left = maxf(_down_time_left, duration)
+
+
+## Le fait glisser à cette vitesse jusqu'à la prochaine image, sans tenir compte de sa résistance.
+func slide(slide_velocity: Vector3) -> void:
+	_knockback_velocity = slide_velocity
+
+
 func _update_down(delta: float) -> void:
 	_down_time_left -= delta
 	if _down_time_left > 0.0:
@@ -489,6 +519,11 @@ func _update_down(delta: float) -> void:
 		if anim_player.has_animation(anim_death):
 			anim_player.play(anim_death, -1.0, -_get_fall_speed(), true)
 		return
+	_resume()
+
+
+## Debout, il reprend le combat après un court répit.
+func _resume() -> void:
 	_attack_cooldown_left = maxf(_attack_cooldown_left, RISE_ATTACK_DELAY)
 	if is_in_combat():
 		_state = State.CHASE
@@ -511,10 +546,63 @@ func _die_on_the_ground() -> void:
 	tween.tween_callback(queue_free)
 
 
+# ── Tenu par le joueur ───────────────────────────────────
+
+## Relève l'ennemi à terre pour le tenir jusqu'à [method release] : il ne fait plus rien et ne bouge plus seul.
+func seize() -> void:
+	if not is_down():
+		return
+	_state = State.HELD
+	_is_rising = false
+	_down_time_left = 0.0
+	_knockback_velocity = Vector3.ZERO
+	velocity = Vector3.ZERO
+	# Un clic au sol derrière lui ne doit pas le viser, ni son corps gêner le joueur.
+	_free_collision_layer = collision_layer
+	collision_layer = 0
+	visual_root.rotation.x = HELD_LEAN
+	play_anim(anim_idle)
+
+
+func is_held() -> bool:
+	return _state == State.HELD
+
+
+## Le place à [param point], dos au joueur. [param is_struggling] : il tremble, prêt à se libérer.
+func hold_at(point: Vector3, direction: Vector3, is_struggling: bool) -> void:
+	if not is_held():
+		return
+	global_position = Vector3(point.x, global_position.y, point.z)
+	rotation.y = _yaw_of(direction)
+	visual_root.position.x = randf_range(-HELD_TREMBLE, HELD_TREMBLE) if is_struggling else 0.0
+
+
+## Montre qu'il prend un coup à la place du joueur, sans le blesser.
+func show_blow() -> void:
+	AudioManager.play_sfx("hit")
+	_flash()
+	_play_action_anim(anim_hit)
+
+
+func release() -> void:
+	if not is_held():
+		return
+	collision_layer = _free_collision_layer
+	_straighten()
+	_resume()
+
+
+func _straighten() -> void:
+	visual_root.rotation.x = 0.0
+	visual_root.position.x = 0.0
+
+
 # ── Mort ─────────────────────────────────────────────────
 
 func _on_died() -> void:
 	var was_down: bool = is_down()
+	if is_held():
+		_straighten()
 	_state = State.DEAD
 	_cancel_attack()
 	AudioManager.play_sfx("enemy_death")

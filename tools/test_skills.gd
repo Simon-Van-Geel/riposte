@@ -46,6 +46,7 @@ func _run_tests() -> void:
 	await _test_transfer_damage()
 	await _test_transfer_stays_on_ground()
 	await _test_base_skills_without_sp()
+	await _test_base_shield_bash()
 	await _test_sp_replaces_base_skills()
 	await _test_skill_keys()
 	await _test_agility_shortens_cooldowns()
@@ -394,7 +395,7 @@ func _test_base_skills_without_sp() -> void:
 	_equip(BOSS_SWORD)
 	_watch(player)
 	player.get_node("CombatJuice").set(&"enabled", false)
-	_check(_skill_ids(player) == ["riposte", "charge", "tourbillon"], "trois compétences sans SP (%s)" % [_skill_ids(player)])
+	_check(_skill_ids(player) == ["riposte", "charge", "tourbillon", "coup_bouclier"], "quatre compétences sans SP (%s)" % [_skill_ids(player)])
 	var enemy: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -2.0))
 	_cast(player, 2)
 	await _wait(2.1)
@@ -403,9 +404,34 @@ func _test_base_skills_without_sp() -> void:
 	_cast(player, 1)
 	_check(_used.size() == 2 and _used[1] == [1, 4.0], "Charge sans SP (%s)" % [_used])
 	await _wait_idle(player)
-	_cast(player, 3)
+	_cast(player, 4)
 	_cast(player, -1)
 	_check(_used.size() == 2, "un emplacement vide ne fait rien")
+
+
+## Le Coup de bouclier est à la classe de base : la SP Guerrier a Palet à la place, avec la même recharge.
+func _test_base_shield_bash() -> void:
+	var player: Node3D = await _spawn_player()
+	_equip(BOSS_SWORD)
+	_watch(player)
+	player.get_node("CombatJuice").set(&"enabled", false)
+	_check(_skill_names(player)[3] == "Coup de bouclier", "Coup de bouclier sur 3, sans SP (%s)" % [_skill_names(player)])
+	var enemy: Node3D = await _place_enemy(player, Vector3(0.0, 1.0, -5.0))
+	_aim(player, enemy.global_position)
+	await physics_frame
+	_cast(player, 3)
+	await _wait(0.25)
+	_check(_used == [[3, 8.0]] and _lost(enemy) == 58, "Coup de bouclier sans SP : 58 × 1 (%s, %d)" % [_used, _lost(enemy)])
+	_check(enemy.get_node("HealthComponent").call(&"is_marked"), "l'ennemi est fragilisé, même sans SP")
+	_activate(WARRIOR)
+	_check(not _skill_names(player).has("Coup de bouclier") and _skill_names(player)[2] == "Palet",
+		"la SP Guerrier a Palet, pas le Coup de bouclier (%s)" % [_skill_names(player)])
+	_check(player.get_node("Skills").call(&"get_cooldown_left", 2) > 6.0, "Palet partage la recharge du Coup de bouclier")
+	_sps.call(&"deactivate_sp")
+
+
+func _skill_names(player: Node) -> Array:
+	return (player.get_node("Skills").call(&"get_skills") as Array).map(func(skill: Resource) -> String: return skill.get(&"skill_name"))
 
 
 func _test_sp_replaces_base_skills() -> void:
@@ -415,7 +441,7 @@ func _test_sp_replaces_base_skills() -> void:
 		_check(_skill_ids(player) == ["riposte"] + expected.slice(1),
 			"%s : ses compétences, et la Riposte sur Espace (%s)" % [expected[0], _skill_ids(player)])
 	_sps.call(&"deactivate_sp")
-	_check(_skill_ids(player) == ["riposte", "charge", "tourbillon"], "les compétences de base reviennent sans SP")
+	_check(_skill_ids(player) == ["riposte", "charge", "tourbillon", "coup_bouclier"], "les compétences de base reviennent sans SP")
 
 
 func _test_skill_keys() -> void:
@@ -443,11 +469,11 @@ func _test_agility_shortens_cooldowns() -> void:
 func _test_skill_bar() -> void:
 	var hud: Node = await _spawn_hud()
 	var player: Node3D = get_first_node_in_group(&"player")
-	_check(_bar_texts(hud) == ["Riposte Espace", "Charge 1", "Tourbillon 2"], "barre sans SP (%s)" % [_bar_texts(hud)])
+	_check(_bar_texts(hud) == ["Riposte Espace", "Charge 1", "Tourbillon 2", "Coup de bouclier 3"], "barre sans SP (%s)" % [_bar_texts(hud)])
 	_cast(player, 2)
 	await process_frame
 	var labels: Array = _bar_slots(hud).map(func(slot: Node) -> bool: return (slot.get_node("CooldownLabel") as Label).visible)
-	_check(labels == [false, false, true], "seule la compétence lancée affiche sa recharge (%s)" % [labels])
+	_check(labels == [false, false, true, false], "seule la compétence lancée affiche sa recharge (%s)" % [labels])
 	_activate(ASSASSIN)
 	_check(_bar_texts(hud) == ["Riposte Espace", "Pas de l'ombre 1", "Marque 2"], "barre avec l'Assassin (%s)" % [_bar_texts(hud)])
 	(_sps.get(&"active_sp").get(&"skills") as Array).append(load("res://data/skills/skill_charge.tres"))

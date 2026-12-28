@@ -26,6 +26,7 @@ func _run_tests() -> void:
 	_state = root.get_node("PlayerState")
 	_save = root.get_node("SaveManager")
 	_sps = root.get_node("SPManager")
+	_offer_every_version()
 
 	for scene_path: String in RETURNED:
 		await _test_blocks_attack(scene_path)
@@ -382,7 +383,7 @@ func _test_old_save_gets_base_skills() -> void:
 	_save.call(&"load_game")
 	_check(_unlocked_ids() == [WARRIOR_SP, MAGE_SP], "une ancienne partie garde ses SP (%s)" % [_unlocked_ids()])
 	var ids: Array = (_skills(_player).call(&"get_skills") as Array).map(func(skill: Resource) -> String: return skill.get(&"skill_id"))
-	_check(ids == ["riposte", "charge", "tourbillon"], "une ancienne partie reçoit les compétences de base (%s)" % [ids])
+	_check(ids == ["riposte", "charge", "tourbillon", "coup_bouclier"], "une ancienne partie reçoit les compétences de base (%s)" % [ids])
 
 
 # ── Onde de choc ─────────────────────────────────────────
@@ -511,6 +512,21 @@ func _test_wave_not_in_base_version() -> void:
 
 
 # ── Outils ───────────────────────────────────────────────
+
+## Propose toutes les versions du projet, celle de départ en premier, même celles que la SP n'offre plus :
+## chacune est vérifiée tant que son code existe.
+func _offer_every_version() -> void:
+	var versions: Array[SkillData] = []
+	for file_name: String in ["riposte_renforcee", "onde_de_choc", "execution", "sentence", "acharnement",
+			"coup_bouclier", "percee", "palet", "otage", "lancer_bouclier", "rappel", "enclume"]:
+		versions.append(load("res://data/skills/skill_%s.tres" % file_name))
+	var sp: Resource = _sps.call(&"get_sp", "sp_guerrier")
+	sp.set(&"variants", versions)
+	# La SP n'a que Palet et Otage sur la touche 2 : le Coup de bouclier simple y revient pour les tests.
+	var skills: Array[SkillData] = (sp.get(&"skills") as Array[SkillData]).duplicate()
+	skills[1] = load("res://data/skills/skill_coup_bouclier.tres")
+	sp.set(&"skills", skills)
+
 
 ## Duel contre un squelette immobile et solide, avec la variante « Onde de choc » choisie.
 func _wave_spawn_duel(distance: float) -> Node3D:

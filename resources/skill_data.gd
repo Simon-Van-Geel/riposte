@@ -5,7 +5,7 @@ class_name SkillData
 extends Resource
 
 ## À compléter par la fin : les ressources enregistrent le numéro.
-enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, EXECUTION, SHIELD_BASH, SHIELD_THROW }
+enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, EXECUTION, SHIELD_BASH, SHIELD_THROW, SHIELD_PIERCE, GROUND_FRENZY, GROUND_SLIDE, SHIELD_ANVIL, HOSTAGE }
 
 # ── Identity ─────────────────────────────────────────────
 ## Unique identifier for this skill.
@@ -18,8 +18,7 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 @export var skill_type: SkillType = SkillType.SPIN
 
 # ── Variantes ────────────────────────────────────────────
-## Vide pour la version de départ. Une variante garde le [member skill_id] de celle-ci : elles
-## partagent leur recharge.
+## Distingue les versions d'une même compétence. Elles ont le même [member skill_id], donc la même recharge.
 @export var variant_id: String = ""
 
 ## Effet en une phrase, montré au moment de choisir.
@@ -37,16 +36,16 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 ## Pour SHIELD_THROW : portée d'un rebond.
 @export_range(0.5, 30.0, 0.25, "suffix:m") var radius: float = 4.0
 
-## Travel distance in meters (DASH, TELEPORT), or targeting range (SHADOW_STEP, MARK, EXECUTION, SHIELD_BASH, SHIELD_THROW).
+## Travel distance in meters (DASH, TELEPORT), or targeting range (SHADOW_STEP, MARK, EXECUTION, SHIELD_BASH, SHIELD_THROW, SHIELD_PIERCE).
 @export_range(0.5, 30.0, 0.25, "suffix:m") var dash_distance: float = 5.0
 
 ## Flight speed in m/s (PROJECTILE, RIPOSTE, SHIELD_THROW).
 @export_range(1.0, 60.0, 0.5, "suffix:m/s") var projectile_speed: float = 18.0
 
-## Part de dégâts en plus reçue par la cible (MARK, SHIELD_BASH) : 0,3 = +30 %.
+## Part de dégâts en plus reçue par la cible (MARK, SHIELD_BASH, SHIELD_PIERCE) : 0,3 = +30 %.
 @export_range(0.0, 5.0, 0.05) var mark_bonus: float = 0.3
 
-## Durée de la Marque sur la cible (MARK, SHIELD_BASH).
+## Durée de la Marque sur la cible (MARK, SHIELD_BASH, SHIELD_PIERCE).
 @export_range(0.1, 60.0, 0.1, "suffix:s") var mark_duration: float = 5.0
 
 ## Durée de la rotation (SPIN).
@@ -61,7 +60,7 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 ## Protection après un coup bloqué, le temps du contre-coup (RIPOSTE).
 @export_range(0.0, 2.0, 0.05, "suffix:s") var guard_protection: float = 0.3
 
-## Temps à terre d'un ennemi riposté, avant sa résistance (RIPOSTE). 0 : il ne tombe pas.
+## Temps à terre d'un ennemi riposté (RIPOSTE) ou repoussé (HOSTAGE), avant sa résistance. 0 : il ne tombe pas.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var knockdown_duration: float = 0.0
 
 ## Les ennemis à cette distance de celui qui est riposté tombent aussi (RIPOSTE). 0 : lui seul.
@@ -78,3 +77,43 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 
 ## Rebonds après le premier ennemi touché (SHIELD_THROW).
 @export_range(0, 20) var bounce_count: int = 3
+
+## Temps où le bouclier attend au bout de son vol d'être rappelé, avant de revenir seul (SHIELD_THROW).
+## 0 : il revient aussitôt, sans blesser personne.
+@export_range(0.0, 30.0, 0.5, "suffix:s") var recall_wait: float = 0.0
+
+## Le bouclier rappelé touche les ennemis à cette distance de lui (SHIELD_THROW).
+@export_range(0.0, 5.0, 0.1, "suffix:m") var recall_radius: float = 0.0
+
+## Longueur maximale du bond à travers les ennemis (SHIELD_PIERCE).
+@export_range(0.0, 30.0, 0.25, "suffix:m") var pierce_distance: float = 0.0
+
+## Le bond touche les ennemis à cette distance de sa ligne (SHIELD_PIERCE).
+@export_range(0.0, 5.0, 0.1, "suffix:m") var pierce_radius: float = 0.0
+
+## Temps entre deux coups sur l'ennemi à terre (GROUND_FRENZY).
+@export_range(0.1, 2.0, 0.05, "suffix:s") var frenzy_interval: float = 0.3
+
+## Coup final en sautant à temps, multiplié par le nombre de coups déjà donnés (GROUND_FRENZY).
+@export_range(0.0, 5.0, 0.05, "suffix:x") var frenzy_final_multiplier: float = 0.6
+
+## Vitesse de départ de l'ennemi qui glisse (GROUND_SLIDE).
+@export_range(0.0, 60.0, 0.5, "suffix:m/s") var slide_speed: float = 18.0
+
+## Dégâts de chaque ennemi percuté (GROUND_SLIDE).
+@export_range(0.0, 20.0, 0.1, "suffix:x") var slide_impact_multiplier: float = 1.5
+
+## Temps avant que le bouclier retombe (SHIELD_ANVIL).
+@export_range(0.5, 10.0, 0.1, "suffix:s") var fall_delay: float = 3.0
+
+## Temps avant que l'ennemi tenu se libère (HOSTAGE).
+@export_range(0.5, 20.0, 0.1, "suffix:s") var hold_duration: float = 4.0
+
+## Largeur de la zone protégée par l'ennemi tenu, devant le joueur (HOSTAGE).
+@export_range(10.0, 360.0, 5.0, "suffix:°") var hold_arc: float = 150.0
+
+## Dégâts ajoutés à la poussée finale par chaque coup que l'ennemi tenu a pris (HOSTAGE).
+@export_range(0.0, 5.0, 0.05, "suffix:x") var hostage_blow_bonus: float = 0.5
+
+## Au-delà, un coup pris ne renforce plus la poussée (HOSTAGE).
+@export_range(1, 30) var hostage_max_blows: int = 8

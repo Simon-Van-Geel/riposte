@@ -36,7 +36,7 @@ func _perform_attack() -> void:
 			telegraph_radius, attack_hit_delay, telegraph_color)
 
 	await get_tree().create_timer(attack_hit_delay, false).timeout
-	if is_inside_tree() and not _state in [State.DEAD, State.RETURNING, State.DOWN]:
+	if is_inside_tree() and not _state in [State.DEAD, State.RETURNING, State.DOWN, State.HELD]:
 		_damage_target_around(global_position, attack_range + attack_range_leeway)
 
 
