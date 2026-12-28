@@ -65,7 +65,7 @@ Pistes *(proposition)* :
 - **Elles remplacent celles de la classe de base.** L'une d'elles est la version renforcée de la compétence de base qui annonçait cette SP.
 - Cette version renforcée est aussi la défense de la SP, sur Espace *(proposition)*.
 - **Elles arrivent petit à petit** : deux au départ, puis la troisième et la quatrième en avançant.
-- **Chaque compétence a deux variantes au choix**, débloquées en améliorant la SP. Une variante change la façon de jouer, pas seulement un chiffre. On n'en prévoit pas plus de deux tant que les trois SP du Guerrier ne sont pas finies.
+- **Chacune de ces quatre compétences a deux variantes au choix**, donc huit par SP. La classe de base n'en a aucune. Elles sont débloquées en améliorant la SP. Une variante change la façon de jouer, pas seulement un chiffre. On n'en prévoit pas plus de deux tant que les trois SP du Guerrier ne sont pas finies.
 
 ### 4.3 Les SP du Guerrier
 
