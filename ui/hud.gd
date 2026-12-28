@@ -321,7 +321,11 @@ func _refresh_skill_cooldowns() -> void:
 		return
 	var skills: PlayerSkills = _player_controller.skills
 	for i: int in _skill_slots.size():
-		_skill_slots[i].show_cooldown(skills.get_cooldown_left(i), skills.get_cooldown(i))
+		var second_press: String = skills.get_second_press_label(i)
+		if second_press.is_empty():
+			_skill_slots[i].show_cooldown(skills.get_cooldown_left(i), skills.get_cooldown(i))
+		else:
+			_skill_slots[i].show_second_press(second_press)
 
 
 # ── Signal callbacks ─────────────────────────────────────

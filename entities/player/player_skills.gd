@@ -75,6 +75,9 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 var _cooldowns: Dictionary[String, float] = {}
 ## Compétence qui dure, comme la Charge ou le Tourbillon.
 var _active: SkillAction = null
+## Compétences déjà lancées dont la même touche déclenche la suite, et le mot montré dans la barre.
+var _second_presses: Dictionary[SkillData, Callable] = {}
+var _second_press_labels: Dictionary[SkillData, String] = {}
 
 
 func _physics_process(delta: float) -> void:
@@ -141,6 +144,38 @@ func cancel_active() -> void:
 	if action != null:
 		action.cancel()
 
+
+# ── Deuxième pression ────────────────────────────────────
+
+## La prochaine pression sur la touche de [param skill] appellera [param on_press] au lieu de la lancer,
+## même si le joueur est occupé. [param label] nomme cette suite dans la barre.
+func expect_second_press(skill: SkillData, label: String, on_press: Callable) -> void:
+	_second_presses[skill] = on_press
+	_second_press_labels[skill] = label
+
+
+func forget_second_press(skill: SkillData) -> void:
+	_second_presses.erase(skill)
+	_second_press_labels.erase(skill)
+
+
+## Déclenche la suite de la compétence de l'emplacement. Renvoie [code]false[/code] si elle n'en attend pas.
+func press_again(slot_index: int) -> bool:
+	var skill: SkillData = _get_skill(slot_index)
+	if not _second_presses.has(skill):
+		return false
+	var on_press: Callable = _second_presses[skill]
+	forget_second_press(skill)
+	on_press.call()
+	return true
+
+
+## Mot qui nomme la suite attendue par l'emplacement, ou une chaîne vide.
+func get_second_press_label(slot_index: int) -> String:
+	return _second_press_labels.get(_get_skill(slot_index), "")
+
+
+# ── Emplacements ─────────────────────────────────────────
 
 ## Compétences disponibles, dans l'ordre des emplacements : la défense, puis celles de la SP active
 ## ou de la classe de base. Chacune dans sa version choisie.

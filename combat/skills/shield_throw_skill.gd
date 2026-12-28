@@ -1,10 +1,13 @@
-## Lance le bouclier sur l'ennemi visé ; il rebondit ensuite tout seul (Lancer de bouclier).
+## Lance le bouclier sur l'ennemi visé ; il rebondit ensuite tout seul (Lancer de bouclier),
+## ou attend d'être rappelé par la même touche (Rappel).
 extends SkillAction
 
 var _target: HealthComponent = null
 
 
 func get_blocker() -> String:
+	if not player.held_shield.is_shown():
+		return "bouclier pas encore revenu"
 	_target = skills.find_target(skill.dash_distance)
 	if _target == null:
 		return "aucune cible à portée"

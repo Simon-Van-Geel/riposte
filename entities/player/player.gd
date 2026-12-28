@@ -1131,6 +1131,8 @@ func get_facing_direction() -> Vector3:
 
 
 func _press_skill(slot: int) -> void:
+	if skills.press_again(slot):
+		return
 	if skills.can_use(slot):
 		_skill_buffer_timer = 0.0
 		skills.try_use(slot)
