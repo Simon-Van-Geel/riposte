@@ -28,6 +28,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Origine et licence CC0 de tous les assets vérifiées.
 
 ### Ajouté
+- Variantes de compétences (Guerrier), au choix dans la fiche personnage. **Onde de choc** : la Riposte fait aussi tomber les ennemis proches. **Sentence** : tuer un ennemi à terre recharge aussitôt l'Exécution.
 - Bruits de pas du joueur, calés sur ses pieds, et son à la mort des ennemis.
 - Lancer de bouclier (Guerrier), sur la touche 3 : le bouclier touche l'ennemi visé, puis rebondit jusqu'à trois fois avant de revenir en main.
 - Sélection : un premier clic sélectionne un ennemi sans l'attaquer, un deuxième l'attaque. Il reste sélectionné, même quand on s'éloigne. Sa barre de vie s'affiche en haut, avec une croix pour le désélectionner, et un anneau blanc l'entoure.
@@ -61,6 +62,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - La roulade d'esquive et son orientation aux flèches.
 
 ### Corrigé
+- Un ennemi au repos renversé sans être blessé ne remarquait plus le joueur en se relevant.
 - Au village, entre le Maître des Quêtes et le forgeron, seul le plus proche répond à la touche E.
 - Le suivi de quête affiche le nom de l'ennemi, pas son identifiant (« Squelette mage » au lieu de `skeleton_mage`).
 - Vaincre le Seigneur Squelette n'annonce plus un étage 3 qui n'existe pas encore.

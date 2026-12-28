@@ -4,7 +4,7 @@
 > **À mettre à jour dans chaque pull request ou commit direct** qui change l'avancement, l'architecture ou une façon de travailler.
 > Les règles du jeu sont dans [GDD.md](GDD.md), le jeu terminé visé dans [VISION.md](VISION.md), la méthode de travail dans [AGENTS.md](../AGENTS.md).
 
-**Dernière mise à jour : 25/12/2026.**
+**Dernière mise à jour : 28/12/2026.**
 
 ## 1. Où en est le projet
 
@@ -19,7 +19,7 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 | 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
 | Base de code | ✅ fait | Compétences, ménage, puis base commune des ennemis et des boss, sans changement en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md) |
 | 7.1 Guerrier de base | ✅ fait | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Joué et approuvé, [Tourbillon refait](superpowers/specs/2026-12-23-tourbillon-design.md) compris. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) |
-| **7.2 SP 1 du Guerrier** | 🔶 **quatre compétences en jeu**, variantes à concevoir | Riposte renforcée qui met à terre, Exécution, Coup de bouclier, [Lancer de bouclier](superpowers/specs/2026-12-24-lancer-bouclier-design.md) à essayer en jeu. [Conception](superpowers/specs/2026-12-23-guerrier-sp1-design.md) et mesures. Reste : deux variantes par compétence et système d'amélioration |
+| **7.2 SP 1 du Guerrier** | 🔶 **quatre compétences en jeu**, [deux variantes](superpowers/specs/2026-12-28-variantes-guerrier-design.md) à l'essai | Riposte renforcée qui met à terre, Exécution, Coup de bouclier, [Lancer de bouclier](superpowers/specs/2026-12-24-lancer-bouclier-design.md) à essayer en jeu. [Conception](superpowers/specs/2026-12-23-guerrier-sp1-design.md) et mesures. Reste : juger Onde de choc et Sentence en jeu, puis les six autres variantes et le système d'amélioration |
 | Sélection de l'ennemi | ✅ fait | Le premier clic sélectionne, le deuxième ou la touche A attaque. Barre en haut avec une croix, attaque reprise à l'arrêt. [Conception](superpowers/specs/2026-12-23-selection-design.md) |
 | 7.3 SP 2, puis SP 3 du Guerrier | ⬜ prévu | Épéiste agile, puis tourbillon. Plus gros groupes d'ennemis pour la SP 3 |
 | 7.4 Choix de la première SP | ⬜ prévu | Choix orienté après le premier boss, les deux autres SP à débloquer ensuite |
@@ -79,12 +79,14 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Exécution : élan, impact, éclat de la lame | `combat/skills/execution_skill.gd`, `blade_glow.gd`, `begin_cast()` dans `entities/player/player.gd` |
 | Coup de bouclier : bond et fragilisation | `combat/skills/shield_bash_skill.gd` |
 | Lancer de bouclier : vol, rebonds, retour en main | `combat/thrown_shield.gd`, `combat/skills/shield_throw_skill.gd` |
+| Variantes d'une compétence : choix, version utilisée | `variants` dans `resources/sp_data.gd`, section « Variantes » de `autoloads/sp_manager.gd` |
+| Onde de choc de la Riposte | `combat/knockdown_wave.gd` |
 | Défense propre à une spécialisation | `defense_skill` dans `resources/sp_data.gd` |
 | Enchaînement des coups et réglage de chaque coup | `combat/combo_tracker.gd`, `resources/attack_step.gd`, `data/attacks/` |
 | Arme en main et sa couleur, bouclier | `combat/held_sword.gd`, `combat/held_shield.gd` |
 | Dégâts, vitesse et amélioration de l'arme | `combat/weapon_manager.gd` |
 | Niveaux, expérience et points des statistiques | `autoloads/player_state.gd`, `resources/progression_data.gd` |
-| Fiche personnage | `ui/character_sheet.gd` |
+| Fiche personnage, choix des variantes | `ui/character_sheet.gd`, `ui/variant_row.gd` (une compétence) |
 | Points de vie et réception des dégâts | `combat/health_component.gd` |
 | Marque de l'Assassin, ennemi fragilisé | `combat/health_component.gd` (dégâts), `combat/mark_indicator.gd` (anneau). Base commune des anneaux : `combat/ground_ring.gd` |
 | Secousses et pauses à l'impact | `combat/combat_juice.gd` |
@@ -127,6 +129,7 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour en même 
 - **Une valeur a deux endroits** : celle de la scène l'emporte sur celle du script. Par exemple, le Seigneur Squelette a 2160 PV dans sa scène, alors que `base_enemy.gd` en donne 45 par défaut.
 - **`sp_cost` est un prix en or**, malgré son nom, qui fait penser aux spécialisations.
 - **Constante `Array[PackedStringArray]`** : Godot 4.7.2 plante au démarrage. Utilise `Array[Array]`.
+- **Ressource qui se contient elle-même** : un script de ressource avec une liste de son propre type (`Array[SkillData]` dans `SkillData`) n'est jamais libéré. L'import finit par `resources still in use at exit`, et la vérification GitHub échoue.
 - **`uid` et `path`** : dans une scène, Godot suit l'`uid` avant le chemin. Après un remplacement de fichier à la main, l'ancien fichier peut continuer à se charger.
 - **Os oubliés par une animation** : `Running_A` et `Walking_A` n'indiquent pas l'os racine. Sans `deterministic` sur l'`AnimationPlayer`, il garde l'angle de l'animation d'avant, et le personnage court de travers après un geste qui tourne. Le réglage est actif sur le joueur, pas sur les ennemis.
 - **La vraie sauvegarde** : lancer le jeu ou un test utilise `%APPDATA%\Godot\app_userdata\JeuTest`. Pour tester, donne à Godot une variable `APPDATA` temporaire.
