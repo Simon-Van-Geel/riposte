@@ -160,7 +160,7 @@ Toutes ces valeurs sont *(à régler)*.
 
 ### 5.1 Variantes
 
-Une variante remplace une compétence de la SP par une autre version. Les deux premières sont **à l'essai** :
+Une variante remplace une compétence de la SP par une autre version. Les deux premières, jouées et approuvées :
 
 | Compétence | Variante | Ce qui change |
 |---|---|---|
@@ -170,7 +170,7 @@ Une variante remplace une compétence de la SP par une autre version. Les deux p
 Ces valeurs sont *(à régler)*.
 
 - Le choix se fait dans la fiche personnage (**C**). La version de départ reste disponible.
-- Pendant l'essai, les variantes sont offertes et se changent à tout moment. Leur déblocage reste [à décider](VISION.md#8-à-décider).
+- Pour l'instant, les variantes sont offertes et se changent à tout moment. Leur déblocage reste [à décider](VISION.md#8-à-décider).
 - Toutes les versions d'une compétence partagent leur recharge : en changer ne la rend pas plus tôt.
 - **Onde de choc** : l'onde ne blesse et ne repousse personne, et ne traverse pas les murs. Un coup renvoyé de loin la crée là où il touche. Un ennemi déjà à terre garde son temps restant. Un ennemi au repos qu'elle fait tomber ne remarque le joueur que s'il est dans sa zone.
 - Le choix est sauvegardé ; une nouvelle partie l'oublie.

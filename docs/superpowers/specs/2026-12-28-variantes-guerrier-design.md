@@ -1,6 +1,6 @@
 # Conception : deux premières variantes de la SP 1 du Guerrier (lot 7.2)
 
-Statut : direction choisie par Simon le 28 décembre 2026, à juger en jouant. Les points marqués † sont des choix faits en écrivant, à corriger s'ils déplaisent.
+Statut : jouée et approuvée par Simon le 28 décembre 2026, avec une onde de 2 s. Les points marqués † sont des choix faits en écrivant, à corriger s'ils déplaisent.
 
 ## But
 
