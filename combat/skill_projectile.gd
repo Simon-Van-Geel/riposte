@@ -14,6 +14,9 @@ var attacker: Node3D = null
 var number_scale: float = 1.0
 ## Temps à terre de l'ennemi touché. 0 : il ne tombe pas.
 var knockdown_duration: float = 0.0
+## Les ennemis à cette distance de celui qui est touché tombent aussi. 0 : lui seul.
+var wave_radius: float = 0.0
+var wave_knockdown_duration: float = 0.0
 
 var _has_hit: bool = false
 
@@ -66,6 +69,7 @@ func _on_body_entered(body: Node3D) -> void:
 			target.apply_knockback(knockback_dir.normalized(), knockback_force)
 	if knockdown_duration > 0.0 and target.has_method("knock_down"):
 		target.knock_down(knockdown_duration)
+	KnockdownWave.release(attacker as PlayerController, target, wave_radius, wave_knockdown_duration)
 	CombatJuice.shake(hit_shake)
 	queue_free()
 
