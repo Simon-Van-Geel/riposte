@@ -39,3 +39,9 @@ Les versions de départ du Coup de bouclier et du Lancer doivent aussi se servir
 ## Premier essai
 
 Acharnement, Palet et Enclume, en version jetable sur la branche locale `essai/sp1-cible-a-terre`, pour juger si elles se jouent vraiment autrement. Otage est la plus difficile, à cause des animations.
+
+Première partie : les variantes ne partaient presque jamais. Elles visaient l'ennemi sélectionné, alors que celui qui tombe est celui qui a attaqué. À garder pour la version définitive :
+
+- Acharnement et Palet visent l'ennemi à terre : celui qui est sélectionné, sinon le plus proche †. Enclume suit l'ennemi qui tombe pendant qu'elle est en l'air †.
+- La deuxième pression d'Acharnement ne compte qu'après le premier coup : marteler la touche ne fait pas descendre †.
+- Les contrôles se font avec un groupe, pas avec un seul ennemi.
