@@ -569,6 +569,12 @@ func _test_sheet_shows_variants() -> void:
 	_check(_variant_rows(sheet).size() == 4, "pas de ligne en double à la réouverture")
 	_check(_marked_names(sheet) == _marks("Riposte renforcée", "Sentence"), "la fiche s'ouvre sur les versions choisies")
 	_check_descriptions(sheet, ["skill_riposte_renforcee", "skill_sentence"])
+	for row: int in 4:
+		for version: int in _version_buttons(sheet, row).size():
+			(_version_buttons(sheet, row)[version] as Button).pressed.emit()
+			await process_frame
+			_check((_sheet_node(_variant_rows(sheet)[row], "DescriptionLabel") as Label).get_line_count() == 1,
+				"description sur une ligne (%s)" % _row_text(sheet, row, "DescriptionLabel"))
 	await _press(KEY_C)
 	_new_game()
 
