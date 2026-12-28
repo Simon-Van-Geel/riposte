@@ -109,11 +109,11 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 ## Temps avant que l'ennemi tenu se libère (HOSTAGE).
 @export_range(0.5, 20.0, 0.1, "suffix:s") var hold_duration: float = 4.0
 
-## Part de la vitesse gardée en tenant un ennemi (HOSTAGE).
-@export_range(0.1, 1.0, 0.05) var hold_speed_ratio: float = 0.6
-
 ## Largeur de la zone protégée par l'ennemi tenu, devant le joueur (HOSTAGE).
 @export_range(10.0, 360.0, 5.0, "suffix:°") var hold_arc: float = 150.0
 
-## Dégâts des coups que l'ennemi tenu prend à la place du joueur (HOSTAGE).
-@export_range(0.0, 20.0, 0.1, "suffix:x") var hostage_damage_multiplier: float = 3.0
+## Dégâts ajoutés à la poussée finale par chaque coup que l'ennemi tenu a pris (HOSTAGE).
+@export_range(0.0, 5.0, 0.05, "suffix:x") var hostage_blow_bonus: float = 0.5
+
+## Au-delà, un coup pris ne renforce plus la poussée (HOSTAGE).
+@export_range(1, 30) var hostage_max_blows: int = 8

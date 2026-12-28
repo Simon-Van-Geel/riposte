@@ -81,10 +81,9 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Percée (en réserve pour la SP 2) : bond à travers les ennemis en ligne | `combat/skills/shield_pierce_skill.gd` |
 | Acharnement : monter sur un ennemi à terre, sauter ou être rejeté | `combat/skills/ground_frenzy_skill.gd` |
 | Palet : ennemi à terre qui glisse et percute | `combat/skills/ground_slide_skill.gd`, `combat/ground_slide.gd` |
-| Otage : prise, coups pris à la place du joueur, fin | `combat/skills/hostage_skill.gd`, `hostage_arc.gd` (zone au sol). Base commune avec Palet : `ground_bash_skill.gd` |
-| Ennemi tenu, joueur qui tient quelqu'un | `seize()` et `release()` dans `entities/enemies/base_enemy.gd`, `begin_hold()` dans `entities/player/player.gd` |
+| Otage : prise sur place, coups pris à la place du joueur, force de la poussée | `combat/skills/hostage_skill.gd`, `hostage_arc.gd` (zone au sol). Base commune avec Palet : `ground_bash_skill.gd` |
+| Ennemi tenu | `seize()`, `show_blow()` et `release()` dans `entities/enemies/base_enemy.gd` |
 | Coup pris par quelqu'un d'autre | `interceptor` dans `combat/health_component.gd` |
-| Bras figés dans une pose pendant que les jambes bougent | `combat/arms_pose.gd` |
 | Enclume : bouclier qui retombe | `combat/skills/shield_anvil_skill.gd`, `combat/falling_shield.gd` |
 | Viser un ennemi à terre | `find_grounded_target()` dans `entities/player/player_skills.gd` |
 | Lancer de bouclier : vol, rebonds, attente et rappel, retour en main | `combat/thrown_shield.gd`, `combat/skills/shield_throw_skill.gd` |

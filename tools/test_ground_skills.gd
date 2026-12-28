@@ -27,6 +27,7 @@ func _run_tests() -> void:
 	await _test_slide_standing_and_boss()
 	await _test_hostage_grab()
 	await _test_hostage_takes_blows()
+	await _test_hostage_max_force()
 	await _test_hostage_real_fight()
 	await _test_hostage_shove()
 	await _test_hostage_frees_himself()
@@ -274,17 +275,25 @@ func _is_held(foe: Node) -> bool:
 
 
 func _is_holding() -> bool:
-	return _player.call(&"is_holding")
+	return (_player_health().get(&"interceptor") as Callable).is_valid()
 
 
-## Le joueur a tout retrouvé : ses mains, ses jambes, et ses points de vie à lui.
+## Clic au sol, là où est ce point à l'écran.
+func _click_ground(point: Vector3) -> void:
+	_player.call(&"_process_click", (_player.get(&"camera") as Camera3D).unproject_position(point))
+
+
+func _shove_label() -> String:
+	return _skills(_player).call(&"get_second_press_label", 2)
+
+
+## Le joueur a tout retrouvé, et reprend lui-même les coups.
 func _check_let_go(context: String) -> void:
 	for i: int in 2:
 		await process_frame
-	_check(not _is_holding() and not (_player_health().get(&"interceptor") as Callable).is_valid()
+	_check(not _is_holding()
 		and (_skills(_player).get(&"_second_presses") as Dictionary).is_empty()
 		and _player.find_children("*", "HostageArc", true, false).is_empty()
-		and _player.find_children("*", "ArmsPose", true, false).is_empty()
 		and (int(_player.get(&"collision_mask")) & 4) == 4, "%s : plus rien ne reste de la prise" % context)
 
 
@@ -304,15 +313,12 @@ func _test_hostage_grab() -> void:
 		_check(not _skills(_player).call(&"can_use", slot), "otage : la compétence %d attend" % slot)
 	_check(_skills(_player).call(&"can_use", 0), "otage : la Riposte reste possible")
 
-	# Il marche plus lentement, et l'ennemi suit la souris, pas la marche.
+	# Il reste sur place, même poussé à marcher, et l'ennemi suit la souris.
 	var from: Vector3 = _player.global_position
-	_player.call(&"move_to", from + Vector3(8.0, 0.0, 0.0))
-	await _wait(1.0)
-	var walked: float = _player.global_position.x - from.x
-	_check(walked > 3.5 and walked < 4.8, "otage : 60 %% de la vitesse (%.1f m en 1 s)" % walked)
-	_check(foe.global_position.z < _player.global_position.z - 0.85, "otage : reste du côté de la souris (%s)" % (foe.global_position - _player.global_position))
+	_click_ground(from + Vector3(4.0, 0.0, 0.0))
 	_aim_ahead(Vector3.BACK)
 	await _wait(0.6)
+	_check(_player.global_position.distance_to(from) < 0.02, "otage : le joueur reste sur place (%s)" % (_player.global_position - from))
 	_check(foe.global_position.z > _player.global_position.z + 0.85, "otage : la souris le fait tourner (%s)" % (foe.global_position - _player.global_position))
 	_check(_foe_lost(foe) == 0, "otage : pas de coup d'épée pendant la prise")
 	_player.call(&"stop")
@@ -325,20 +331,37 @@ func _test_hostage_takes_blows() -> void:
 	var front: Node3D = await _pierce_add_foe(SKELETON, _player.global_position + Vector3(0.0, 0.0, -3.0))
 	var side: Node3D = await _pierce_add_foe(SKELETON, _player.global_position + Vector3(-2.0, 0.0, -1.0))
 	var behind: Node3D = await _pierce_add_foe(SKELETON, _player.global_position + Vector3(0.5, 0.0, 2.0))
+	await _wait(0.3)
+	_check(_shove_label() == "Repousser !", "otage : pas encore de force gagnée (%s)" % _shove_label())
 	_hit_player(20, front)
-	_check(_hurts.is_empty() and _foe_lost(foe) == 60, "otage : prend le coup de devant, trois fois plus fort (%s, %d)" % [_hurts, _foe_lost(foe)])
-	_hit_player(20, side)
-	_check(_hurts.is_empty() and _foe_lost(foe) == 120, "otage : prend aussi un coup de biais (%s, %d)" % [_hurts, _foe_lost(foe)])
+	_check(_hurts.is_empty() and _shove_label() == "Repousser ×1,5", "otage : prend le coup de devant (%s, %s)" % [_hurts, _shove_label()])
+	_hit_player(50, side)
+	_check(_hurts.is_empty() and _shove_label() == "Repousser ×2", "otage : prend aussi un coup de biais (%s, %s)" % [_hurts, _shove_label()])
 	_hit_player(20, null)
-	_check(_hurts.is_empty() and _foe_lost(foe) == 180, "otage : prend le tir d'un ennemi disparu (%s, %d)" % [_hurts, _foe_lost(foe)])
+	_check(_hurts.is_empty() and _shove_label() == "Repousser ×2,5", "otage : prend le tir d'un ennemi disparu (%s, %s)" % [_hurts, _shove_label()])
 	_hit_player(20, behind)
-	_check(_hurts == [20] and _foe_lost(foe) == 180, "otage : ne protège pas le dos (%s, %d)" % [_hurts, _foe_lost(foe)])
+	_check(_hurts == [20] and _shove_label() == "Repousser ×2,5", "otage : ne protège pas le dos (%s, %s)" % [_hurts, _shove_label()])
 	foe.call(&"_shoot", load("res://combat/enemy_projectile.tscn"), front.global_position + Vector3(0.0, 1.0, 0.0), Vector3.BACK, 20.0, 13.5)
 	await _wait(0.6)
-	_check(_hurts == [20] and _foe_lost(foe) == 240 and _projectiles().is_empty(), "otage : prend un projectile (%s, %d)" % [_hurts, _foe_lost(foe)])
-	_player.call(&"stop")
+	_check(_hurts == [20] and _shove_label() == "Repousser ×3" and _projectiles().is_empty(), "otage : prend un projectile (%s, %s)" % [_hurts, _shove_label()])
+	_check(_is_held(foe) and _foe_lost(foe) == 0, "otage : pas blessé avant la poussée (%d)" % _foe_lost(foe))
+	_player.call(&"_press_skill", 2)
+	await _wait(0.1)
+	_check(_is_down(foe) and _foe_lost(foe) == 3 * WEAPON, "otage : quatre coups pris, poussée à × 3 (%d)" % _foe_lost(foe))
 	_hit_player(20, front)
-	_check(_hurts == [20, 20], "otage lâché : le joueur prend de nouveau les coups (%s)" % [_hurts])
+	_check(_hurts == [20, 20], "otage repoussé : le joueur prend de nouveau les coups (%s)" % [_hurts])
+
+
+func _test_hostage_max_force() -> void:
+	var foe: Node3D = await _take_hostage()
+	var front: Node3D = await _pierce_add_foe(SKELETON, _player.global_position + Vector3(0.0, 0.0, -3.0))
+	for i: int in 12:
+		_hit_player(20, front)
+	await _wait(0.3)
+	_check(_hurts.is_empty() and _shove_label() == "Repousser ×5", "otage : × 5 au plus (%s, %s)" % [_hurts, _shove_label()])
+	_player.call(&"_press_skill", 2)
+	await _wait(0.2)
+	_check(_foe_lost(foe) == 5 * WEAPON, "otage : poussée à × 5 (%d)" % _foe_lost(foe))
 
 
 ## De vraies attaques d'un autre squelette, sans aider le test.
@@ -349,14 +372,14 @@ func _test_hostage_real_fight() -> void:
 	other.set_physics_process(true)
 	other.call(&"_lock_target", _player)
 	await _wait(3.2)
-	_check(_hurts.is_empty() and _foe_lost(foe) >= 60, "otage : un vrai attaquant frappe son allié (%s, %d)" % [_hurts, _foe_lost(foe)])
+	_check(_hurts.is_empty() and _shove_label().begins_with("Repousser ×"), "otage : un vrai attaquant frappe son allié (%s, %s)" % [_hurts, _shove_label()])
 
 	foe = await _take_hostage()
 	var boss: Node3D = await _pierce_add_foe(GUARDIAN, _player.global_position + Vector3(0.0, 0.0, -4.0))
 	boss.call(&"_lock_target", _player)
 	_start_line(boss)
 	await _wait(1.2)
-	_check(_hurts.is_empty() and _foe_lost(foe) == 3 * int(boss.get(&"attack_damage")), "otage : prend la frappe en ligne d'un boss (%s, %d)" % [_hurts, _foe_lost(foe)])
+	_check(_hurts.is_empty() and _is_held(foe) and _shove_label() == "Repousser ×1,5", "otage : prend la frappe en ligne d'un boss (%s, %s)" % [_hurts, _shove_label()])
 
 
 func _test_hostage_shove() -> void:
@@ -368,10 +391,10 @@ func _test_hostage_shove() -> void:
 		await _wait(0.1)
 	_check(_is_held(foe), "otage : marteler la touche ne le repousse pas aussitôt")
 	await _wait(0.4)
-	_check(_skills(_player).call(&"get_second_press_label", 2) == "Repousser !", "otage : la case propose de le repousser")
+	_check(_shove_label() == "Repousser !", "otage : la case propose de le repousser")
 	_player.call(&"_press_skill", 2)
 	await _wait(0.1)
-	_check(_is_down(foe) and _foe_lost(foe) == WEAPON, "otage repoussé : il retombe et il est blessé (%d)" % _foe_lost(foe))
+	_check(_is_down(foe) and _foe_lost(foe) == WEAPON, "otage repoussé aussitôt : il retombe et il est blessé (%d)" % _foe_lost(foe))
 	await _check_let_go("otage repoussé")
 	_check_freed(foe, "otage repoussé")
 	await _wait(0.4)
@@ -383,10 +406,12 @@ func _test_hostage_shove() -> void:
 
 func _test_hostage_frees_himself() -> void:
 	var foe: Node3D = await _take_hostage()
+	for i: int in 3:
+		_hit_player(20, null)
 	await _wait(HOSTAGE_TIME - 0.4)
 	_check(_is_held(foe), "otage : encore tenu juste avant la fin")
 	await _wait(0.4)
-	_check(not _is_held(foe) and not _is_down(foe) and _foe_lost(foe) == 0, "otage : après 4 s, il se libère debout (%d)" % _foe_lost(foe))
+	_check(not _is_held(foe) and not _is_down(foe) and _foe_lost(foe) == 0, "otage : après 4 s, il se libère debout et la force gagnée est perdue (%d)" % _foe_lost(foe))
 	_check(_label_texts().has("Libéré !"), "otage : le jeu le dit (%s)" % [_label_texts()])
 	await _check_let_go("otage libéré")
 	_check_freed(foe, "otage libéré")
@@ -395,9 +420,8 @@ func _test_hostage_frees_himself() -> void:
 func _test_hostage_dies() -> void:
 	var foe: Node3D = await _take_hostage()
 	var front: Node3D = await _pierce_add_foe(SKELETON, _player.global_position + Vector3(0.0, 0.0, -3.0))
-	_health(foe).set(&"current_health", 10)
-	_hit_player(20, front)
-	_check(_hurts.is_empty() and _is_dead(foe), "otage : le coup qui le tue ne touche pas le joueur (%s)" % [_hurts])
+	_health(foe).call(&"take_damage", 100000, _player)
+	_check(_is_dead(foe), "otage : peut mourir dans les mains du joueur")
 	await _wait(0.1)
 	await _check_let_go("otage mort")
 	_hit_player(20, front)

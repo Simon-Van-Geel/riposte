@@ -117,11 +117,11 @@ func can_use(slot_index: int) -> bool:
 		and get_cooldown_left(slot_index) <= 0.0 and _is_player_free(slot_index)
 
 
-## Seule la défense coupe le Tourbillon, l'Otage et l'élan d'une Exécution.
+## Seule la défense coupe le Tourbillon, une prise d'otage et l'élan d'une Exécution.
 func _is_player_free(slot_index: int) -> bool:
 	if slot_index == DEFENSE_SLOT:
 		return not player.is_busy() or player.is_casting()
-	return not player.is_busy() and not player.is_spinning() and not player.is_holding()
+	return not player.is_busy() and not player.is_spinning()
 
 
 func create_action(skill: SkillData) -> SkillAction:

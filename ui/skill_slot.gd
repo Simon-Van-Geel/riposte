@@ -50,6 +50,7 @@ func show_cooldown(remaining: float, total: float) -> void:
 ## La même touche déclenche la suite de la compétence, nommée [param label] : la case reste allumée.
 func show_second_press(label: String) -> void:
 	if _is_second_press:
+		_name_label.text = label
 		return
 	_set_second_press(true, label)
 	# Rechargée entre-temps, elle le signalera après.

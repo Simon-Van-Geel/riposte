@@ -577,6 +577,13 @@ func hold_at(point: Vector3, direction: Vector3, is_struggling: bool) -> void:
 	visual_root.position.x = randf_range(-HELD_TREMBLE, HELD_TREMBLE) if is_struggling else 0.0
 
 
+## Montre qu'il prend un coup à la place du joueur, sans le blesser.
+func show_blow() -> void:
+	AudioManager.play_sfx("hit")
+	_flash()
+	_play_action_anim(anim_hit)
+
+
 func release() -> void:
 	if not is_held():
 		return

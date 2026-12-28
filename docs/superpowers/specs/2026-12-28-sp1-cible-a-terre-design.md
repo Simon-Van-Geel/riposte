@@ -40,7 +40,7 @@ Chaque SP du Guerrier prend une seule mécanique : la cible à terre pour la SP 
 
 ## Premier essai
 
-Acharnement, Palet et Enclume, d'abord en version jetable, puis reprises au propre dans le jeu, pour juger si elles se jouent vraiment autrement. Otage a suivi, sans nouvelle animation : le joueur garde les bras de sa pose de garde pendant que ses jambes courent.
+Acharnement, Palet et Enclume, d'abord en version jetable, puis reprises au propre dans le jeu, pour juger si elles se jouent vraiment autrement. Otage a suivi, sans nouvelle animation : le joueur garde sa pose de garde.
 
 Première partie : les variantes ne partaient presque jamais. Elles visaient l'ennemi sélectionné, alors que celui qui tombe est celui qui a attaqué. À garder pour la version définitive :
 
@@ -50,10 +50,17 @@ Première partie : les variantes ne partaient presque jamais. Elles visaient l'e
 
 ## Otage
 
-Les règles complètes sont dans le [GDD](../../GDD.md#51-les-choix-de-la-sp-guerrier). Choix faits pour la première version †, à juger en jouant :
+Les règles complètes sont dans le [GDD](../../GDD.md#51-les-choix-de-la-sp-guerrier).
 
-- **La souris oriente l'ennemi, les clics déplacent le joueur** : c'est le geste propre à cette version. Il faut garder les attaquants devant soi.
-- **Les coups pris comptent triple** : laisser les ennemis s'entretuer doit valoir la peine.
-- **Le repousser le refait tomber** : la chute gagnée avec la Riposte sert deux fois, et Sentence ou Acharnement peuvent suivre.
-- **Trop attendre fait perdre la chute** : il se libère debout, sans blesser le joueur.
+**Première version, à retravailler selon Simon après essai.** La souris orientait l'ennemi et les clics déplaçaient le joueur. Or on clique là où pointe la souris : l'otage était toujours tourné vers l'endroit où on marchait. Mesuré sur 10 prises au milieu de trois squelettes : en avançant, le joueur était arrêté 74 % du temps contre les ennemis ; en reculant, l'otage prenait 4 coups et le joueur 22.
+
+**Version plantée, choisie par Simon.** Le joueur ne bouge plus, la souris ne sert qu'à tourner l'otage, et chaque coup pris renforce la poussée. Il choisit entre repousser tôt, sans risque, et tenir pour frapper plus fort, le dos exposé. Une autre piste, l'otage tourné tout seul vers les ennemis pendant que le joueur recule, laissait moins à décider.
+
+Réglages de départ †, à juger en jouant :
+
+- **× 0,5 par coup pris, × 5 au plus** : en tenant jusqu'au bout, un seul squelette donne × 3, et deux ou plus donnent × 5.
+- **L'otage n'est blessé qu'à la poussée** : il sort d'une Riposte déjà affaibli et mourrait souvent dans les mains du joueur.
+- **La poussée ne blesse que lui** : toucher un groupe, c'est la SP 3.
+- **Il retombe à terre** : Sentence ou Acharnement peuvent suivre.
+- **Trop attendre fait tout perdre** : il se libère debout, sans blesser le joueur.
 - **La Riposte reste possible**, mais fait lâcher l'ennemi.
