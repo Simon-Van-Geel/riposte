@@ -59,6 +59,7 @@ func _run_tests() -> void:
 			continue
 		await _test_detection(scene_path)
 		await _test_woken_by_hit(scene_path)
+		await _test_player_comes_during_fall(scene_path)
 		await _test_attack(scene_path)
 		await _test_attack_avoided(scene_path)
 		await _test_return_to_spawn(scene_path)
@@ -105,6 +106,19 @@ func _test_woken_by_hit(scene_path: String) -> void:
 	var foe: Node3D = await _spawn_foe(scene_path, float(FOES[scene_path]["aggro"]) + 1.0)
 	_health(foe).call(&"take_damage", 1, _player)
 	_check(foe.get(&"_state") == CHASE, "%s : un coup le réveille" % foe.name)
+
+
+## L'Onde de choc fait tomber sans blesser : l'ennemi doit quand même remarquer le joueur en se relevant.
+func _test_player_comes_during_fall(scene_path: String) -> void:
+	var foe: Node3D = await _spawn_foe(scene_path, 19.0)
+	foe.call(&"knock_down", 1.0)
+	await _wait(2.0)
+	_check(foe.get(&"_state") == IDLE, "%s : renversé loin du joueur, il se relève et reste calme" % foe.name)
+	foe.call(&"knock_down", 1.0)
+	await _wait(0.2)
+	_player.global_position = foe.global_position + Vector3(0.0, _player.global_position.y - foe.global_position.y, FOES[scene_path]["near"])
+	await _wait_until(func() -> bool: return not _hurts.is_empty(), 5.0)
+	_check(_hurts == [FOES[scene_path]["damage"]], "%s : attaque le joueur arrivé pendant sa chute (%s)" % [foe.name, _hurts])
 
 
 func _test_attack(scene_path: String) -> void:
