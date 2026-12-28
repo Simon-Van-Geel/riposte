@@ -4,10 +4,6 @@
 class_name HUD
 extends CanvasLayer
 
-# ── Inspector references ─────────────────────────────────
-## Identifier of the primary SP tracked on the bottom-left indicator.
-@export var tracked_sp_id: String = "sp_guerrier"
-
 # ── Colors ───────────────────────────────────────────────
 const COLOR_QUEST_ACTIVE: Color = Color(0.92, 0.92, 0.95, 1.0)
 const COLOR_QUEST_DONE: Color = Color(0.35, 0.95, 0.45, 1.0)
@@ -244,21 +240,11 @@ func _refresh_sp_display() -> void:
 		sp_label.modulate = COLOR_SP_LOCKED
 		return
 
-	if SPManager.active_sp != null:
-		if unlocked_count > 1:
-			sp_label.text = "SP active : %s | [R] Changer | [T] Retirer" % SPManager.active_sp.sp_name
-		else:
-			sp_label.text = "%s : ACTIVE [T]" % SPManager.active_sp.sp_name
-		sp_label.modulate = SPManager.active_sp.sp_color
-		return
-
-	var selected: SPData = SPManager.get_selected_sp()
-	var selected_name: String = selected.sp_name if selected != null else tracked_sp_id
-	if unlocked_count > 1:
-		sp_label.text = "SP équipée : %s | [R] Changer | [T] Activer" % selected_name
-	else:
-		sp_label.text = "%s : Prête [T]" % selected_name
-	sp_label.modulate = COLOR_SP_READY
+	var is_active: bool = SPManager.active_sp != null
+	var sp: SPData = SPManager.get_selected_sp()
+	var keys: String = "[P] Sorts  [R] Changer  [T] %s" if unlocked_count > 1 else "[P] Sorts  [T] %s"
+	sp_label.text = "%s%s\n%s" % [sp.sp_name, "" if is_active else " (inactive)", keys % ("Retirer" if is_active else "Activer")]
+	sp_label.modulate = sp.sp_color if is_active else COLOR_SP_READY
 
 
 func _refresh_gear_display() -> void:

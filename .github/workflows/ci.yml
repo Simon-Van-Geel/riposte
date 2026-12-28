@@ -76,3 +76,8 @@ jobs:
           set -o pipefail
           godot --headless --fixed-fps 60 --path . --script res://tools/test_shield_recall.gd 2>&1 | tee shield_recall.log
           ! grep 'SCRIPT ERROR' shield_recall.log
+      - name: Tester les compétences contre un ennemi à terre
+        run: |
+          set -o pipefail
+          godot --headless --fixed-fps 60 --path . --script res://tools/test_ground_skills.gd 2>&1 | tee ground_skills.log
+          ! grep 'SCRIPT ERROR' ground_skills.log

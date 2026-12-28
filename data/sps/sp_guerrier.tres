@@ -6,18 +6,20 @@
 [ext_resource type="Resource" path="res://data/skills/skill_execution.tres" id="4_execution"]
 [ext_resource type="Resource" path="res://data/skills/skill_coup_bouclier.tres" id="5_bouclier"]
 [ext_resource type="Resource" path="res://data/skills/skill_lancer_bouclier.tres" id="6_lancer"]
-[ext_resource type="Resource" path="res://data/skills/skill_onde_de_choc.tres" id="7_onde"]
-[ext_resource type="Resource" path="res://data/skills/skill_sentence.tres" id="8_sentence"]
-[ext_resource type="Resource" path="res://data/skills/skill_percee.tres" id="9_percee"]
+[ext_resource type="Resource" path="res://data/skills/skill_sentence.tres" id="7_sentence"]
+[ext_resource type="Resource" path="res://data/skills/skill_acharnement.tres" id="8_acharnement"]
+[ext_resource type="Resource" path="res://data/skills/skill_palet.tres" id="9_palet"]
 [ext_resource type="Resource" path="res://data/skills/skill_rappel.tres" id="10_rappel"]
+[ext_resource type="Resource" path="res://data/skills/skill_enclume.tres" id="11_enclume"]
 
 [resource]
 script = ExtResource("1_spdata")
 sp_id = "sp_guerrier"
 sp_name = "SP1 Guerrier"
+description = "Bloquer un coup avec Espace fait tomber l'ennemi. Le reste sert à en profiter."
 damage_multiplier = 1.5
 speed_multiplier = 1.2
 sp_color = Color(1, 0.35, 0.2, 1)
 defense_skill = ExtResource("3_riposte")
 skills = Array[ExtResource("2_skilldata")]([ExtResource("4_execution"), ExtResource("5_bouclier"), ExtResource("6_lancer")])
-variants = Array[ExtResource("2_skilldata")]([ExtResource("7_onde"), ExtResource("8_sentence"), ExtResource("9_percee"), ExtResource("10_rappel")])
+variants = Array[ExtResource("2_skilldata")]([ExtResource("7_sentence"), ExtResource("8_acharnement"), ExtResource("5_bouclier"), ExtResource("9_palet"), ExtResource("10_rappel"), ExtResource("11_enclume")])

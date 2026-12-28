@@ -19,7 +19,7 @@ La version actuelle est un test technique. Les lots à venir suivent les [étape
 | 6.2 Assassin | ✅ fait | Troisième spécialisation, avec Pas de l'ombre, Marque et dague, animations de blessure et de mort, spécialisation active conservée au chargement, test automatique |
 | Base de code | ✅ fait | Compétences, ménage, puis base commune des ennemis et des boss, sans changement en jeu : voir la [conception](superpowers/specs/2026-12-23-base-code-design.md) |
 | 7.1 Guerrier de base | ✅ fait | Riposte sur Espace, Charge sur 1, Tourbillon sur 2, dès le début et sans SP. Joué et approuvé, [Tourbillon refait](superpowers/specs/2026-12-23-tourbillon-design.md) compris. Roulade retirée. L'Agilité accélère la recharge des compétences. [Conception](superpowers/specs/2026-12-23-guerrier-base-design.md) |
-| **7.2 SP 1 du Guerrier** | 🔶 **quatre compétences en jeu**, [deux variantes](superpowers/specs/2026-12-28-variantes-guerrier-design.md) approuvées, [deux autres](superpowers/specs/2026-12-28-variantes-bouclier-design.md) à l'essai | Riposte renforcée qui met à terre, Exécution, Coup de bouclier, [Lancer de bouclier](superpowers/specs/2026-12-24-lancer-bouclier-design.md) à essayer en jeu. [Conception](superpowers/specs/2026-12-23-guerrier-sp1-design.md) et mesures. Variantes Onde de choc et Sentence. Reste : recentrer la SP et ses variantes sur la [cible à terre](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md), puis le système d'amélioration |
+| **7.2 SP 1 du Guerrier** | 🔶 **quatre compétences en jeu**, deux choix pour chacune sauf la Riposte, menu sur P | Tout tourne autour de la [cible à terre](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md). Conceptions : [SP](superpowers/specs/2026-12-23-guerrier-sp1-design.md), [Lancer](superpowers/specs/2026-12-24-lancer-bouclier-design.md), [Sentence](superpowers/specs/2026-12-28-variantes-guerrier-design.md), [Rappel](superpowers/specs/2026-12-28-variantes-bouclier-design.md). Reste : juger Acharnement, Palet et Enclume en jeu, puis Otage, Harpon et le système d'amélioration |
 | Sélection de l'ennemi | ✅ fait | Le premier clic sélectionne, le deuxième ou la touche A attaque. Barre en haut avec une croix, attaque reprise à l'arrêt. [Conception](superpowers/specs/2026-12-23-selection-design.md) |
 | 7.3 SP 2, puis SP 3 du Guerrier | ⬜ prévu | Épéiste agile, puis tourbillon. Plus gros groupes d'ennemis pour la SP 3 |
 | 7.4 Choix de la première SP | ⬜ prévu | Choix orienté après le premier boss, les deux autres SP à débloquer ensuite |
@@ -78,16 +78,22 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Mise à terre d'un ennemi | `knock_down()` dans `entities/enemies/base_enemy.gd`, `knockdown_resistance` dans la scène de l'ennemi |
 | Exécution : élan, impact, éclat de la lame | `combat/skills/execution_skill.gd`, `blade_glow.gd`, `begin_cast()` dans `entities/player/player.gd` |
 | Coup de bouclier : bond et fragilisation | `combat/skills/shield_bash_skill.gd` |
-| Percée : bond à travers les ennemis en ligne | `combat/skills/shield_pierce_skill.gd` |
+| Percée (en réserve pour la SP 2) : bond à travers les ennemis en ligne | `combat/skills/shield_pierce_skill.gd` |
+| Acharnement : monter sur un ennemi à terre, sauter ou être rejeté | `combat/skills/ground_frenzy_skill.gd` |
+| Palet : ennemi à terre qui glisse et percute | `combat/skills/ground_slide_skill.gd`, `combat/ground_slide.gd` |
+| Enclume : bouclier qui retombe | `combat/skills/shield_anvil_skill.gd`, `combat/falling_shield.gd` |
+| Viser un ennemi à terre | `find_grounded_target()` dans `entities/player/player_skills.gd` |
 | Lancer de bouclier : vol, rebonds, attente et rappel, retour en main | `combat/thrown_shield.gd`, `combat/skills/shield_throw_skill.gd` |
-| Variantes d'une compétence : choix, version utilisée | `variants` dans `resources/sp_data.gd`, section « Variantes » de `autoloads/sp_manager.gd` |
-| Onde de choc de la Riposte | `combat/knockdown_wave.gd` |
+| Les deux choix d'une compétence, version utilisée | `variants` dans `resources/sp_data.gd`, section « Variantes » de `autoloads/sp_manager.gd` |
+| Onde de choc de la Riposte (en réserve) | `combat/knockdown_wave.gd` |
 | Défense propre à une spécialisation | `defense_skill` dans `resources/sp_data.gd` |
 | Enchaînement des coups et réglage de chaque coup | `combat/combo_tracker.gd`, `resources/attack_step.gd`, `data/attacks/` |
 | Arme en main et sa couleur, bouclier | `combat/held_sword.gd`, `combat/held_shield.gd` |
 | Dégâts, vitesse et amélioration de l'arme | `combat/weapon_manager.gd` |
 | Niveaux, expérience et points des statistiques | `autoloads/player_state.gd`, `resources/progression_data.gd` |
-| Fiche personnage, choix des variantes | `ui/character_sheet.gd`, `ui/variant_row.gd` (une compétence) |
+| Fiche personnage (C) | `ui/character_sheet.gd` |
+| Menu de la SP (P) | `ui/sp_menu.gd`, `ui/skill_choice_row.gd` (une compétence) |
+| Menu ouvert par une touche : pause, fermeture, sauvegarde | `ui/key_menu.gd`, base des deux précédents |
 | Points de vie et réception des dégâts | `combat/health_component.gd` |
 | Marque de l'Assassin, ennemi fragilisé | `combat/health_component.gd` (dégâts), `combat/mark_indicator.gd` (anneau). Base commune des anneaux : `combat/ground_ring.gd` |
 | Secousses et pauses à l'impact | `combat/combat_juice.gd` |
@@ -107,7 +113,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
 | Bruits de pas du joueur | `_update_footsteps()` et `footstep_moments` dans `entities/player/player.gd`, sons dans `data/footsteps.tres` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
-| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd`, `tools/test_enemies.gd`, `tools/test_riposte.gd`, `tools/test_warrior_sp.gd`, `tools/test_selection.gd`, `tools/test_shield_recall.gd` |
+| Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd`, `tools/test_enemies.gd`, `tools/test_riposte.gd`, `tools/test_warrior_sp.gd`, `tools/test_selection.gd`, `tools/test_shield_recall.gd`, `tools/test_ground_skills.gd` |
 
 ## 3. Recettes
 
@@ -140,5 +146,7 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour en même 
 - **`enemy_spawner.tscn` n'est utilisé dans aucun étage** : les ennemis sont placés à la main et reviennent quand on recharge la scène.
 - **Navigation dans les tests** : Godot prépare la carte de navigation en arrière-plan, et les images d'un test passent trop vite pour l'attendre. Ajoute un sol avec `_add_navigation()` de `tools/test_combat.gd`, sinon le test échoue au hasard.
 - **Pause à l'impact dans les tests** : elle suit l'horloge, pas le jeu, et fausse les durées comptées en images. Coupe-la avec `_calm()` de `tools/test_riposte.gd`.
+- **Versions en réserve dans les tests** : la SP Guerrier ne propose que deux choix. `_offer_every_version()` de `tools/test_riposte.gd` remet les autres, pour vérifier leur code.
+- **Ennemi déplacé dans un test** : loin de son point de départ, il y retourne et ne peut pas tomber. Change aussi son `_spawn_position`.
 - **Mort du joueur dans un test** : elle charge le village et fausse tout ce qui suit. Donne-lui assez de PV pour un combat entier.
 - **Curseur dans les tests** : sans affichage, la souris ne bouge pas seule. Utilise `_aim()` de `tools/test_skills.gd`.

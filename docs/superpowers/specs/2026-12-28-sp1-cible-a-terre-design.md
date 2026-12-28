@@ -21,7 +21,9 @@ Chaque SP du Guerrier prend une seule mécanique : la cible à terre pour la SP 
 | Lancer de bouclier | Préparer ou ramener | **Harpon** | Le bouclier s'accroche à l'ennemi à terre ; une deuxième pression le ramène au joueur | « Fun aussi » |
 | | | **Enclume** | Le bouclier part en l'air et retombe 3 s plus tard : il faut faire tomber l'ennemi juste avant | « Fun aussi » |
 
-Les versions de départ du Coup de bouclier et du Lancer doivent aussi se servir de la cible à terre †. Proposition : le premier la garde au sol plus longtemps, le second la blesse davantage.
+**En SP, chaque compétence a exactement deux choix**, sans version de départ en plus. Les compétences sans SP sont à part et n'ont rien à choisir. Le choix se fait dans un menu séparé des statistiques, sur la touche P pour l'instant.
+
+En attendant Otage et Harpon, leur place est tenue par le Coup de bouclier et par Rappel †.
 
 ## Idées écartées
 
@@ -34,11 +36,11 @@ Les versions de départ du Coup de bouclier et du Lancer doivent aussi se servir
 1. **Onde de choc** : cette variante de la Riposte est en jeu et Simon l'a trouvée amusante. Que devient-elle si la Riposte n'en a plus ?
 2. **Boss** : trop lourds pour Palet, Otage et Harpon †. Quel effet à la place ?
 3. **Rappel** : Harpon le remplace-t-il, ou garde-t-il aussi le retour à travers un groupe ?
-4. Les versions de départ du Coup de bouclier et du Lancer.
+4. **Lancer de bouclier à rebonds** : il n'est plus proposé, faute de place parmi les deux choix. Le garder pour la SP 3, celle des dégâts de zone ?
 
 ## Premier essai
 
-Acharnement, Palet et Enclume, en version jetable sur la branche locale `essai/sp1-cible-a-terre`, pour juger si elles se jouent vraiment autrement. Otage est la plus difficile, à cause des animations.
+Acharnement, Palet et Enclume, d'abord en version jetable, puis reprises au propre dans le jeu, pour juger si elles se jouent vraiment autrement. Otage est la plus difficile, à cause des animations.
 
 Première partie : les variantes ne partaient presque jamais. Elles visaient l'ennemi sélectionné, alors que celui qui tombe est celui qui a attaqué. À garder pour la version définitive :
 

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+skill_id = "lancer_bouclier"
+skill_name = "Enclume"
+skill_type = 13
+variant_id = "enclume"
+description = "Le bouclier retombe après 3 s. Dégâts énormes si l'ennemi est alors à terre."
+cooldown = 12.0
+damage_multiplier = 1.0
+grounded_multiplier = 5.0
+dash_distance = 8.0
+projectile_speed = 20.0
+fall_delay = 3.0

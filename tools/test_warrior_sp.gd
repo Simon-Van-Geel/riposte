@@ -20,6 +20,7 @@ func _run_tests() -> void:
 	_state = root.get_node("PlayerState")
 	_save = root.get_node("SaveManager")
 	_sps = root.get_node("SPManager")
+	_offer_every_version()
 
 	for scene_path: String in FOES:
 		await _test_falls_and_rises(scene_path)

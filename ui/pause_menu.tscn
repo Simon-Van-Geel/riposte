@@ -317,8 +317,9 @@ theme_override_constants/line_spacing = 1
 theme_override_font_sizes/font_size = 12
 text = "Clic : Déplacer / Sélectionner un ennemi
 [A] ou 2e clic : Attaquer l'ennemi sélectionné
-[1] / [2] : Sorts SP
-[3] : Potion
+[Espace] : Riposte   [1] à [3] : Compétences
+[4] : Potion
+[C] : Statistiques   [P] : Sorts de la SP
 [R] / [T] : Changer / Activer SP
 [E] : Interagir / Forger Arme
 [F] : Forger Armure

@@ -22,6 +22,9 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 	SkillData.SkillType.SHIELD_BASH: preload("res://combat/skills/shield_bash_skill.gd"),
 	SkillData.SkillType.SHIELD_THROW: preload("res://combat/skills/shield_throw_skill.gd"),
 	SkillData.SkillType.SHIELD_PIERCE: preload("res://combat/skills/shield_pierce_skill.gd"),
+	SkillData.SkillType.GROUND_FRENZY: preload("res://combat/skills/ground_frenzy_skill.gd"),
+	SkillData.SkillType.GROUND_SLIDE: preload("res://combat/skills/ground_slide_skill.gd"),
+	SkillData.SkillType.SHIELD_ANVIL: preload("res://combat/skills/shield_anvil_skill.gd"),
 }
 
 @export_group("Classe de base")
@@ -235,6 +238,24 @@ func find_target(max_range: float, screen_pos: Vector2 = _get_cursor_screen_pos(
 		return selected
 	var aimed: HealthComponent = _find_enemy_at_cursor(screen_pos)
 	return aimed if _is_within(aimed, max_range) else null
+
+
+## Ennemi à terre à moins de [param max_range] mètres : celui qui est sélectionné, sinon le plus proche.
+## Celui qui tombe est celui qui a attaqué, pas forcément celui qui est sélectionné.
+func find_grounded_target(max_range: float, min_time_left: float = 0.0) -> HealthComponent:
+	var nearest: HealthComponent = null
+	var nearest_distance: float = INF
+	for health: HealthComponent in collect_enemies(max_range, player.global_position):
+		var enemy := health.get_parent() as BaseEnemy
+		if enemy == null or enemy.get_down_time_left() <= min_time_left or not _is_within(health, max_range):
+			continue
+		if health == player.get_selected_health():
+			return health
+		var distance: float = get_flat_distance(enemy.global_position, player.global_position)
+		if distance < nearest_distance:
+			nearest = health
+			nearest_distance = distance
+	return nearest
 
 
 func _is_within(health: HealthComponent, max_range: float) -> bool:

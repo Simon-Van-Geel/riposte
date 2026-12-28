@@ -26,6 +26,7 @@ func _run_tests() -> void:
 	_state = root.get_node("PlayerState")
 	_save = root.get_node("SaveManager")
 	_sps = root.get_node("SPManager")
+	_offer_every_version()
 
 	for scene_path: String in RETURNED:
 		await _test_blocks_attack(scene_path)
@@ -511,6 +512,16 @@ func _test_wave_not_in_base_version() -> void:
 
 
 # ── Outils ───────────────────────────────────────────────
+
+## Propose toutes les versions du projet, celle de départ en premier, même celles que la SP n'offre plus :
+## chacune est vérifiée tant que son code existe.
+func _offer_every_version() -> void:
+	var versions: Array[SkillData] = []
+	for file_name: String in ["riposte_renforcee", "onde_de_choc", "execution", "sentence", "acharnement",
+			"coup_bouclier", "percee", "palet", "lancer_bouclier", "rappel", "enclume"]:
+		versions.append(load("res://data/skills/skill_%s.tres" % file_name))
+	_sps.call(&"get_sp", "sp_guerrier").set(&"variants", versions)
+
 
 ## Duel contre un squelette immobile et solide, avec la variante « Onde de choc » choisie.
 func _wave_spawn_duel(distance: float) -> Node3D:

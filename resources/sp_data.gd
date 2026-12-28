@@ -11,6 +11,9 @@ extends Resource
 ## Display name shown in UI and logs.
 @export var sp_name: String = ""
 
+## Son principe en une phrase, montré dans le menu de la SP.
+@export_multiline var description: String = ""
+
 # ── Combat & Movement Modifiers ──────────────────────────
 ## Multiplier applied to weapon damage while this SP is active.
 @export_range(0.1, 10.0, 0.05, "suffix:x") var damage_multiplier: float = 1.5
@@ -35,5 +38,6 @@ extends Resource
 ## Active skills available while this SP is transformed (slots 1, 2…).
 @export var skills: Array[SkillData] = []
 
-## Autres versions au choix. Chacune remplace la compétence de cette SP qui a le même skill_id.
+## Versions au choix, deux par compétence. Elles remplacent la compétence de cette SP qui a le même skill_id.
+## La première est celle par défaut. Une version au [member SkillData.variant_id] vide doit être la première.
 @export var variants: Array[SkillData] = []

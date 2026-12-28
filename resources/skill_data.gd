@@ -5,7 +5,7 @@ class_name SkillData
 extends Resource
 
 ## À compléter par la fin : les ressources enregistrent le numéro.
-enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, EXECUTION, SHIELD_BASH, SHIELD_THROW, SHIELD_PIERCE }
+enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, EXECUTION, SHIELD_BASH, SHIELD_THROW, SHIELD_PIERCE, GROUND_FRENZY, GROUND_SLIDE, SHIELD_ANVIL }
 
 # ── Identity ─────────────────────────────────────────────
 ## Unique identifier for this skill.
@@ -18,8 +18,7 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 @export var skill_type: SkillType = SkillType.SPIN
 
 # ── Variantes ────────────────────────────────────────────
-## Vide pour la version de départ. Une variante garde le [member skill_id] de celle-ci : elles
-## partagent leur recharge.
+## Distingue les versions d'une même compétence. Elles ont le même [member skill_id], donc la même recharge.
 @export var variant_id: String = ""
 
 ## Effet en une phrase, montré au moment de choisir.
@@ -91,3 +90,18 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 
 ## Le bond touche les ennemis à cette distance de sa ligne (SHIELD_PIERCE).
 @export_range(0.0, 5.0, 0.1, "suffix:m") var pierce_radius: float = 0.0
+
+## Temps entre deux coups sur l'ennemi à terre (GROUND_FRENZY).
+@export_range(0.1, 2.0, 0.05, "suffix:s") var frenzy_interval: float = 0.3
+
+## Coup final en sautant à temps, multiplié par le nombre de coups déjà donnés (GROUND_FRENZY).
+@export_range(0.0, 5.0, 0.05, "suffix:x") var frenzy_final_multiplier: float = 0.6
+
+## Vitesse de départ de l'ennemi qui glisse (GROUND_SLIDE).
+@export_range(0.0, 60.0, 0.5, "suffix:m/s") var slide_speed: float = 18.0
+
+## Dégâts de chaque ennemi percuté (GROUND_SLIDE).
+@export_range(0.0, 20.0, 0.1, "suffix:x") var slide_impact_multiplier: float = 1.5
+
+## Temps avant que le bouclier retombe (SHIELD_ANVIL).
+@export_range(0.5, 10.0, 0.1, "suffix:s") var fall_delay: float = 3.0

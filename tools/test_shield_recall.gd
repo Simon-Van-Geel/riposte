@@ -15,6 +15,7 @@ func _run_tests() -> void:
 	_state = root.get_node("PlayerState")
 	_save = root.get_node("SaveManager")
 	_sps = root.get_node("SPManager")
+	_offer_every_version()
 
 	await _test_waits_where_it_hit()
 	await _test_second_press()

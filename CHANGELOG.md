@@ -5,6 +5,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Modifié
+- La liste des touches du menu pause est à jour, et le texte de la SP en bas à gauche ne passe plus sous les compétences.
 - Le mage squelette et le Seigneur Squelette tendent la main pour lancer un sort, avec une vraie animation de sort.
 - La potion passe de la touche 3 à la touche 4.
 - Exécution : si l'ennemi sélectionné est trop loin, elle ne frappe plus celui sous le curseur à sa place.
@@ -28,10 +29,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Origine et licence CC0 de tous les assets vérifiées.
 
 ### Ajouté
-- Variantes de compétences (Guerrier), au choix dans la fiche personnage. **Onde de choc** : la Riposte fait aussi tomber les ennemis proches. **Sentence** : tuer un ennemi à terre recharge aussitôt l'Exécution. **Percée** : le Coup de bouclier traverse tous les ennemis en ligne. **Rappel** : le bouclier lancé attend, et une deuxième pression le ramène à travers les ennemis.
+- Menu de la SP, sur la touche P : le principe de la SP équipée, ses compétences et leurs deux versions au choix. La fiche personnage (C) ne montre que les statistiques.
+- Deux versions au choix pour chaque compétence du Guerrier, sauf la Riposte. **Exécution** : Sentence, qui se recharge en tuant un ennemi à terre, ou Acharnement, qui monte sur lui et le frappe tant qu'on ose. **Coup de bouclier** : le bond habituel, ou Palet, qui fait glisser un ennemi à terre dans les autres. **Lancer de bouclier** : Rappel, qui revient à travers les ennemis, ou Enclume, qui retombe trois secondes plus tard.
+- Test automatique des compétences contre un ennemi à terre (`tools/test_ground_skills.gd`).
 - Test automatique du rappel du bouclier (`tools/test_shield_recall.gd`).
 - Bruits de pas du joueur, calés sur ses pieds, et son à la mort des ennemis.
-- Lancer de bouclier (Guerrier), sur la touche 3 : le bouclier touche l'ennemi visé, puis rebondit jusqu'à trois fois avant de revenir en main.
+- Lancer de bouclier (Guerrier), sur la touche 3.
 - Sélection : un premier clic sélectionne un ennemi sans l'attaquer, un deuxième l'attaque. Il reste sélectionné, même quand on s'éloigne. Sa barre de vie s'affiche en haut, avec une croix pour le désélectionner, et un anneau blanc l'entoure.
 - Touche A : attaquer l'ennemi sélectionné, sans viser.
 - À l'arrêt, le personnage reprend tout seul l'attaque de l'ennemi sélectionné s'il est tout près.

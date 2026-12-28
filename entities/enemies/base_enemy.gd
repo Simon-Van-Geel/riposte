@@ -479,6 +479,27 @@ func is_down() -> bool:
 	return _state == State.DOWN
 
 
+## Temps avant qu'il commence à se relever. 0 s'il est debout ou se relève déjà.
+func get_down_time_left() -> float:
+	return _down_time_left if is_down() and not _is_rising else 0.0
+
+
+## Le garde à terre au moins [param duration] secondes, et le recouche s'il se relevait.
+func keep_down(duration: float) -> void:
+	if not is_down():
+		return
+	if _is_rising:
+		_is_rising = false
+		_down_time_left = 0.0
+		play_anim(anim_death, true, _get_fall_speed())
+	_down_time_left = maxf(_down_time_left, duration)
+
+
+## Le fait glisser à cette vitesse jusqu'à la prochaine image, sans tenir compte de sa résistance.
+func slide(slide_velocity: Vector3) -> void:
+	_knockback_velocity = slide_velocity
+
+
 func _update_down(delta: float) -> void:
 	_down_time_left -= delta
 	if _down_time_left > 0.0:

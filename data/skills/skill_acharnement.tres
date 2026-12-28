@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+skill_id = "execution"
+skill_name = "Acharnement"
+skill_type = 11
+variant_id = "acharnement"
+description = "Monter sur un ennemi à terre et le frapper. Rappuyer pour sauter avant qu'il se relève."
+cooldown = 10.0
+damage_multiplier = 0.4
+dash_distance = 4.0
+frenzy_interval = 0.3
+frenzy_final_multiplier = 0.6
