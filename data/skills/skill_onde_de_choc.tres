@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+skill_id = "riposte"
+skill_name = "Onde de choc"
+skill_type = 6
+variant_id = "onde_de_choc"
+description = "Les ennemis à moins de 3 m de l'attaquant tombent aussi, 2 s. Recharge 8 s."
+cooldown = 8.0
+damage_multiplier = 1.5
+radius = 4.0
+projectile_speed = 18.0
+guard_duration = 1.0
+guard_protection = 0.3
+knockdown_duration = 2.5
+wave_radius = 3.0
+wave_knockdown_duration = 2.0

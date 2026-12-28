@@ -142,10 +142,11 @@ func cancel_active() -> void:
 
 
 ## Compétences disponibles, dans l'ordre des emplacements : la défense, puis celles de la SP active
-## ou de la classe de base.
+## ou de la classe de base. Chacune dans sa version choisie.
 func get_skills() -> Array[SkillData]:
-	var result: Array[SkillData] = [_get_defense_skill()]
-	result.append_array(_get_numbered_skills())
+	var result: Array[SkillData] = []
+	for slot_index: int in _get_numbered_skills().size() + 1:
+		result.append(_get_skill(slot_index))
 	return result
 
 
@@ -165,6 +166,11 @@ func get_cooldown_left(slot_index: int) -> float:
 	return _cooldowns.get(skill.skill_id, 0.0) if skill != null else 0.0
 
 
+## Rend [param skill] utilisable aussitôt.
+func recharge(skill: SkillData) -> void:
+	_cooldowns.erase(skill.skill_id)
+
+
 func _get_defense_skill() -> SkillData:
 	var sp: SPData = SPManager.active_sp
 	return sp.defense_skill if sp != null and sp.defense_skill != null else defense_skill
@@ -176,9 +182,11 @@ func _get_numbered_skills() -> Array[SkillData]:
 
 func _get_skill(slot_index: int) -> SkillData:
 	if slot_index == DEFENSE_SLOT:
-		return _get_defense_skill()
+		return SPManager.get_chosen_skill(SPManager.active_sp, _get_defense_skill())
 	var numbered: Array[SkillData] = _get_numbered_skills()
-	return numbered[slot_index - 1] if slot_index > 0 and slot_index <= numbered.size() else null
+	if slot_index < 1 or slot_index > numbered.size():
+		return null
+	return SPManager.get_chosen_skill(SPManager.active_sp, numbered[slot_index - 1])
 
 
 # ── Visée ────────────────────────────────────────────────

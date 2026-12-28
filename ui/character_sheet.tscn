@@ -105,6 +105,51 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_version_chosen"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.36, 0.28, 0.08, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.84, 0.36, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_version_focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.68, 0.92, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="Theme" id="Theme_variants"]
+Button/colors/font_color = Color(0.6, 0.65, 0.75, 1)
+Button/colors/font_focus_color = Color(0.6, 0.65, 0.75, 1)
+Button/colors/font_hover_color = Color(0.92, 0.94, 0.98, 1)
+Button/colors/font_hover_pressed_color = Color(1, 0.84, 0.36, 1)
+Button/colors/font_pressed_color = Color(1, 0.84, 0.36, 1)
+Button/styles/focus = SubResource("StyleBoxFlat_version_focus")
+Button/styles/hover = SubResource("StyleBoxFlat_btn_hover")
+Button/styles/hover_pressed = SubResource("StyleBoxFlat_version_chosen")
+Button/styles/normal = SubResource("StyleBoxFlat_btn_normal")
+Button/styles/pressed = SubResource("StyleBoxFlat_version_chosen")
+KeyLabel/base_type = &"Label"
+KeyLabel/colors/font_color = Color(0.92, 0.94, 0.98, 1)
+KeyLabel/font_sizes/font_size = 17
+Label/colors/font_color = Color(0.86, 0.89, 0.95, 1)
+Label/font_sizes/font_size = 14
+
 [node name="CharacterSheet" type="CanvasLayer"]
 process_mode = 3
 layer = 19
@@ -341,6 +386,38 @@ text = "Maj + clic : 5 points à la fois"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="VariantsPanel" type="PanelContainer" parent="Backdrop/MenuPanel/MainVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme = SubResource("Theme_variants")
+theme_override_styles/panel = SubResource("StyleBoxFlat_sub_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Backdrop/MenuPanel/MainVBox/VariantsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="VariantsTitle" type="Label" parent="Backdrop/MenuPanel/MainVBox/VariantsPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.36, 1)
+theme_override_font_sizes/font_size = 16
+text = "Variantes"
+horizontal_alignment = 1
+
+[node name="VariantsScroll" type="ScrollContainer" parent="Backdrop/MenuPanel/MainVBox/VariantsPanel/VBox"]
+unique_name_in_owner = true
+custom_maximum_size = Vector2(-1, 150)
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 5
+
+[node name="VariantRows" type="VBoxContainer" parent="Backdrop/MenuPanel/MainVBox/VariantsPanel/VBox/VariantsScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
 [node name="Buttons" type="HBoxContainer" parent="Backdrop/MenuPanel/MainVBox"]
 layout_mode = 2
 theme_override_constants/separation = 8
@@ -355,7 +432,7 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
 theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
-text = "Réinitialiser"
+text = "Réinitialiser les points"
 
 [node name="CloseButton" type="Button" parent="Backdrop/MenuPanel/MainVBox/Buttons"]
 unique_name_in_owner = true

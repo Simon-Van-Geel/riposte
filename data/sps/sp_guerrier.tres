@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://data/skills/skill_execution.tres" id="4_execution"]
 [ext_resource type="Resource" path="res://data/skills/skill_coup_bouclier.tres" id="5_bouclier"]
 [ext_resource type="Resource" path="res://data/skills/skill_lancer_bouclier.tres" id="6_lancer"]
+[ext_resource type="Resource" path="res://data/skills/skill_onde_de_choc.tres" id="7_onde"]
+[ext_resource type="Resource" path="res://data/skills/skill_sentence.tres" id="8_sentence"]
 
 [resource]
 script = ExtResource("1_spdata")
@@ -16,3 +18,4 @@ speed_multiplier = 1.2
 sp_color = Color(1, 0.35, 0.2, 1)
 defense_skill = ExtResource("3_riposte")
 skills = Array[ExtResource("2_skilldata")]([ExtResource("4_execution"), ExtResource("5_bouclier"), ExtResource("6_lancer")])
+variants = Array[ExtResource("2_skilldata")]([ExtResource("7_onde"), ExtResource("8_sentence")])

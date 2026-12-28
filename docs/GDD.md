@@ -85,6 +85,7 @@ Avec la SP Guerrier, une Riposte réussie fait tomber l'ennemi, boss compris. Ri
 - Le frapper ne le relève pas. Il compte comme à terre jusqu'à ce qu'il soit debout, 0,4 s plus tard, puis attend encore 0,5 s avant d'attaquer.
 - Un coup renvoyé de loin fait aussi tomber celui qu'il touche.
 - Un ennemi qui rentre à son point de départ ne tombe pas.
+- Avec la variante [Onde de choc](#51-variantes), les ennemis proches tombent aussi, moins longtemps.
 
 ### 3.5 Lisibilité
 
@@ -156,6 +157,23 @@ Toutes ces valeurs sont *(à régler)*.
 - **Marque** : elle augmente tous les dégâts reçus, même après un changement de spécialisation. La relancer remet la durée à 5 s, sans cumul. Le bonus du Coup de bouclier la remplace, et inversement.
 - L'Assassin tient une dague à la place de l'épée. Le Mage et l'Assassin n'ont pas de bouclier : seule la lueur montre leur garde.
 - La spécialisation active est conservée au chargement de la partie.
+
+### 5.1 Variantes
+
+Une variante remplace une compétence de la SP par une autre version. Les deux premières, jouées et approuvées :
+
+| Compétence | Variante | Ce qui change |
+|---|---|---|
+| Riposte renforcée | **Onde de choc** | Les ennemis à moins de 3 m de celui qui est riposté tombent aussi, 2 s (1,2 s pour un boss). Recharge 8 s |
+| Exécution | **Sentence** | Tuer un ennemi à terre la recharge aussitôt. Sinon, recharge 10 s |
+
+Ces valeurs sont *(à régler)*.
+
+- Le choix se fait dans la fiche personnage (**C**). La version de départ reste disponible.
+- Pour l'instant, les variantes sont offertes et se changent à tout moment. Leur déblocage reste [à décider](VISION.md#8-à-décider).
+- Toutes les versions d'une compétence partagent leur recharge : en changer ne la rend pas plus tôt.
+- **Onde de choc** : l'onde ne blesse et ne repousse personne, et ne traverse pas les murs. Un coup renvoyé de loin la crée là où il touche. Un ennemi déjà à terre garde son temps restant. Un ennemi au repos qu'elle fait tomber ne remarque le joueur que s'il est dans sa zone.
+- Le choix est sauvegardé ; une nouvelle partie l'oublie.
 
 ## 6. Équipement et économie
 

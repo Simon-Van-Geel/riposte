@@ -17,6 +17,14 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 ## Behavior executed when the skill is cast.
 @export var skill_type: SkillType = SkillType.SPIN
 
+# ── Variantes ────────────────────────────────────────────
+## Vide pour la version de départ. Une variante garde le [member skill_id] de celle-ci : elles
+## partagent leur recharge.
+@export var variant_id: String = ""
+
+## Effet en une phrase, montré au moment de choisir.
+@export_multiline var description: String = ""
+
 # ── Balance / Stats ──────────────────────────────────────
 ## Time in seconds before this skill can be used again.
 @export_range(0.1, 120.0, 0.1, "suffix:s") var cooldown: float = 5.0
@@ -56,8 +64,17 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 ## Temps à terre d'un ennemi riposté, avant sa résistance (RIPOSTE). 0 : il ne tombe pas.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var knockdown_duration: float = 0.0
 
+## Les ennemis à cette distance de celui qui est riposté tombent aussi (RIPOSTE). 0 : lui seul.
+@export_range(0.0, 20.0, 0.25, "suffix:m") var wave_radius: float = 0.0
+
+## Temps à terre des ennemis pris dans cette onde, avant leur résistance (RIPOSTE).
+@export_range(0.0, 10.0, 0.1, "suffix:s") var wave_knockdown_duration: float = 0.0
+
 ## Remplace [member damage_multiplier] sur un ennemi à terre (EXECUTION).
 @export_range(0.0, 20.0, 0.1, "suffix:x") var grounded_multiplier: float = 4.0
+
+## Tuer un ennemi à terre recharge aussitôt la compétence (EXECUTION).
+@export var recharges_on_grounded_kill: bool = false
 
 ## Rebonds après le premier ennemi touché (SHIELD_THROW).
 @export_range(0, 20) var bounce_count: int = 3

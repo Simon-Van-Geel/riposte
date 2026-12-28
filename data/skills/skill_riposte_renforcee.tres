@@ -7,6 +7,7 @@ script = ExtResource("1_skill")
 skill_id = "riposte"
 skill_name = "Riposte renforcée"
 skill_type = 6
+description = "L'attaquant tombe 2,5 s. Recharge 6 s."
 cooldown = 6.0
 damage_multiplier = 1.5
 radius = 4.0

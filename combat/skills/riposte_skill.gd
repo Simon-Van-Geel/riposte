@@ -120,6 +120,7 @@ func _strike() -> void:
 		var push: float = player.melee_knockback_force * step.knockback_mult
 		_push(enemy, direction, push * KNOCKDOWN_PUSH if skill.knockdown_duration > 0.0 else push)
 		_knock_down(enemy, skill.knockdown_duration)
+		KnockdownWave.release(player, enemy, skill.wave_radius, skill.wave_knockdown_duration)
 	CombatJuice.shake(step.shake)
 	CombatJuice.hitstop(step.hitstop)
 	print("[Skill] %s : %d dégâts bloqués, %d rendus" % [skill.skill_name, _blocked_damage, damage])
@@ -131,6 +132,8 @@ func _throw_back(direction: Vector3, damage: int) -> void:
 	projectile.global_position = player.global_position + direction * FRONT_DISTANCE
 	projectile.number_scale = NUMBER_SCALE
 	projectile.knockdown_duration = skill.knockdown_duration
+	projectile.wave_radius = skill.wave_radius
+	projectile.wave_knockdown_duration = skill.wave_knockdown_duration
 	projectile.setup(direction, skill.projectile_speed, damage, player)
 
 

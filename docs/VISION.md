@@ -75,7 +75,7 @@ Pistes *(proposition)* :
 | Compétence de base qui l'annonce | Riposte | Charge | Tourbillon |
 
 - **Riposte** : une garde courte qui bloque le premier coup reçu et le rend plus fort. **Elle bloque aussi les grosses attaques des boss.** Son équilibre vient de son temps de recharge : on ne peut pas tout riposter, il faut choisir quel coup.
-- **SP 1** : une riposte réussie met l'ennemi à terre, et l'Exécution fait bien plus mal à un ennemi à terre. Référence : le Gladiateur, SP 5 de l'Escrimeur dans NosTale. Ses quatre compétences sont en jeu ([règles](GDD.md#5-compétences-et-spécialisations-sp)) ; il reste leurs variantes et l'amélioration de la SP.
+- **SP 1** : une riposte réussie met l'ennemi à terre, et l'Exécution fait bien plus mal à un ennemi à terre. Référence : le Gladiateur, SP 5 de l'Escrimeur dans NosTale. Ses quatre compétences sont en jeu ([règles](GDD.md#5-compétences-et-spécialisations-sp)) ; ses deux premières [variantes](GDD.md#51-variantes) aussi. Il reste les six autres et l'amélioration de la SP.
 - **SP 2** : chaque coup donné augmente la vitesse et les dégâts, et tout est perdu dès qu'on est touché *(proposition)*.
 - **SP 3** : le personnage avance en tournant, plus longtemps s'il y a beaucoup d'ennemis. Elle est plus lente contre un boss, sans y être inutile *(proposition)*.
 

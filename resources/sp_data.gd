@@ -34,3 +34,6 @@ extends Resource
 
 ## Active skills available while this SP is transformed (slots 1, 2…).
 @export var skills: Array[SkillData] = []
+
+## Autres versions au choix. Chacune remplace la compétence de cette SP qui a le même skill_id.
+@export var variants: Array[SkillData] = []

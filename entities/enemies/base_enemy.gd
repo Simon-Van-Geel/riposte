@@ -134,8 +134,7 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	if not is_inside_tree():
 		return
-	for body: Node3D in aggro_zone.get_overlapping_bodies():
-		_on_aggro_zone_body_entered(body)
+	_look_for_player()
 
 
 func _exit_tree() -> void:
@@ -245,6 +244,12 @@ func _update_attack(delta: float) -> void:
 func _on_aggro_zone_body_entered(body: Node3D) -> void:
 	if _state == State.IDLE and body is PlayerController:
 		_lock_target(body as PlayerController)
+
+
+## Remarque un joueur déjà dans la zone.
+func _look_for_player() -> void:
+	for body: Node3D in aggro_zone.get_overlapping_bodies():
+		_on_aggro_zone_body_entered(body)
 
 
 func _lock_target(player: PlayerController) -> void:
@@ -485,7 +490,12 @@ func _update_down(delta: float) -> void:
 			anim_player.play(anim_death, -1.0, -_get_fall_speed(), true)
 		return
 	_attack_cooldown_left = maxf(_attack_cooldown_left, RISE_ATTACK_DELAY)
-	_state = State.CHASE
+	if is_in_combat():
+		_state = State.CHASE
+	else:
+		# Le joueur a pu entrer dans la zone pendant la chute.
+		_state = State.IDLE
+		_look_for_player()
 
 
 func _get_fall_speed() -> float:

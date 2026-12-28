@@ -8,6 +8,9 @@ const HUD_SCENE: String = "res://ui/hud.tscn"
 const SHEET_PATH: String = "CharacterSheet"
 const SAVE_FILE: String = "user://savegame.save"
 const BACKUP_FILE: String = "user://savegame.save.bak"
+const WARRIOR_CARD: String = "sp_guerrier"
+## Versions de départ du Guerrier qui ont une variante, dans l'ordre de la fiche.
+const BASE_NAMES: Array[String] = ["Riposte renforcée", "Exécution"]
 
 var _state: Node
 var _save: Node
@@ -30,6 +33,11 @@ func _run_tests() -> void:
 	_test_broken_save()
 	_test_interrupted_save()
 	_test_new_game()
+	_test_variants_round_trip()
+	_test_variants_restored_without_sp()
+	_test_old_save_without_variants()
+	_test_broken_variants()
+	_test_new_game_forgets_variants()
 	_test_multipliers()
 	await _test_strength_and_spirit()
 	await _test_agility_attack()
@@ -41,6 +49,13 @@ func _run_tests() -> void:
 	await _test_sheet_stays_closed()
 	await _test_sheet_spends_points()
 	await _test_sheet_saves_once()
+	await _test_sheet_hides_variants()
+	await _test_sheet_shows_variants()
+	await _test_sheet_chooses_variant()
+	await _test_sheet_variants_with_keyboard()
+	await _test_sheet_adapts_to_new_variants()
+	await _test_sheet_saves_variant_once()
+	await _test_hud_variant_name()
 	await _test_sheet_stops_combat()
 	await _test_sheet_stops_enemy_hit()
 	await _test_sheet_keeps_projectile()
@@ -310,6 +325,80 @@ func _test_new_game() -> void:
 	_check(_state.get(&"max_hp") == 100 and _hp() == 100, "une nouvelle partie repart à 100 PV")
 
 
+# ── Sauvegarde des variantes ─────────────────────────────
+
+func _test_variants_round_trip() -> void:
+	_new_game()
+	_sp_manager().call(&"unlock_sp", WARRIOR_CARD)
+	_sp_manager().call(&"toggle_sp", WARRIOR_CARD)
+	_choose_version(0, "onde_de_choc")
+	_choose_version(1, "sentence")
+	_save.call(&"save_game")
+	_choose_version(0, "")
+	_choose_version(1, "")
+	var names_at_activation: Array[Array] = []
+	var on_activated := func(_sp: Resource) -> void: names_at_activation.append(_chosen_names())
+	_sp_manager().connect(&"sp_activated", on_activated)
+	_save.call(&"load_game")
+	_sp_manager().disconnect(&"sp_activated", on_activated)
+	_check(_chosen_names() == ["Onde de choc", "Sentence"], "variantes rechargées (%s)" % [_chosen_names()])
+	_check(names_at_activation == [["Onde de choc", "Sentence"]],
+		"variantes rétablies avant d'activer la SP (%s)" % [names_at_activation])
+
+	_choose_version(0, "")
+	_save.call(&"save_game")
+	_choose_version(0, "onde_de_choc")
+	_save.call(&"load_game")
+	_check(_chosen_names() == ["Riposte renforcée", "Sentence"], "retour à la version de départ rechargé")
+	_new_game()
+
+
+func _test_variants_restored_without_sp() -> void:
+	_new_game()
+	_choose_version(1, "sentence")
+	_save.call(&"save_game")
+	_choose_version(1, "")
+	_save.call(&"load_game")
+	_check(_chosen_names() == ["Riposte renforcée", "Sentence"], "variantes rechargées même sans SP débloquée")
+	_new_game()
+
+
+func _test_old_save_without_variants() -> void:
+	_new_game()
+	_sp_manager().call(&"unlock_sp", WARRIOR_CARD)
+	_choose_version(0, "onde_de_choc")
+	_write_save(func(data: Dictionary) -> void: data["sp"].erase("variants"))
+	_check(_save.call(&"load_game"), "une ancienne partie sans variantes se charge")
+	_check(_chosen_names() == BASE_NAMES, "une ancienne partie garde les versions de départ (%s)" % [_chosen_names()])
+	_check(_sp_manager().call(&"is_sp_unlocked", WARRIOR_CARD), "une ancienne partie garde sa SP")
+	_new_game()
+
+
+func _test_broken_variants() -> void:
+	for raw: Variant in [null, 5, "abc", ["sentence"], {}, {"sp_guerrier/execution": 5, "sp_guerrier/riposte": ["x"]},
+			{"sp_guerrier/execution": "inconnue", "sp_guerrier/riposte": "sentence", "": "sentence", "a/b": {}}]:
+		_new_game()
+		_choose_version(1, "sentence")
+		_write_save(func(data: Dictionary) -> void: data["sp"]["variants"] = raw)
+		_check(_save.call(&"load_game") and _chosen_names() == BASE_NAMES,
+			"variantes impossibles ignorées : %s (%s)" % [raw, _chosen_names()])
+
+	_write_save(func(data: Dictionary) -> void:
+		data["sp"]["variants"] = {"sp_guerrier/riposte": 5, "sp_guerrier/execution": "sentence"}
+	)
+	_save.call(&"load_game")
+	_check(_chosen_names() == ["Riposte renforcée", "Sentence"], "un choix abîmé ne fait pas perdre les autres")
+	_new_game()
+
+
+func _test_new_game_forgets_variants() -> void:
+	_new_game()
+	_choose_version(0, "onde_de_choc")
+	_choose_version(1, "sentence")
+	_save.call(&"reset_save")
+	_check(_chosen_names() == BASE_NAMES, "une nouvelle partie oublie les variantes (%s)" % [_chosen_names()])
+
+
 # ── Affichage ────────────────────────────────────────────
 
 func _test_hud_xp_bar() -> void:
@@ -438,6 +527,172 @@ func _test_sheet_saves_once() -> void:
 	_check(_points(&"strength") == 5, "points de la fiche rechargés")
 
 
+# ── Fiche personnage : variantes ─────────────────────────
+
+func _test_sheet_hides_variants() -> void:
+	var hud: Node = await _spawn_hud()
+	var sheet: CanvasLayer = hud.get_node(SHEET_PATH)
+	await _press(KEY_C)
+	_check(not _is_variants_panel_visible(sheet), "pas de variantes sans SP")
+	await _press(KEY_C)
+	_sp_manager().call(&"unlock_sp", "sp_mage")
+	await _press(KEY_C)
+	_check(not _is_variants_panel_visible(sheet), "pas de variantes avec le Mage")
+	await _press(KEY_C)
+	_sp_manager().call(&"unlock_sp", WARRIOR_CARD)
+	_sp_manager().call(&"cycle_selected_sp")
+	await _press(KEY_C)
+	_check(_is_variants_panel_visible(sheet), "variantes montrées dès que le Guerrier est choisi, même inactif")
+	await _press(KEY_C)
+	_sp_manager().call(&"cycle_selected_sp")
+	await _press(KEY_C)
+	_check(not _is_variants_panel_visible(sheet), "variantes cachées de retour sur le Mage")
+	await _press(KEY_C)
+	_new_game()
+
+
+func _test_sheet_shows_variants() -> void:
+	var sheet: CanvasLayer = await _open_warrior_sheet()
+	_check(_variant_rows(sheet).size() == 2, "une ligne par compétence qui a des variantes")
+	_check(_row_text(sheet, 0, "KeyLabel") == "Espace" and _row_text(sheet, 1, "KeyLabel") == "1",
+		"touche de chaque compétence")
+	_check(_version_names(sheet, 0) == ["Riposte renforcée", "Onde de choc"], "versions de la Riposte (%s)" % [_version_names(sheet, 0)])
+	_check(_version_names(sheet, 1) == ["Exécution", "Sentence"], "versions de l'Exécution (%s)" % [_version_names(sheet, 1)])
+	_check(_marked_names(sheet) == [["Riposte renforcée"], ["Exécution"]], "versions de départ marquées (%s)" % [_marked_names(sheet)])
+	_check_descriptions(sheet, ["skill_riposte_renforcee", "skill_execution"])
+	await _press(KEY_C)
+
+	_choose_version(1, "sentence")
+	await _press(KEY_C)
+	_check(_variant_rows(sheet).size() == 2, "pas de ligne en double à la réouverture")
+	_check(_marked_names(sheet) == [["Riposte renforcée"], ["Sentence"]], "la fiche s'ouvre sur les versions choisies")
+	_check_descriptions(sheet, ["skill_riposte_renforcee", "skill_sentence"])
+	await _press(KEY_C)
+	_new_game()
+
+
+func _test_sheet_chooses_variant() -> void:
+	var sheet: CanvasLayer = await _open_warrior_sheet()
+	await _click_version(sheet, 0, 1)
+	_check(_chosen_names() == ["Onde de choc", "Exécution"], "un clic choisit aussitôt (%s)" % [_chosen_names()])
+	_check(_marked_names(sheet) == [["Onde de choc"], ["Exécution"]], "la marque suit le choix (%s)" % [_marked_names(sheet)])
+	_check_descriptions(sheet, ["skill_onde_de_choc", "skill_execution"])
+	await _click_version(sheet, 0, 1)
+	_check(_marked_names(sheet) == [["Onde de choc"], ["Exécution"]], "recliquer sur la version choisie la garde marquée")
+	await _click_version(sheet, 1, 1)
+	_check(_chosen_names() == ["Onde de choc", "Sentence"], "chaque compétence a son choix")
+	await _click_version(sheet, 0, 0)
+	_check(_chosen_names() == ["Riposte renforcée", "Sentence"], "retour à la version de départ")
+	_check(_marked_names(sheet) == [["Riposte renforcée"], ["Sentence"]], "la marque revient sur la version de départ")
+	_check_descriptions(sheet, ["skill_riposte_renforcee", "skill_sentence"])
+	await _press(KEY_C)
+	_new_game()
+
+
+func _test_sheet_variants_with_keyboard() -> void:
+	var sheet: CanvasLayer = await _open_warrior_sheet()
+	for has_points: bool in [false, true]:
+		if has_points:
+			_state.call(&"add_xp", 300)
+		await _press(KEY_C)
+		await _press(KEY_C)
+		(_sheet_node(sheet, "StrengthButton") as Button).grab_focus()
+		var visited: Array[Node] = []
+		for i: int in 8:
+			await _press(KEY_DOWN)
+			visited.append(root.gui_get_focus_owner())
+		var rows: Array[Node] = _variant_rows(sheet)
+		for i: int in rows.size():
+			_check(visited.any(func(node: Node) -> bool: return rows[i].is_ancestor_of(node)),
+				"les flèches atteignent la ligne %d (%s)" % [i + 1, visited])
+		_check((_sheet_node(sheet, "Buttons") as Node).is_ancestor_of(visited.back()), "puis les boutons du bas")
+
+	var version: Button = _version_buttons(sheet, 0)[0]
+	version.grab_focus()
+	await _press(KEY_RIGHT)
+	await _press(KEY_ENTER)
+	_check(_chosen_names() == ["Onde de choc", "Exécution"], "Entrée choisit la version sélectionnée (%s)" % [_chosen_names()])
+	_check(root.gui_get_focus_owner() == _version_buttons(sheet, 0)[1], "la sélection au clavier reste sur la version choisie")
+	await _press(KEY_C)
+	_new_game()
+
+
+## Une variante de plus dans les données suffit, y compris pour une compétence qui n'en avait pas.
+func _test_sheet_adapts_to_new_variants() -> void:
+	var variants: Array = _get_warrior().get(&"variants")
+	var added: Array[Resource] = []
+	for skill_id: String in ["coup_bouclier", "riposte", "lancer_bouclier"]:
+		var variant: Resource = load("res://data/skills/skill_sentence.tres").duplicate()
+		variant.set(&"skill_id", skill_id)
+		variant.set(&"variant_id", "essai")
+		variant.set(&"skill_name", "Essai")
+		variants.append(variant)
+		added.append(variant)
+	var sheet: CanvasLayer = await _open_warrior_sheet()
+	_check(_variant_rows(sheet).size() == 4 and _row_text(sheet, 2, "KeyLabel") == "2", "une ligne pour le Coup de bouclier")
+	_check(_version_names(sheet, 0) == ["Riposte renforcée", "Onde de choc", "Essai"], "un bouton par version (%s)" % [_version_names(sheet, 0)])
+	await process_frame
+	var panel: Control = sheet.get_node("Backdrop/MenuPanel")
+	# Sans affichage, l'écran de test est plus haut que celui du jeu.
+	var screen_height: int = ProjectSettings.get_setting("display/window/size/viewport_height")
+	_check(panel.size.y <= screen_height, "la fiche tient à l'écran avec quatre lignes (%d sur %d)" % [panel.size.y, screen_height])
+	(_version_buttons(sheet, 1)[0] as Button).grab_focus()
+	for row: int in [2, 3]:
+		await _press(KEY_DOWN)
+		await process_frame
+		_check(_variant_rows(sheet)[row].is_ancestor_of(root.gui_get_focus_owner()), "les flèches atteignent la ligne %d" % (row + 1))
+		_check(_is_row_shown(sheet, row), "la ligne sélectionnée est visible en entier")
+	(_version_buttons(sheet, 0)[0] as Button).grab_focus()
+	await _click_version(sheet, 2, 1, 4.0)
+	_check(_marked_names(sheet)[2] == ["Essai"], "la nouvelle variante se choisit, même à moitié cachée")
+	_check(_is_row_shown(sheet, 2), "et sa ligne se montre en entier")
+	await _press(KEY_C)
+	_new_game()
+	for variant: Resource in added:
+		variants.erase(variant)
+
+
+func _test_sheet_saves_variant_once() -> void:
+	var sheet: CanvasLayer = await _open_warrior_sheet()
+	var saves: Array[int] = [0]
+	var on_saved := func() -> void: saves[0] += 1
+	_save.connect(&"game_saved", on_saved)
+	await _click_version(sheet, 0, 0)
+	await _press(KEY_C)
+	_check(saves[0] == 0, "choisir la version déjà choisie ne sauvegarde pas")
+	await _press(KEY_C)
+	await _click_version(sheet, 0, 1)
+	await _click_version(sheet, 1, 1)
+	_check(saves[0] == 0, "aucune sauvegarde fiche ouverte")
+	await _press(KEY_ESCAPE)
+	_check(saves[0] == 1, "fermer après deux choix sauvegarde une seule fois (%d)" % saves[0])
+	await _press(KEY_C)
+	await _press(KEY_C)
+	_check(saves[0] == 1, "rouvrir et fermer ne sauvegarde pas de nouveau")
+	_save.disconnect(&"game_saved", on_saved)
+	_choose_version(0, "")
+	_save.call(&"load_game")
+	_check(_chosen_names() == ["Onde de choc", "Sentence"], "variantes de la fiche rechargées")
+	_new_game()
+
+
+func _test_hud_variant_name() -> void:
+	var sheet: CanvasLayer = await _open_warrior_sheet()
+	_sp_manager().call(&"toggle_sp", WARRIOR_CARD)
+	_check(_skill_bar_names(sheet) == ["Riposte renforcée", "Exécution", "Coup de bouclier", "Lancer de bouclier"],
+		"barre avec les versions de départ (%s)" % [_skill_bar_names(sheet)])
+	await _click_version(sheet, 0, 1)
+	await _click_version(sheet, 1, 1)
+	_check(_skill_bar_names(sheet).slice(0, 2) == ["Onde de choc", "Sentence"], "la barre suit le choix (%s)" % [_skill_bar_names(sheet)])
+	await _press(KEY_C)
+	_choose_version(0, "")
+	_check(_skill_bar_names(sheet)[0] == "Riposte renforcée", "la barre revient à la version de départ")
+	_save.call(&"load_game")
+	_check(_skill_bar_names(sheet).slice(0, 2) == ["Onde de choc", "Sentence"],
+		"la barre suit le choix au chargement (%s)" % [_skill_bar_names(sheet)])
+	_new_game()
+
+
 func _test_sheet_stops_combat() -> void:
 	var hud: Node = await _spawn_hud()
 	var player: Node3D = get_first_node_in_group(&"player")
@@ -503,6 +758,102 @@ func _sheet_node(sheet: Node, node_name: String) -> Node:
 
 func _sheet_text(sheet: Node, node_name: String) -> String:
 	return (_sheet_node(sheet, node_name) as Label).text
+
+
+## Fiche ouverte avec le Guerrier débloqué, sans l'activer.
+func _open_warrior_sheet() -> CanvasLayer:
+	var hud: Node = await _spawn_hud()
+	_sp_manager().call(&"unlock_sp", WARRIOR_CARD)
+	await _press(KEY_C)
+	return hud.get_node(SHEET_PATH)
+
+
+func _is_variants_panel_visible(sheet: Node) -> bool:
+	return (_sheet_node(sheet, "VariantsPanel") as Control).is_visible_in_tree()
+
+
+func _variant_rows(sheet: Node) -> Array[Node]:
+	return _sheet_node(sheet, "VariantRows").get_children()
+
+
+func _row_text(sheet: Node, row: int, label_name: String) -> String:
+	return _sheet_text(_variant_rows(sheet)[row], label_name)
+
+
+## Boutons d'une ligne, la version de départ en premier.
+func _version_buttons(sheet: Node, row: int) -> Array[Node]:
+	return _variant_rows(sheet)[row].find_children("*", "Button", true, false)
+
+
+func _version_names(sheet: Node, row: int) -> Array:
+	return _version_buttons(sheet, row).map(func(button: Button) -> String: return button.text)
+
+
+## Versions marquées comme choisies, ligne par ligne.
+func _marked_names(sheet: Node) -> Array:
+	var result: Array = []
+	for row: int in _variant_rows(sheet).size():
+		var marked: Array[Node] = _version_buttons(sheet, row).filter(func(button: Button) -> bool: return button.button_pressed)
+		result.append(marked.map(func(button: Button) -> String: return button.text))
+	return result
+
+
+func _check_descriptions(sheet: Node, skill_files: Array[String]) -> void:
+	for row: int in skill_files.size():
+		var expected: String = load("res://data/skills/%s.tres" % skill_files[row]).get(&"description")
+		_check(not expected.is_empty() and _row_text(sheet, row, "DescriptionLabel") == expected,
+			"description de %s (%s)" % [skill_files[row], _row_text(sheet, row, "DescriptionLabel")])
+
+
+## Vrai si la liste des variantes a défilé jusqu'à cette ligne.
+func _is_row_shown(sheet: Node, row: int) -> bool:
+	var list: Control = _sheet_node(sheet, "VariantsScroll")
+	return list.get_global_rect().grow(0.5).encloses((_variant_rows(sheet)[row] as Control).get_global_rect())
+
+
+## Un vrai clic sur une version de la fiche, au centre ou à [param from_top] pixels de son bord haut.
+func _click_version(sheet: Node, row: int, version: int, from_top: float = -1.0) -> void:
+	# Les lignes prennent leur place à l'image suivante.
+	await process_frame
+	var area: Rect2 = (_version_buttons(sheet, row)[version] as Button).get_global_rect()
+	var point: Vector2 = area.get_center()
+	if from_top >= 0.0:
+		point.y = area.position.y + from_top
+	for is_down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = is_down
+		event.position = root.get_final_transform() * point
+		event.global_position = event.position
+		root.push_input(event)
+	await process_frame
+
+
+func _skill_bar_names(sheet: Node) -> Array:
+	return sheet.get_parent().get_node("RootControl/SkillBar").get_children().map(
+		func(slot: Node) -> String: return (slot.get_node("VBox/NameLabel") as Label).text)
+
+
+func _sp_manager() -> Node:
+	return root.get_node("SPManager")
+
+
+func _get_warrior() -> Resource:
+	return _sp_manager().call(&"get_sp", WARRIOR_CARD)
+
+
+## Compétences du Guerrier qui ont des variantes, dans leur version de départ.
+func _varied_skills() -> Array:
+	return _sp_manager().call(&"get_skills_with_variants", _get_warrior())
+
+
+func _choose_version(row: int, variant_id: String) -> void:
+	_sp_manager().call(&"choose_variant", _get_warrior(), _varied_skills()[row], variant_id)
+
+
+func _chosen_names() -> Array:
+	return _varied_skills().map(func(skill: Resource) -> String:
+		return _sp_manager().call(&"get_chosen_skill", _get_warrior(), skill).get(&"skill_name"))
 
 
 func _new_game() -> void:
