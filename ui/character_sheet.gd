@@ -119,6 +119,8 @@ func _build_variant_rows() -> void:
 	if skills.is_empty():
 		return
 	_variants_title.text = "Variantes : %s" % sp.sp_name
+	# Sinon, elle se rouvre où elle avait défilé, et les flèches sautent les premières lignes.
+	_variants_scroll.scroll_vertical = 0
 	for skill: SkillData in skills:
 		var row := VariantRow.new()
 		_variant_rows.add_child(row)

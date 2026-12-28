@@ -10,7 +10,7 @@ const SAVE_FILE: String = "user://savegame.save"
 const BACKUP_FILE: String = "user://savegame.save.bak"
 const WARRIOR_CARD: String = "sp_guerrier"
 ## Versions de départ du Guerrier qui ont une variante, dans l'ordre de la fiche.
-const BASE_NAMES: Array[String] = ["Riposte renforcée", "Exécution"]
+const BASE_NAMES: Array[String] = ["Riposte renforcée", "Exécution", "Coup de bouclier", "Lancer de bouclier"]
 
 var _state: Node
 var _save: Node
@@ -341,15 +341,15 @@ func _test_variants_round_trip() -> void:
 	_sp_manager().connect(&"sp_activated", on_activated)
 	_save.call(&"load_game")
 	_sp_manager().disconnect(&"sp_activated", on_activated)
-	_check(_chosen_names() == ["Onde de choc", "Sentence"], "variantes rechargées (%s)" % [_chosen_names()])
-	_check(names_at_activation == [["Onde de choc", "Sentence"]],
+	_check(_chosen_names() == _names("Onde de choc", "Sentence"), "variantes rechargées (%s)" % [_chosen_names()])
+	_check(names_at_activation == [_names("Onde de choc", "Sentence")],
 		"variantes rétablies avant d'activer la SP (%s)" % [names_at_activation])
 
 	_choose_version(0, "")
 	_save.call(&"save_game")
 	_choose_version(0, "onde_de_choc")
 	_save.call(&"load_game")
-	_check(_chosen_names() == ["Riposte renforcée", "Sentence"], "retour à la version de départ rechargé")
+	_check(_chosen_names() == _names("Riposte renforcée", "Sentence"), "retour à la version de départ rechargé")
 	_new_game()
 
 
@@ -359,7 +359,7 @@ func _test_variants_restored_without_sp() -> void:
 	_save.call(&"save_game")
 	_choose_version(1, "")
 	_save.call(&"load_game")
-	_check(_chosen_names() == ["Riposte renforcée", "Sentence"], "variantes rechargées même sans SP débloquée")
+	_check(_chosen_names() == _names("Riposte renforcée", "Sentence"), "variantes rechargées même sans SP débloquée")
 	_new_game()
 
 
@@ -387,7 +387,7 @@ func _test_broken_variants() -> void:
 		data["sp"]["variants"] = {"sp_guerrier/riposte": 5, "sp_guerrier/execution": "sentence"}
 	)
 	_save.call(&"load_game")
-	_check(_chosen_names() == ["Riposte renforcée", "Sentence"], "un choix abîmé ne fait pas perdre les autres")
+	_check(_chosen_names() == _names("Riposte renforcée", "Sentence"), "un choix abîmé ne fait pas perdre les autres")
 	_new_game()
 
 
@@ -553,19 +553,21 @@ func _test_sheet_hides_variants() -> void:
 
 func _test_sheet_shows_variants() -> void:
 	var sheet: CanvasLayer = await _open_warrior_sheet()
-	_check(_variant_rows(sheet).size() == 2, "une ligne par compétence qui a des variantes")
+	_check(_variant_rows(sheet).size() == 4, "une ligne par compétence qui a des variantes")
 	_check(_row_text(sheet, 0, "KeyLabel") == "Espace" and _row_text(sheet, 1, "KeyLabel") == "1",
 		"touche de chaque compétence")
 	_check(_version_names(sheet, 0) == ["Riposte renforcée", "Onde de choc"], "versions de la Riposte (%s)" % [_version_names(sheet, 0)])
 	_check(_version_names(sheet, 1) == ["Exécution", "Sentence"], "versions de l'Exécution (%s)" % [_version_names(sheet, 1)])
-	_check(_marked_names(sheet) == [["Riposte renforcée"], ["Exécution"]], "versions de départ marquées (%s)" % [_marked_names(sheet)])
-	_check_descriptions(sheet, ["skill_riposte_renforcee", "skill_execution"])
+	_check(_version_names(sheet, 2) == ["Coup de bouclier", "Percée"], "versions du Coup de bouclier (%s)" % [_version_names(sheet, 2)])
+	_check(_version_names(sheet, 3) == ["Lancer de bouclier", "Rappel"], "versions du Lancer de bouclier (%s)" % [_version_names(sheet, 3)])
+	_check(_marked_names(sheet) == _marks("Riposte renforcée", "Exécution"), "versions de départ marquées (%s)" % [_marked_names(sheet)])
+	_check_descriptions(sheet, ["skill_riposte_renforcee", "skill_execution", "skill_coup_bouclier", "skill_lancer_bouclier"])
 	await _press(KEY_C)
 
 	_choose_version(1, "sentence")
 	await _press(KEY_C)
-	_check(_variant_rows(sheet).size() == 2, "pas de ligne en double à la réouverture")
-	_check(_marked_names(sheet) == [["Riposte renforcée"], ["Sentence"]], "la fiche s'ouvre sur les versions choisies")
+	_check(_variant_rows(sheet).size() == 4, "pas de ligne en double à la réouverture")
+	_check(_marked_names(sheet) == _marks("Riposte renforcée", "Sentence"), "la fiche s'ouvre sur les versions choisies")
 	_check_descriptions(sheet, ["skill_riposte_renforcee", "skill_sentence"])
 	await _press(KEY_C)
 	_new_game()
@@ -574,16 +576,16 @@ func _test_sheet_shows_variants() -> void:
 func _test_sheet_chooses_variant() -> void:
 	var sheet: CanvasLayer = await _open_warrior_sheet()
 	await _click_version(sheet, 0, 1)
-	_check(_chosen_names() == ["Onde de choc", "Exécution"], "un clic choisit aussitôt (%s)" % [_chosen_names()])
-	_check(_marked_names(sheet) == [["Onde de choc"], ["Exécution"]], "la marque suit le choix (%s)" % [_marked_names(sheet)])
+	_check(_chosen_names() == _names("Onde de choc", "Exécution"), "un clic choisit aussitôt (%s)" % [_chosen_names()])
+	_check(_marked_names(sheet) == _marks("Onde de choc", "Exécution"), "la marque suit le choix (%s)" % [_marked_names(sheet)])
 	_check_descriptions(sheet, ["skill_onde_de_choc", "skill_execution"])
 	await _click_version(sheet, 0, 1)
-	_check(_marked_names(sheet) == [["Onde de choc"], ["Exécution"]], "recliquer sur la version choisie la garde marquée")
+	_check(_marked_names(sheet) == _marks("Onde de choc", "Exécution"), "recliquer sur la version choisie la garde marquée")
 	await _click_version(sheet, 1, 1)
-	_check(_chosen_names() == ["Onde de choc", "Sentence"], "chaque compétence a son choix")
+	_check(_chosen_names() == _names("Onde de choc", "Sentence"), "chaque compétence a son choix")
 	await _click_version(sheet, 0, 0)
-	_check(_chosen_names() == ["Riposte renforcée", "Sentence"], "retour à la version de départ")
-	_check(_marked_names(sheet) == [["Riposte renforcée"], ["Sentence"]], "la marque revient sur la version de départ")
+	_check(_chosen_names() == _names("Riposte renforcée", "Sentence"), "retour à la version de départ")
+	_check(_marked_names(sheet) == _marks("Riposte renforcée", "Sentence"), "la marque revient sur la version de départ")
 	_check_descriptions(sheet, ["skill_riposte_renforcee", "skill_sentence"])
 	await _press(KEY_C)
 	_new_game()
@@ -602,6 +604,7 @@ func _test_sheet_variants_with_keyboard() -> void:
 			await _press(KEY_DOWN)
 			visited.append(root.gui_get_focus_owner())
 		var rows: Array[Node] = _variant_rows(sheet)
+		_check(rows.size() == 4, "quatre lignes à parcourir")
 		for i: int in rows.size():
 			_check(visited.any(func(node: Node) -> bool: return rows[i].is_ancestor_of(node)),
 				"les flèches atteignent la ligne %d (%s)" % [i + 1, visited])
@@ -611,24 +614,28 @@ func _test_sheet_variants_with_keyboard() -> void:
 	version.grab_focus()
 	await _press(KEY_RIGHT)
 	await _press(KEY_ENTER)
-	_check(_chosen_names() == ["Onde de choc", "Exécution"], "Entrée choisit la version sélectionnée (%s)" % [_chosen_names()])
+	_check(_chosen_names() == _names("Onde de choc", "Exécution"), "Entrée choisit la version sélectionnée (%s)" % [_chosen_names()])
 	_check(root.gui_get_focus_owner() == _version_buttons(sheet, 0)[1], "la sélection au clavier reste sur la version choisie")
 	await _press(KEY_C)
 	_new_game()
 
 
-## Une variante de plus dans les données suffit, y compris pour une compétence qui n'en avait pas.
+## Une variante de plus ou de moins dans les données suffit.
 func _test_sheet_adapts_to_new_variants() -> void:
 	var variants: Array = _get_warrior().get(&"variants")
-	var added: Array[Resource] = []
+	var original: Array = variants.duplicate()
+	variants.assign(original.filter(func(variant: Resource) -> bool: return variant.get(&"variant_id") != "percee"))
+	var sheet: CanvasLayer = await _open_warrior_sheet()
+	_check(_variant_rows(sheet).size() == 3 and _row_text(sheet, 2, "KeyLabel") == "3", "pas de ligne sans variante")
+	await _press(KEY_C)
+	variants.assign(original)
 	for skill_id: String in ["coup_bouclier", "riposte", "lancer_bouclier"]:
 		var variant: Resource = load("res://data/skills/skill_sentence.tres").duplicate()
 		variant.set(&"skill_id", skill_id)
 		variant.set(&"variant_id", "essai")
 		variant.set(&"skill_name", "Essai")
 		variants.append(variant)
-		added.append(variant)
-	var sheet: CanvasLayer = await _open_warrior_sheet()
+	await _press(KEY_C)
 	_check(_variant_rows(sheet).size() == 4 and _row_text(sheet, 2, "KeyLabel") == "2", "une ligne pour le Coup de bouclier")
 	_check(_version_names(sheet, 0) == ["Riposte renforcée", "Onde de choc", "Essai"], "un bouton par version (%s)" % [_version_names(sheet, 0)])
 	await process_frame
@@ -643,13 +650,12 @@ func _test_sheet_adapts_to_new_variants() -> void:
 		_check(_variant_rows(sheet)[row].is_ancestor_of(root.gui_get_focus_owner()), "les flèches atteignent la ligne %d" % (row + 1))
 		_check(_is_row_shown(sheet, row), "la ligne sélectionnée est visible en entier")
 	(_version_buttons(sheet, 0)[0] as Button).grab_focus()
-	await _click_version(sheet, 2, 1, 4.0)
+	await _click_version(sheet, 2, 2, 4.0)
 	_check(_marked_names(sheet)[2] == ["Essai"], "la nouvelle variante se choisit, même à moitié cachée")
 	_check(_is_row_shown(sheet, 2), "et sa ligne se montre en entier")
 	await _press(KEY_C)
 	_new_game()
-	for variant: Resource in added:
-		variants.erase(variant)
+	variants.assign(original)
 
 
 func _test_sheet_saves_variant_once() -> void:
@@ -672,7 +678,7 @@ func _test_sheet_saves_variant_once() -> void:
 	_save.disconnect(&"game_saved", on_saved)
 	_choose_version(0, "")
 	_save.call(&"load_game")
-	_check(_chosen_names() == ["Onde de choc", "Sentence"], "variantes de la fiche rechargées")
+	_check(_chosen_names() == _names("Onde de choc", "Sentence"), "variantes de la fiche rechargées")
 	_new_game()
 
 
@@ -854,6 +860,16 @@ func _choose_version(row: int, variant_id: String) -> void:
 func _chosen_names() -> Array:
 	return _varied_skills().map(func(skill: Resource) -> String:
 		return _sp_manager().call(&"get_chosen_skill", _get_warrior(), skill).get(&"skill_name"))
+
+
+## Noms attendus quand les compétences de bouclier gardent leur version de départ.
+func _names(riposte: String, execution: String) -> Array:
+	return [riposte, execution] + BASE_NAMES.slice(2)
+
+
+## Les mêmes, comme les renvoie [method _marked_names].
+func _marks(riposte: String, execution: String) -> Array:
+	return _names(riposte, execution).map(func(version: String) -> Array: return [version])
 
 
 func _new_game() -> void:
