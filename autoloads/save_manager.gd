@@ -252,6 +252,7 @@ func reset_save() -> void:
 	SPManager.unlocked_sps.clear()
 	SPManager.unannounced_sps.clear()
 	SPManager.selected_sp_index = 0
+	SPManager.restore_variant_choices({})
 	SPManager.selected_sp_changed.emit(null)
 
 	QuestManager.clear_all_quests()
@@ -370,6 +371,7 @@ func _serialize_sps() -> Dictionary:
 		"selected_sp_index": SPManager.selected_sp_index,
 		"selected_sp_id": selected_sp_id,
 		"active_sp_id": active_sp_id,
+		"variants": SPManager.get_variant_choices(),
 	}
 
 
@@ -547,6 +549,7 @@ func _restore_sps(sp_data: Dictionary) -> void:
 
 	SPManager.unlocked_sps.clear()
 	SPManager.unannounced_sps.clear()
+	SPManager.restore_variant_choices(_read_variant_choices(sp_data.get("variants", {})))
 
 	var raw_unlocked: Variant = sp_data.get("unlocked_sps", [])
 	if raw_unlocked is Array:
@@ -592,6 +595,17 @@ func _restore_sps(sp_data: Dictionary) -> void:
 	var active_sp_id: String = _as_string(sp_data.get("active_sp_id", ""))
 	if SPManager.is_sp_unlocked(active_sp_id):
 		SPManager.toggle_sp(active_sp_id)
+
+
+## Une ancienne partie n'a pas ce champ : elle garde les versions de départ.
+func _read_variant_choices(raw_choices: Variant) -> Dictionary[String, String]:
+	var choices: Dictionary[String, String] = {}
+	if raw_choices is Dictionary:
+		for key: Variant in raw_choices as Dictionary:
+			var variant_id: String = _as_string((raw_choices as Dictionary)[key])
+			if not variant_id.is_empty():
+				choices[_as_string(key)] = variant_id
+	return choices
 
 
 # ── Resolution & utility helpers ─────────────────────────

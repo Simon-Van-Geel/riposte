@@ -1,4 +1,5 @@
-## Fiche personnage : niveau, expérience et points à répartir. La touche C l'ouvre et la ferme.
+## Fiche personnage : niveau, expérience, points à répartir et variantes de la SP choisie.
+## La touche C l'ouvre et la ferme.
 class_name CharacterSheet
 extends CanvasLayer
 
@@ -11,6 +12,10 @@ var _has_changes: bool = false
 @onready var _level_label: Label = %LevelLabel
 @onready var _xp_label: Label = %XPLabel
 @onready var _points_label: Label = %PointsLabel
+@onready var _variants_panel: Control = %VariantsPanel
+@onready var _variants_title: Label = %VariantsTitle
+@onready var _variants_scroll: ScrollContainer = %VariantsScroll
+@onready var _variant_rows: VBoxContainer = %VariantRows
 @onready var _reset_button: Button = %ResetButton
 @onready var _close_button: Button = %CloseButton
 @onready var _value_labels: Dictionary[StringName, Label] = {
@@ -63,11 +68,12 @@ func open() -> void:
 	get_tree().paused = true
 	_has_changes = false
 	visible = true
+	_build_variant_rows()
 	_refresh()
 	_focus_available_button()
 
 
-## Ferme la fiche, relance le jeu et sauvegarde si des points ont bougé.
+## Ferme la fiche, relance le jeu et sauvegarde si des points ou une variante ont changé.
 func close() -> void:
 	if not visible:
 		return
@@ -100,6 +106,30 @@ func _on_points_changed() -> void:
 	AudioManager.play_sfx("ui_click")
 	_refresh()
 	_focus_available_button()
+
+
+## Une ligne par compétence de la SP choisie qui a des variantes.
+func _build_variant_rows() -> void:
+	for row: Node in _variant_rows.get_children():
+		_variant_rows.remove_child(row)
+		row.queue_free()
+	var sp: SPData = SPManager.get_selected_sp()
+	var skills: Array[SkillData] = SPManager.get_skills_with_variants(sp)
+	_variants_panel.visible = not skills.is_empty()
+	if skills.is_empty():
+		return
+	_variants_title.text = "Variantes : %s" % sp.sp_name
+	for skill: SkillData in skills:
+		var row := VariantRow.new()
+		_variant_rows.add_child(row)
+		row.setup(sp, skill)
+		row.version_chosen.connect(_on_version_chosen)
+		row.focused.connect(_variants_scroll.ensure_control_visible.bind(row))
+
+
+func _on_version_chosen() -> void:
+	_has_changes = true
+	AudioManager.play_sfx("ui_click")
 
 
 func _refresh() -> void:

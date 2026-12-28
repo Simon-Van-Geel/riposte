@@ -79,6 +79,7 @@ func _ready() -> void:
 	SPManager.sp_gained.connect(_announce_new_sps)
 	SPManager.sp_toggled.connect(_on_sp_toggled)
 	SPManager.selected_sp_changed.connect(_on_selected_sp_changed)
+	SPManager.variants_changed.connect(_refresh_skill_bar)
 	InventoryManager.resource_changed.connect(_on_resource_changed)
 	InventoryManager.equipped_weapon_changed.connect(_on_weapon_changed)
 	PlayerState.armor_upgraded.connect(_on_armor_upgraded)
