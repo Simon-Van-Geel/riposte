@@ -69,6 +69,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Une coupure pendant la sauvegarde ne fait plus perdre la partie : la sauvegarde précédente est gardée et reprise si la dernière est illisible.
 - Un ennemi en train de frapper ne touche plus le joueur pendant la pause.
 - Le projectile du Mage ne disparaît plus pendant la pause.
+- L'erreur `Parameter "material" is null` ne remplit plus les journaux quand une épée est détruite pendant un flash ou avec une spécialisation active.
 
 ## [0.1] - 2026-12-19
 
