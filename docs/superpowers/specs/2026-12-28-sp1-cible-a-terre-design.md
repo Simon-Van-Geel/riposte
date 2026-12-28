@@ -38,4 +38,4 @@ Les versions de départ du Coup de bouclier et du Lancer doivent aussi se servir
 
 ## Premier essai
 
-Acharnement, Palet et Enclume, en version jetable, pour juger si elles se jouent vraiment autrement. Otage est la plus difficile, à cause des animations.
+Acharnement, Palet et Enclume, en version jetable sur la branche locale `essai/sp1-cible-a-terre`, pour juger si elles se jouent vraiment autrement. Otage est la plus difficile, à cause des animations.
