@@ -8,7 +8,7 @@
 [ext_resource type="Animation" uid="uid://cj2sb5qqoe0nr" path="res://assets/models/players/anims/Idle_A.res" id="6_idle"]
 [ext_resource type="Animation" uid="uid://g5m1ophyexdx" path="res://assets/models/players/anims/Running_A.res" id="7_run"]
 [ext_resource type="Animation" path="res://assets/models/players/anims/Melee_1H_Attack_Chop.res" id="8_melee"]
-[ext_resource type="Animation" path="res://assets/models/players/anims/Use_Item.res" id="9_cast"]
+[ext_resource type="Animation" path="res://assets/models/players/anims/Spellcast_Shoot.res" id="9_cast"]
 [ext_resource type="Animation" path="res://assets/models/players/anims/Hit_A.res" id="10_hit"]
 [ext_resource type="Script" path="res://combat/held_sword.gd" id="20_sword"]
 [ext_resource type="Animation" path="res://assets/models/players/anims/Death_A.res" id="11_death"]
@@ -43,6 +43,7 @@ enemy_id = "skeleton_lord"
 anim_idle = &"Idle_A"
 anim_move = &"Running_A"
 anim_attack = &"1H_Melee_Attack_Chop"
+anim_attack_speed = 0.375
 anim_hit = &"Hit_A"
 anim_death = &"Death_A"
 max_hp = 2160

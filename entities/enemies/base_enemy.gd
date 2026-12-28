@@ -507,6 +507,7 @@ func _on_died() -> void:
 	var was_down: bool = is_down()
 	_state = State.DEAD
 	_cancel_attack()
+	AudioManager.play_sfx("enemy_death")
 	QuestManager.notify_enemy_killed(enemy_id)
 	_grant_rewards()
 

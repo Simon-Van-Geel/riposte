@@ -1,0 +1,13 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/world/footstep_000.ogg" id="1_step"]
+[ext_resource type="AudioStream" path="res://assets/audio/world/footstep_001.ogg" id="2_step"]
+[ext_resource type="AudioStream" path="res://assets/audio/world/footstep_002.ogg" id="3_step"]
+[ext_resource type="AudioStream" path="res://assets/audio/world/footstep_003.ogg" id="4_step"]
+
+[resource]
+streams_count = 4
+stream_0/stream = ExtResource("1_step")
+stream_1/stream = ExtResource("2_step")
+stream_2/stream = ExtResource("3_step")
+stream_3/stream = ExtResource("4_step")

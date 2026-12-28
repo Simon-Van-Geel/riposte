@@ -40,8 +40,8 @@ Analyse du code faite le 22/12/2026. Conclusion : garder cette base, ne pas repa
 
 ### Petits travaux en attente
 
-- Animation de sort du mage.
-- Sons de pas et de mort.
+- Son de la mort du joueur : l'emplacement `player_death` existe, mais il est vide.
+- Bruits de pas et son de mort des ennemis : choisis sans pouvoir les écouter, à valider à l'oreille.
 
 ### Défauts connus
 
@@ -102,6 +102,7 @@ Les gestionnaires communiquent par signaux. Leur ordre de chargement compte : vo
 | Réglages de volume des deux menus | `ui/audio_settings_panel.gd` |
 | Message « étage débloqué » | `ui/floor_unlock_banner.gd` |
 | Sauvegarde et reprise des anciennes parties | `autoloads/save_manager.gd` |
+| Bruits de pas du joueur | `_update_footsteps()` et `footstep_moments` dans `entities/player/player.gd`, sons dans `data/footsteps.tres` |
 | Sons et musiques | `autoloads/audio_manager.gd`, `data/audio_library.tres` |
 | Tests | `tools/check_project.gd`, `tools/test_combat.gd`, `tools/test_progression.gd`, `tools/test_assassin.gd`, `tools/test_skills.gd`, `tools/test_world.gd`, `tools/test_enemies.gd`, `tools/test_riposte.gd`, `tools/test_warrior_sp.gd`, `tools/test_selection.gd` |
 

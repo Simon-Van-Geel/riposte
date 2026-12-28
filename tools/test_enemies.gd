@@ -72,9 +72,12 @@ func _run_tests() -> void:
 	for scene_path: String in BOSSES:
 		await _test_boss_bar_and_music(scene_path)
 	await _test_no_loot()
+	await _test_death_sound()
 	await _test_brute_slam_radius()
 	await _test_mage_distance()
 	await _test_mage_aim_lock()
+	_test_cast_gesture(MAGE, 0.75)
+	_test_cast_gesture(LORD, 0.8)
 	await _test_guardian_patterns()
 	await _test_lord_volley_from_afar()
 	await _test_lord_patterns()
@@ -214,6 +217,16 @@ func _test_death(scene_path: String) -> void:
 	_check(not is_instance_valid(foe), "%s : disparaît" % foe_name)
 
 
+func _test_death_sound() -> void:
+	var foe: Node3D = await _spawn_foe(MUSHNUB, 1.5)
+	var played: Dictionary = _audio.get(&"_last_play_msec")
+	played.erase("enemy_death")
+	_health(foe).call(&"take_damage", 10)
+	_check(not played.has("enemy_death"), "un coup non mortel ne joue pas le son de mort")
+	_health(foe).call(&"take_damage", 999)
+	_check(played.has("enemy_death"), "un ennemi tué joue le son de mort")
+
+
 func _test_death_stops_attack(scene_path: String) -> void:
 	var foe: Node3D = await _spawn_foe(scene_path, FOES[scene_path]["near"])
 	var foe_name: String = foe.name
@@ -328,6 +341,17 @@ func _test_mage_distance() -> void:
 	mage = await _spawn_foe(MAGE, 3.0)
 	await _wait_until(func() -> bool: return mage.get(&"_state") == ATTACK, 3.0)
 	_check(absf(_distance(mage) - 4.5) < 0.2, "Mage : recule jusqu'à 4,5 m avant de tirer (%.1f)" % _distance(mage))
+
+
+## La main est tendue au plus loin quand le sort part.
+func _test_cast_gesture(scene_path: String, cast_time: float) -> void:
+	var foe: Node3D = (load(scene_path) as PackedScene).instantiate()
+	_world.add_child(foe)
+	var anim: AnimationPlayer = foe.get(&"anim_player")
+	_check(anim.get_animation("Spellcast_Shoot").resource_path.ends_with("/Spellcast_Shoot.res"), "%s : geste de sort" % foe.name)
+	var at_impact: float = cast_time * float(foe.get(&"anim_attack_speed"))
+	_check(is_equal_approx(at_impact, 0.3), "%s : le sort part main tendue (%s)" % [foe.name, at_impact])
+	foe.queue_free()
 
 
 func _test_mage_aim_lock() -> void:

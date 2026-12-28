@@ -103,6 +103,8 @@ const ATTACK_KEY: Key = KEY_A
 @export_group("Animations")
 @export var anim_idle: String = "Idle_A"
 @export var anim_move: String = "Running_A"
+## Moments de la course où un pied se pose, en part de l'animation : un bruit de pas à chacun.
+@export var footstep_moments: Array[float] = [0.12, 0.62]
 ## Joué quand le joueur est blessé à l'arrêt : ne coupe ni attaque, ni course, ni garde.
 @export var anim_hurt: StringName = &""
 @export var anim_death: StringName = &""
@@ -153,6 +155,8 @@ var _has_pending_click: bool = false
 var _pending_click_pos: Vector2 = Vector2.ZERO
 var anim_player: AnimationPlayer = null
 var _is_playing_action_anim: bool = false
+## Avancée de la course à l'image précédente, de 0 à 1, ou -1 si le joueur ne court pas.
+var _run_progress: float = -1.0
 var _mesh_instances: Array[MeshInstance3D] = []
 var _original_materials: Array[Material] = []
 var _flash_material: StandardMaterial3D
@@ -308,6 +312,24 @@ func _physics_process(delta: float) -> void:
 			play_anim(anim_move)
 		else:
 			play_anim(anim_idle)
+	_update_footsteps()
+
+
+func _update_footsteps() -> void:
+	if anim_player == null or anim_player.current_animation != anim_move:
+		_run_progress = -1.0
+		return
+	var previous: float = _run_progress
+	_run_progress = anim_player.current_animation_position / anim_player.current_animation_length
+	if previous < 0.0:
+		return
+	for moment: float in footstep_moments:
+		# L'animation boucle : la fin d'un cycle compte aussi.
+		var is_passed: bool = previous < moment and moment <= _run_progress
+		if _run_progress < previous:
+			is_passed = previous < moment or moment <= _run_progress
+		if is_passed:
+			AudioManager.play_sfx("footstep")
 
 
 # --------------------------------------------------------------------------
@@ -1043,6 +1065,7 @@ func reset_transient_state() -> void:
 
 
 func _on_player_died() -> void:
+	AudioManager.play_sfx("player_death")
 	reset_transient_state()
 	_clear_sp_visual()
 	if anim_player != null and anim_player.has_animation(anim_death):

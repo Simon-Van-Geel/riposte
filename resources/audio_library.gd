@@ -11,6 +11,8 @@ extends Resource
 @export var boss_slam: AudioStream = null
 @export var guard: AudioStream = null
 @export var guard_block: AudioStream = null
+@export var enemy_death: AudioStream = null
+@export var player_death: AudioStream = null
 
 @export_group("Skills")
 @export var skill_aoe: AudioStream = null
@@ -25,6 +27,7 @@ extends Resource
 @export var fountain_heal: AudioStream = null
 @export var ui_click: AudioStream = null
 @export var level_up: AudioStream = null
+@export var footstep: AudioStream = null
 
 @export_group("Music")
 @export var music_menu: AudioStream = null
@@ -65,10 +68,16 @@ func get_stream(sfx_id: String) -> AudioStream:
 			return guard
 		"guard_block":
 			return guard_block
+		"enemy_death":
+			return enemy_death
+		"player_death":
+			return player_death
 		"ui_click":
 			return ui_click
 		"level_up":
 			return level_up
+		"footstep":
+			return footstep
 		_:
 			return null
 
