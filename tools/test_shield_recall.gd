@@ -1,4 +1,4 @@
-## Vérifie Rappel, version en réserve du Lancer de bouclier : attente, deuxième pression, retour et barre de compétences.
+## Vérifie Rappel, version du Lancer de bouclier qui n'est plus proposée : attente, deuxième pression, retour et barre de compétences.
 ##
 ## Refuse de démarrer si une sauvegarde existe : lance-le avec un APPDATA temporaire.
 ## Usage : godot --headless --fixed-fps 60 --path . --script res://tools/test_shield_recall.gd

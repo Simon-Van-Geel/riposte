@@ -54,7 +54,7 @@ func _run_tests() -> void:
 	await _test_scene_music()
 	await _test_boss_victory(GUARDIAN_SCENE, 2, "Etage 2 débloqué")
 	await _test_boss_victory(BOSS_SCENE, 2, "Etage suivant debloque !")
-	await _test_boss_victory(BOSS_SCENE, 3, "La suite du donjon n'est pas encore ouverte")
+	await _test_boss_victory(BOSS_SCENE, 3, "Tu as terminé le donjon !")
 	_save.call(&"reset_save")
 
 

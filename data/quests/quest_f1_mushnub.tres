@@ -6,7 +6,7 @@
 script = ExtResource("1_quest")
 quest_id = "quest_f1_mushnub"
 title = "Tuez des shrooms"
-description = "Eliminez 7 shrooms dans le donjon."
+description = "Eliminez 5 shrooms dans le donjon."
 target_id = "mushnub"
 target_name = "Shroom"
 required_amount = 5

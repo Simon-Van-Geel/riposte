@@ -1,6 +1,6 @@
 # Crédits
 
-Tous les assets tiers du jeu sont sous licence [CC0](https://creativecommons.org/publicdomain/zero/1.0/), créés par des humains. Vérifié le 2026-12-22 : fichiers comparés aux packs d'origine, licences lues dans les packs ou sur la page des auteurs.
+Tous les assets tiers du jeu sont sous licence [CC0](https://creativecommons.org/publicdomain/zero/1.0/), créés par des humains, sauf l'icône (CC-BY 4.0). Vérifié le 2026-12-22 : fichiers comparés aux packs d'origine, licences lues dans les packs ou sur la page des auteurs.
 
 ## Modèles 3D et animations
 
@@ -29,3 +29,4 @@ Tous les assets tiers du jeu sont sous licence [CC0](https://creativecommons.org
 ## Moteur
 
 - [Godot Engine](https://godotengine.org), licence MIT.
+- `icon.svg` : icône par défaut de Godot, tirée du logo d'**Andrea Calabró**, licence [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/), lue dans le [COPYRIGHT.txt](https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt) de Godot le 2026-12-31.
