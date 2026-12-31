@@ -62,7 +62,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Reprise des sauvegardes v0.1 malgré le déplacement des scènes.
 - Documentation, crédits, modèles GitHub, vérification et export automatiques.
 - Règles communes aux agents dans `AGENTS.md`.
-- Règles du jeu dans `docs/GDD.md` et état du projet dans `docs/ETAT.md`.
+- Règles du jeu dans `docs/GDD.md` et carte du code dans `docs/CODE.md`.
+- Licence MIT pour le code.
 
 ### Retiré
 - La roulade d'esquive et son orientation aux flèches.
@@ -71,7 +72,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Un ennemi au repos renversé sans être blessé ne remarquait plus le joueur en se relevant.
 - Au village, entre le Maître des Quêtes et le forgeron, seul le plus proche répond à la touche E.
 - Le suivi de quête affiche le nom de l'ennemi, pas son identifiant (« Squelette mage » au lieu de `skeleton_mage`).
-- Vaincre le Seigneur Squelette n'annonce plus un étage 3 qui n'existe pas encore.
+- Vaincre le Seigneur Squelette annonce la fin du donjon, au lieu d'un étage 3 qui n'existe pas.
+- La quête des shrooms annonce le bon nombre d'ennemis : 5, et non 7.
 - La spécialisation active est conservée au chargement de la partie.
 - Le nom du Seigneur Squelette s'affiche sans crochet en trop.
 - Une coupure pendant la sauvegarde ne fait plus perdre la partie : la sauvegarde précédente est gardée et reprise si la dernière est illisible.

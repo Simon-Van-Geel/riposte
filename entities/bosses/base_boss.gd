@@ -15,8 +15,8 @@ signal boss_defeated
 @export var restore_music_id: StringName = &"floor_1"
 
 const BOSS_MUSIC_ID: StringName = &"boss"
-## Remplace [member unlock_message] si l'étage ouvert n'est pas encore construit.
-const MISSING_FLOOR_MESSAGE: String = "La suite du donjon n'est pas encore ouverte"
+## Remplace [member unlock_message] après le dernier étage.
+const LAST_FLOOR_MESSAGE: String = "Tu as terminé le donjon !"
 
 
 func _ready() -> void:
@@ -56,7 +56,7 @@ func _grant_rewards() -> void:
 	super()
 	if unlocks_floor_index > 0 and PlayerState.unlock_floor(unlocks_floor_index):
 		SaveManager.save_game()
-		FloorUnlockBanner.show_text(get_tree(), unlock_message if GameData.has_floor(unlocks_floor_index) else MISSING_FLOOR_MESSAGE)
+		FloorUnlockBanner.show_text(get_tree(), unlock_message if GameData.has_floor(unlocks_floor_index) else LAST_FLOOR_MESSAGE)
 
 
 func _restore_floor_music() -> void:

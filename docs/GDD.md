@@ -1,21 +1,12 @@
-# JeuTest : document de conception (GDD)
+# JeuTest : règles du jeu (GDD)
 
-**Ce document est la référence pour les règles du jeu.** Il ne contient que ce qui est validé ou déjà en jeu. Une idée pas encore tranchée va dans [À décider](#9-à-décider), pas dans les règles.
+**Ce document est la référence pour les règles du jeu.** En cas d'écart de chiffre, c'est le fichier du jeu qui a raison ; corrige alors ce document. La carte du code est dans [CODE.md](CODE.md).
 
-Les valeurs marquées *(à régler)* sont des points de départ. En cas d'écart de chiffre, c'est le fichier du jeu qui a raison ; corrige alors ce document.
+## 1. Le jeu
 
-Le jeu terminé tel qu'il est visé est décrit dans [VISION.md](VISION.md). L'avancement et la carte du code sont dans [ETAT.md](ETAT.md).
-
-## 1. Le jeu actuel
-
-La version actuelle est un test technique des mécaniques de base.
-
-> **Décidé le 23/12/2026, pas encore en jeu** : les SP du Guerrier changent et arrivent autrement. Voir [VISION.md](VISION.md#3-les-guildes-et-les-voies). Les règles ci-dessous restent celles du jeu actuel ; chaque section est mise à jour quand le changement est construit.
-
-- Action-RPG 3D solo, vu du dessus, sur PC.
-- Un village principal hors du donjon. Chaque étage du donjon est un petit monde avec sa ville, ses PNJ, ses quêtes et son boss.
+- Petit action-RPG 3D solo, vu du dessus, sur PC.
+- Un village et un donjon de deux étages. Chaque étage a son refuge, ses PNJ, ses quêtes et son boss.
 - Priorités, dans l'ordre : sensations de jeu, fluidité, clarté visuelle.
-- Une publication sur Steam reste possible. Tous les assets sont donc créés par des humains, sous une licence qui permet un jeu commercial : voir [AGENTS.md](../AGENTS.md#assets).
 
 ## 2. Boucle de jeu
 
@@ -37,14 +28,14 @@ La version actuelle est un test technique des mécaniques de base.
 - **Le premier clic sélectionne sans attaquer.** Le joueur continue de marcher s'il marchait, mais arrête d'attaquer l'ennemi d'avant.
 - **Un deuxième clic ou la touche A** attaque l'ennemi sélectionné, où qu'il soit. La touche A évite de viser.
 - Un clic au sol déplace le joueur sans perdre la sélection.
-- **À l'arrêt**, une fois l'attaque lancée, il la reprend tout seul si l'ennemi sélectionné est à moins de 2,5 m *(à régler)*, au besoin en faisant un pas. Il ne le poursuit pas, et ne fait pas ce pas vers un ennemi qui prépare une attaque annoncée.
+- **À l'arrêt**, une fois l'attaque lancée, il la reprend tout seul si l'ennemi sélectionné est à moins de 2,5 m, au besoin en faisant un pas. Il ne le poursuit pas, et ne fait pas ce pas vers un ennemi qui prépare une attaque annoncée.
 - La sélection s'arrête à la mort de l'ennemi, au changement de scène, quand on choisit un autre ennemi, ou avec la croix à côté de sa barre.
 - La Riposte frappe celui qui attaque sans changer la sélection. S'il n'y en a pas, elle le sélectionne.
 - L'Exécution, le Coup de bouclier, le Lancer de bouclier et le Pas de l'ombre sélectionnent l'ennemi qu'ils touchent.
 
 ### 3.2 Attaque de base
 
-Un enchaînement automatique de trois coups d'épée, qui recommence ensuite *(à régler)* :
+Un enchaînement automatique de trois coups d'épée, qui recommence ensuite :
 
 | | Coup 1 | Coup 2 | Coup 3 |
 |---|---|---|---|
@@ -61,7 +52,7 @@ Un enchaînement automatique de trois coups d'épée, qui recommence ensuite *(�
 
 La défense du joueur, sur Espace, avec ou sans spécialisation. Il s'arrête et lève sa garde.
 
-| | Valeur *(à régler)* |
+| | Valeur |
 |---|---|
 | Durée de la garde | 1 s au plus |
 | Recharge | 6 s, comptée depuis le début de la garde |
@@ -81,7 +72,7 @@ La défense du joueur, sur Espace, avec ou sans spécialisation. Il s'arrête et
 
 Avec la SP Guerrier, une Riposte réussie fait tomber l'ennemi, boss compris. Rien d'autre ne fait tomber.
 
-- Il reste au sol 2,5 s, ou 1,5 s pour un boss *(à régler)*. Il ne fait rien, et son attaque en cours est annulée.
+- Il reste au sol 2,5 s, ou 1,5 s pour un boss. Il ne fait rien, et son attaque en cours est annulée.
 - Le frapper ne le relève pas. Il compte comme à terre jusqu'à ce qu'il soit debout, 0,4 s plus tard, puis attend encore 0,5 s avant d'attaquer.
 - Un coup renvoyé de loin fait aussi tomber celui qu'il touche.
 - Un ennemi qui rentre à son point de départ ne tombe pas.
@@ -98,16 +89,16 @@ Avec la SP Guerrier, une Riposte réussie fait tomber l'ennemi, boss compris. Ri
 
 ## 4. Personnage
 
-- **Points de vie** : 100, plus 25 par niveau d'armure et 5 par point de Vitalité *(à régler)*.
-- **Potions** : 3 au maximum, 40 PV chacune, recharge de 2 s *(à régler)*. Elles se remplissent à la fontaine.
+- **Points de vie** : 100, plus 25 par niveau d'armure et 5 par point de Vitalité.
+- **Potions** : 3 au maximum, 40 PV chacune, recharge de 2 s. Elles se remplissent à la fontaine.
 - **Fontaine** : rend tous les PV et toutes les potions, et sauvegarde la partie.
 - **Mort** : retour au village après 1,5 s, PV et potions pleins, spécialisation désactivée. Le joueur ne perd ni or, ni minerai, ni équipement, ni expérience.
 
 ### 4.1 Niveaux
 
 - L'expérience vient des ennemis vaincus et des quêtes rendues. Le joueur commence au niveau 1.
-- Passer du niveau N au suivant demande 100 × N points d'expérience. Le surplus compte pour la suite *(à régler)*.
-- Le niveau maximum est 20 *(à régler)*.
+- Passer du niveau N au suivant demande 100 × N points d'expérience. Le surplus compte pour la suite.
+- Le niveau maximum est 20.
 - Monter de niveau rend tous les PV, mais pas les potions, avec un éclat doré, un son et un message.
 
 ### 4.2 Statistiques
@@ -120,8 +111,6 @@ Chaque niveau gagné donne 3 points à répartir dans la fiche personnage (touch
 | Vitalité | +5 PV |
 | Esprit | +2 % de dégâts des compétences |
 | Agilité | +1 % de vitesse d'attaque et de recharge des compétences |
-
-Ces valeurs sont *(à régler)*.
 
 - Les bonus se multiplient avec ceux de l'arme et de la spécialisation.
 - Les points se reprennent gratuitement, partout et sans limite.
@@ -144,8 +133,6 @@ Ces valeurs sont *(à régler)*.
 | Mage | × 1,7 | × 1,15 | **Boule d'Arcane** : projectile, × 1,8, recharge 2,5 s | **Transfert** : téléportation de 6 m, × 1 autour de l'arrivée, recharge 4,5 s | |
 | Assassin | × 1,4 | × 1,35 | **Pas de l'ombre** : apparaît derrière l'ennemi visé et le frappe, × 1,6, portée 8 m, recharge 4 s | **Marque** : l'ennemi visé reçoit + 30 % de dégâts pendant 5 s, portée 8 m, recharge 8 s | |
 
-Toutes ces valeurs sont *(à régler)*.
-
 - **Ennemi visé** : celui qui est [sélectionné](#sélection). S'il est hors de portée, ou s'il n'y en a pas, celui sous le curseur, sinon le plus proche du curseur à moins de 1,5 m. Sans ennemi visé à portée, la compétence ne part pas et ne se recharge pas.
 - **Tourbillon** : le joueur tourne avec son épée et frappe tout autour de lui toutes les 0,4 s. On le dirige au clic, à vitesse normale, et les ennemis ne lui barrent pas la route. Le recul est léger, puis fort au dernier coup.
 - **Pendant le Tourbillon** : ni coup d'épée normal, ni autre compétence, et aucune protection. Seule la Riposte part, et elle l'arrête. À la fin, le joueur reprend l'attaque de l'ennemi visé. La recharge compte depuis le début.
@@ -163,14 +150,12 @@ Chaque compétence de la SP se joue dans l'une de ses **deux versions**, au choi
 | Touche | Compétence | Premier choix, par défaut | Deuxième choix |
 |---|---|---|---|
 | Espace | Riposte renforcée | Pas de choix | |
-| 1 | Exécution | **Sentence** : coup lent sur l'ennemi visé, × 2, ou × 4 s'il est [à terre](#34-à-terre), portée 3 m. Tuer un ennemi à terre la recharge aussitôt, sinon 10 s | **Acharnement** *(à l'essai)* : monter sur un ennemi à terre, portée 4 m, et le frapper à × 0,4 toutes les 0,3 s. Rappuyer pour sauter avec un coup final à × 0,6 par coup déjà donné. Recharge 10 s |
-| 2 | Palet ou Otage | **Palet** *(à l'essai)* : l'ennemi à terre glisse vers la souris, environ 7 m, et percute les autres à × 1,5. Portée 6 m, recharge 8 s | **Otage** *(à l'essai)* : relever un ennemi à terre et le tenir devant soi, sur place, 4 s au plus. Il prend les coups venus de devant. Rappuyer le repousse, × 1 et × 0,5 de plus par coup pris, jusqu'à × 5, et le refait tomber 1,5 s. Portée 6 m, recharge 10 s |
-| 3 | Lancer de bouclier | **Harpon** *(à l'essai)* : le bouclier s'accroche à un ennemi à terre, × 1, et le cloue au sol 3 s. Rappuyer le tire jusqu'au joueur : × 1 à l'arrivée et à chaque ennemi percuté. Portée 10 m, recharge 10 s | **Enclume** *(à l'essai)* : le bouclier part en l'air et retombe 3 s plus tard, × 5 si l'ennemi est à terre, × 1 sinon. Portée 8 m, recharge 12 s |
-
-Ces valeurs sont *(à régler)*. Leurs raisons sont dans la [direction de la SP 1](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md).
+| 1 | Exécution | **Sentence** : coup lent sur l'ennemi visé, × 2, ou × 4 s'il est [à terre](#34-à-terre), portée 3 m. Tuer un ennemi à terre la recharge aussitôt, sinon 10 s | **Acharnement** : monter sur un ennemi à terre, portée 4 m, et le frapper à × 0,4 toutes les 0,3 s. Rappuyer pour sauter avec un coup final à × 0,6 par coup déjà donné. Recharge 10 s |
+| 2 | Palet ou Otage | **Palet** : l'ennemi à terre glisse vers la souris, environ 7 m, et percute les autres à × 1,5. Portée 6 m, recharge 8 s | **Otage** : relever un ennemi à terre et le tenir devant soi, sur place, 4 s au plus. Il prend les coups venus de devant. Rappuyer le repousse, × 1 et × 0,5 de plus par coup pris, jusqu'à × 5, et le refait tomber 1,5 s. Portée 6 m, recharge 10 s |
+| 3 | Lancer de bouclier | **Harpon** : le bouclier s'accroche à un ennemi à terre, × 1, et le cloue au sol 3 s. Rappuyer le tire jusqu'au joueur : × 1 à l'arrivée et à chaque ennemi percuté. Portée 10 m, recharge 10 s | **Enclume** : le bouclier part en l'air et retombe 3 s plus tard, × 5 si l'ennemi est à terre, × 1 sinon. Portée 8 m, recharge 12 s |
 
 - Le choix se fait dans le **menu de la SP** (touche **P**), à part de la fiche personnage. Il montre la SP équipée, même inactive.
-- Pour l'instant, les choix sont offerts et se changent à tout moment. Leur déblocage reste [à décider](VISION.md#8-à-décider).
+- Les choix sont offerts et se changent à tout moment.
 - Les deux versions d'une compétence partagent leur recharge : en changer ne la rend pas plus tôt.
 - Le choix est sauvegardé ; une nouvelle partie l'oublie.
 - **Acharnement, Palet, Otage, Harpon et Enclume** cherchent l'ennemi à terre : celui qui est sélectionné, sinon le plus proche. Celui qui tombe est celui qui a attaqué, pas forcément celui qui est sélectionné.
@@ -186,7 +171,7 @@ Ces valeurs sont *(à régler)*. Leurs raisons sont dans la [direction de la SP 
 - **Harpon, ennemi debout ou boss** : le bouclier touche, × 1, et revient en main. Il lâche aussi si l'ennemi est pris en Otage ou tué, ou si le joueur change de SP ou de version.
 - **Enclume** : un cercle au sol suit l'ennemi et se remplit jusqu'à l'impact ; il est vert si l'ennemi est à terre. Si un autre ennemi tombe pendant ce temps, le bouclier le suit. Il ne touche qu'un ennemi.
 - **Sans le bouclier en main**, les autres compétences restent utilisables.
-- **En réserve**, codées mais plus proposées : l'Exécution simple, le Lancer de bouclier à rebonds, [Rappel](superpowers/specs/2026-12-28-variantes-bouclier-design.md), [Onde de choc](superpowers/specs/2026-12-28-variantes-guerrier-design.md) et [Percée](superpowers/specs/2026-12-28-variantes-bouclier-design.md), prévue pour la SP 2.
+- **Codées mais plus proposées dans le jeu** : l'Exécution simple, le Lancer de bouclier à rebonds, Rappel, Onde de choc et Percée.
 
 ## 6. Équipement et économie
 
@@ -204,8 +189,6 @@ Ces valeurs sont *(à régler)*. Leurs raisons sont dans la [direction de la SP 
 | Epée décente | 32 | 1,1 | 400 or | 1 |
 | Epee tranchante | 45 | 1,15 | 750 or | 2 |
 | Epée de chevalier | 58 | 1,2 | 1 200 or | 2 |
-
-Prix, dégâts et coûts sont *(à régler)*.
 
 ## 7. Monde
 
@@ -250,12 +233,3 @@ Ville des Ruines, Cour des Sentinelles, Nef des Mages, puis Sanctuaire. Niveau c
 | 2 | 5 squelettes guerriers | 110 or |
 | 2 | 4 squelettes mages | 160 or, spécialisation Assassin |
 | 2 | Le boss | 300 or |
-
-## 9. À décider
-
-Une réponse se reporte dans la section concernée, puis la question disparaît d'ici. Les questions sur le jeu terminé (histoire, voies, SP, nombre d'étages, coût de la mort, nom) sont dans [VISION.md](VISION.md#8-à-décider).
-
-1. **Étage 3** : le biome, le boss, la ville et le nouveau type d'ennemi (bouclier, invocateur ou pièges au sol).
-2. **Améliorations d'arme et d'armure** : faut-il une limite ?
-3. **Quête des shrooms** : la description en annonce 7, le jeu en demande 5. Quel est le bon nombre ?
-4. **Potions et Vitalité** : réinitialiser ses points, boire une potion, puis les replacer soigne plus que la potion. Faut-il soigner en pourcentage des PV, interdire la réinitialisation en combat, ou l'accepter ?

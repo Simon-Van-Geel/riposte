@@ -1,12 +1,29 @@
 # JeuTest
 
-Petit action-RPG 3D en vue du dessus, fait avec Godot 4.7. On part du village, on enchaîne les quêtes, on améliore son équipement chez le forgeron et on affronte le boss de chaque étage pour débloquer le suivant.
+Petit action-RPG 3D en vue du dessus, fait avec Godot 4.7 et GDScript. On part du village, on enchaîne les quêtes, on améliore son équipement chez le forgeron et on affronte le boss de chacun des deux étages du donjon.
 
-![Étage 1, la Clairière](docs/screenshots/etage-1.png)
+C'est un projet personnel, fait pour le plaisir. Il est jouable du début à la fin, sans suite prévue.
 
-| Village | Étage 2, les Ruines |
-| --- | --- |
-| ![Village](docs/screenshots/village.png) | ![Étage 2](docs/screenshots/etage-2.png) |
+![Combat à l'étage 2 : le bouclier accroche un squelette à terre](docs/screenshots/combat.png)
+
+| Étage 1, la Clairière | Boss de l'étage 2 | Choix des compétences |
+| --- | --- | --- |
+| ![Étage 1](docs/screenshots/etage-1.png) | ![Boss](docs/screenshots/boss.png) | ![Menu des compétences](docs/screenshots/menu-sp.png) |
+
+## Ce que contient le projet
+
+- **Combat** : enchaînement de trois coups calé sur les animations, attaques ennemies annoncées au sol, et une Riposte qui bloque un coup et le rend.
+- **Trois spécialisations** : Guerrier, Mage et Assassin. Celle du Guerrier fait tomber les ennemis, puis propose deux façons de jouer pour chacune de ses trois compétences numérotées.
+- **Progression** : niveaux, statistiques, quêtes, armes et améliorations.
+- **Contenu réglable sans code** : armes, compétences, quêtes et spécialisations sont des ressources Godot (`data/`).
+- **Sauvegarde** : copie de secours en cas de coupure, et reprise des parties des anciennes versions.
+- **Tests automatiques** : onze scripts jouent des combats sans affichage et vérifient les règles, sur chaque pull request.
+
+## Réalisation
+
+J'ai conçu le jeu, fait les choix et testé les mécaniques en jouant. Le code a été écrit avec l'aide d'agents IA ; les règles que je leur donne sont dans [AGENTS.md](AGENTS.md).
+
+Les modèles, musiques et sons sont créés par des humains : voir [CREDITS.md](CREDITS.md).
 
 ## Jouer
 
@@ -60,7 +77,7 @@ La même vérification tourne sur chaque pull request et à chaque envoi sur `ma
 | `data/` | Armes, quêtes, compétences, spécialisations et niveaux |
 | `assets/` | Modèles 3D et sons |
 | `tools/` | Scripts de vérification et de CI |
-| `docs/` | [Vision du jeu terminé](docs/VISION.md), [règles du jeu](docs/GDD.md), [état du projet](docs/ETAT.md) et conceptions |
+| `docs/` | [Règles du jeu](docs/GDD.md) et [carte du code](docs/CODE.md) |
 
 ## Publier une version
 
@@ -68,6 +85,6 @@ La même vérification tourne sur chaque pull request et à chaque envoi sur `ma
 2. Crée et pousse un tag : `git tag v0.2`, puis `git push origin v0.2`.
 3. GitHub Actions exporte le jeu et publie la release.
 
-## Crédits
+## Licence
 
-Les auteurs des modèles, musiques et sons sont listés dans [CREDITS.md](CREDITS.md).
+Le code est sous licence [MIT](LICENSE). Les assets gardent la licence de leurs auteurs, indiquée dans [CREDITS.md](CREDITS.md).

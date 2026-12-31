@@ -108,7 +108,7 @@ func get_floors() -> Array[Dictionary]:
 	return result
 
 
-## Faux pour un étage qui n'est pas encore construit.
+## Faux après le dernier étage.
 func has_floor(floor_index: int) -> bool:
 	return FLOOR_DEFINITIONS.any(func(floor_entry: Dictionary) -> bool: return floor_entry["index"] == floor_index)
 

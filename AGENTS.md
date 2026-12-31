@@ -4,18 +4,14 @@ Règles communes à tous les agents (Claude Code, Antigravity). Le [README](READ
 
 À lire avant de commencer :
 
-- [docs/ETAT.md](docs/ETAT.md) : avancement, carte du code, recettes et pièges. À lire en premier.
+- [docs/CODE.md](docs/CODE.md) : carte du code, recettes, pièges et défauts connus. À lire en premier.
 - [docs/GDD.md](docs/GDD.md) : règles du jeu validées. À lire avant de toucher au jeu. Si le GDD ne répond pas à une question de règle, demande au lieu d'inventer.
-- [docs/VISION.md](docs/VISION.md) : le jeu terminé tel qu'il est visé. À lire avant de concevoir du nouveau contenu. Ses propositions et ses questions ouvertes ne sont pas des règles.
 
-## Vision
+## Le projet
 
-- Action-RPG 3D solo, vue du dessus, Godot 4.7.2 et GDScript.
-- Une ville construite autour d'un donjon où les aventuriers passent pour des idiots. Chaque étage du donjon est un petit monde avec son refuge, ses PNJ, ses quêtes et son boss.
-- Le joueur rejoint une guilde qui fixe sa voie pour toute la partie, puis débloque plusieurs SP propres à cette voie.
-- La version actuelle est un test technique des mécaniques de base.
+- Petit action-RPG 3D solo, vue du dessus, Godot 4.7.2 et GDScript : un village, deux étages de donjon, deux boss.
+- Un projet personnel fait pour le plaisir, sans suite prévue. Corriger et simplifier passe avant ajouter.
 - Priorités, dans l'ordre : sensations de jeu, fluidité, clarté visuelle.
-- Un projet fait d'abord pour le plaisir. Une publication sur Steam reste possible.
 
 ## Assets
 
@@ -69,10 +65,10 @@ Conventions :
 - Petit changement : commit direct sur `master`. Cela couvre la documentation, un texte du jeu ou le réglage d'une valeur dans un `.tres` ou une scène. Si un fichier du jeu change, lance d'abord les commandes de [Vérifier](#vérifier).
 - Tout le reste passe par une branche et une pull request vers `master` : code, nouvelle mécanique, sauvegardes, assets, nettoyage. Une branche par lot, un commit par palier. En cas de doute, fais une pull request.
 - Fusion en squash uniquement : chaque pull request devient un seul commit sur `master`. Son titre suit donc le format des messages de commit.
-- Messages de commit : `feat(lot6): …`, `fix(save): …`, `docs: …`.
+- Messages de commit : `feat(combat): …`, `fix(save): …`, `docs: …`.
 - Si plusieurs agents travaillent en parallèle, chacun a sa liste de fichiers. Deux agents ne modifient jamais le même fichier, et une phase d'intégration suit.
 - Mets `CHANGELOG.md` à jour pour tout changement visible.
-- Mets à jour `docs/ETAT.md` si l'avancement, l'architecture ou une façon de travailler change, et `docs/GDD.md` si une règle ou une valeur du jeu change, dans la même pull request ou le même commit direct.
+- Mets à jour `docs/CODE.md` si l'architecture ou une façon de travailler change, et `docs/GDD.md` si une règle ou une valeur du jeu change, dans la même pull request ou le même commit direct.
 - Ne réorganise pas de code sans rapport avec la demande.
 
 ## Vérifier
@@ -97,8 +93,6 @@ godot --headless --fixed-fps 60 --path . --script res://tools/test_ground_skills
 
 ## État actuel
 
-La v0.1 contient le village, les étages 1 et 2, deux boss, les quêtes, le forgeron, la sauvegarde, l'audio et les menus. Voir `CHANGELOG.md`.
+Le jeu contient le village, les étages 1 et 2, deux boss, trois spécialisations, les niveaux, les quêtes, le forgeron, la sauvegarde, l'audio et les menus. Voir `CHANGELOG.md`.
 
-Points ouverts :
-
-- La mort du joueur n'a pas encore de son : l'emplacement `player_death` de la bibliothèque audio est vide.
+Les défauts connus sont dans [docs/CODE.md](docs/CODE.md#4-défauts-connus).
