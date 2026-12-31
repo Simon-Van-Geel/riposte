@@ -26,6 +26,7 @@ const ACTIONS: Dictionary[SkillData.SkillType, GDScript] = {
 	SkillData.SkillType.GROUND_SLIDE: preload("res://combat/skills/ground_slide_skill.gd"),
 	SkillData.SkillType.SHIELD_ANVIL: preload("res://combat/skills/shield_anvil_skill.gd"),
 	SkillData.SkillType.HOSTAGE: preload("res://combat/skills/hostage_skill.gd"),
+	SkillData.SkillType.HARPOON: preload("res://combat/skills/harpoon_skill.gd"),
 }
 
 @export_group("Classe de base")

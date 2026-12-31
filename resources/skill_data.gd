@@ -5,7 +5,7 @@ class_name SkillData
 extends Resource
 
 ## À compléter par la fin : les ressources enregistrent le numéro.
-enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, EXECUTION, SHIELD_BASH, SHIELD_THROW, SHIELD_PIERCE, GROUND_FRENZY, GROUND_SLIDE, SHIELD_ANVIL, HOSTAGE }
+enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, EXECUTION, SHIELD_BASH, SHIELD_THROW, SHIELD_PIERCE, GROUND_FRENZY, GROUND_SLIDE, SHIELD_ANVIL, HOSTAGE, HARPOON }
 
 # ── Identity ─────────────────────────────────────────────
 ## Unique identifier for this skill.
@@ -36,10 +36,10 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 ## Pour SHIELD_THROW : portée d'un rebond.
 @export_range(0.5, 30.0, 0.25, "suffix:m") var radius: float = 4.0
 
-## Travel distance in meters (DASH, TELEPORT), or targeting range (SHADOW_STEP, MARK, EXECUTION, SHIELD_BASH, SHIELD_THROW, SHIELD_PIERCE).
+## Travel distance in meters (DASH, TELEPORT), or targeting range (SHADOW_STEP, MARK, EXECUTION, SHIELD_BASH, SHIELD_THROW, SHIELD_PIERCE, HARPOON).
 @export_range(0.5, 30.0, 0.25, "suffix:m") var dash_distance: float = 5.0
 
-## Flight speed in m/s (PROJECTILE, RIPOSTE, SHIELD_THROW).
+## Flight speed in m/s (PROJECTILE, RIPOSTE, SHIELD_THROW, HARPOON).
 @export_range(1.0, 60.0, 0.5, "suffix:m/s") var projectile_speed: float = 18.0
 
 ## Part de dégâts en plus reçue par la cible (MARK, SHIELD_BASH, SHIELD_PIERCE) : 0,3 = +30 %.
@@ -60,7 +60,7 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 ## Protection après un coup bloqué, le temps du contre-coup (RIPOSTE).
 @export_range(0.0, 2.0, 0.05, "suffix:s") var guard_protection: float = 0.3
 
-## Temps à terre d'un ennemi riposté (RIPOSTE) ou repoussé (HOSTAGE), avant sa résistance. 0 : il ne tombe pas.
+## Temps à terre d'un ennemi riposté (RIPOSTE), repoussé (HOSTAGE) ou tiré (HARPOON), avant sa résistance. 0 : il ne tombe pas.
 @export_range(0.0, 10.0, 0.1, "suffix:s") var knockdown_duration: float = 0.0
 
 ## Les ennemis à cette distance de celui qui est riposté tombent aussi (RIPOSTE). 0 : lui seul.
@@ -97,10 +97,10 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 ## Coup final en sautant à temps, multiplié par le nombre de coups déjà donnés (GROUND_FRENZY).
 @export_range(0.0, 5.0, 0.05, "suffix:x") var frenzy_final_multiplier: float = 0.6
 
-## Vitesse de départ de l'ennemi qui glisse (GROUND_SLIDE).
+## Vitesse de départ de l'ennemi qui glisse (GROUND_SLIDE), ou vitesse à laquelle il est tiré (HARPOON).
 @export_range(0.0, 60.0, 0.5, "suffix:m/s") var slide_speed: float = 18.0
 
-## Dégâts de chaque ennemi percuté (GROUND_SLIDE).
+## Dégâts de chaque ennemi percuté (GROUND_SLIDE, HARPOON).
 @export_range(0.0, 20.0, 0.1, "suffix:x") var slide_impact_multiplier: float = 1.5
 
 ## Temps avant que le bouclier retombe (SHIELD_ANVIL).
@@ -117,3 +117,6 @@ enum SkillType { SPIN, DASH, PROJECTILE, TELEPORT, SHADOW_STEP, MARK, RIPOSTE, E
 
 ## Au-delà, un coup pris ne renforce plus la poussée (HOSTAGE).
 @export_range(1, 30) var hostage_max_blows: int = 8
+
+## Temps où l'ennemi accroché reste cloué au sol, avant de se relever (HARPOON).
+@export_range(0.5, 20.0, 0.1, "suffix:s") var hook_duration: float = 3.0

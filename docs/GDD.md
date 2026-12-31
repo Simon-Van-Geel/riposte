@@ -94,7 +94,7 @@ Avec la SP Guerrier, une Riposte réussie fait tomber l'ennemi, boss compris. Ri
 - Un anneau au sol montre l'ennemi qui reçoit plus de dégâts : violet pour la Marque de l'Assassin, doré pour le Coup de bouclier.
 - La lame s'illumine pendant l'élan de la Sentence. Une onde dorée montre un ennemi exécuté à terre.
 - Sans spécialisation active, la couleur de la lame indique l'arme équipée.
-- **Compétence à réactiver** (Acharnement, Otage, Rappel) : tant que la même touche attend une deuxième pression, la case de la compétence reste allumée et dit ce que la touche fera. Une ligne fait le tour du cadre et se vide avec le temps qui reste, dorée, puis rouge quand il va manquer.
+- **Compétence à réactiver** (Acharnement, Otage, Harpon) : tant que la même touche attend une deuxième pression, la case de la compétence reste allumée et dit ce que la touche fera. Une ligne fait le tour du cadre et se vide avec le temps qui reste, dorée, puis rouge quand il va manquer.
 
 ## 4. Personnage
 
@@ -165,15 +165,15 @@ Chaque compétence de la SP se joue dans l'une de ses **deux versions**, au choi
 | Espace | Riposte renforcée | Pas de choix | |
 | 1 | Exécution | **Sentence** : coup lent sur l'ennemi visé, × 2, ou × 4 s'il est [à terre](#34-à-terre), portée 3 m. Tuer un ennemi à terre la recharge aussitôt, sinon 10 s | **Acharnement** *(à l'essai)* : monter sur un ennemi à terre, portée 4 m, et le frapper à × 0,4 toutes les 0,3 s. Rappuyer pour sauter avec un coup final à × 0,6 par coup déjà donné. Recharge 10 s |
 | 2 | Palet ou Otage | **Palet** *(à l'essai)* : l'ennemi à terre glisse vers la souris, environ 7 m, et percute les autres à × 1,5. Portée 6 m, recharge 8 s | **Otage** *(à l'essai)* : relever un ennemi à terre et le tenir devant soi, sur place, 4 s au plus. Il prend les coups venus de devant. Rappuyer le repousse, × 1 et × 0,5 de plus par coup pris, jusqu'à × 5, et le refait tomber 1,5 s. Portée 6 m, recharge 10 s |
-| 3 | Lancer de bouclier | **Rappel** *(à l'essai)* : le bouclier touche l'ennemi visé, × 1, et attend sur place, 5 s au plus. Rappuyer le ramène en ligne droite : × 1 à tous les ennemis sur son passage. Portée 6 m, recharge 10 s | **Enclume** *(à l'essai)* : le bouclier part en l'air et retombe 3 s plus tard, × 5 si l'ennemi est à terre, × 1 sinon. Portée 8 m, recharge 12 s |
+| 3 | Lancer de bouclier | **Harpon** *(à l'essai)* : le bouclier s'accroche à un ennemi à terre, × 1, et le cloue au sol 3 s. Rappuyer le tire jusqu'au joueur : × 1 à l'arrivée et à chaque ennemi percuté. Portée 10 m, recharge 10 s | **Enclume** *(à l'essai)* : le bouclier part en l'air et retombe 3 s plus tard, × 5 si l'ennemi est à terre, × 1 sinon. Portée 8 m, recharge 12 s |
 
-Ces valeurs sont *(à régler)*. Le Rappel doit laisser sa place à Harpon : voir la [direction de la SP 1](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md).
+Ces valeurs sont *(à régler)*. Leurs raisons sont dans la [direction de la SP 1](superpowers/specs/2026-12-28-sp1-cible-a-terre-design.md).
 
 - Le choix se fait dans le **menu de la SP** (touche **P**), à part de la fiche personnage. Il montre la SP équipée, même inactive.
 - Pour l'instant, les choix sont offerts et se changent à tout moment. Leur déblocage reste [à décider](VISION.md#8-à-décider).
 - Les deux versions d'une compétence partagent leur recharge : en changer ne la rend pas plus tôt.
 - Le choix est sauvegardé ; une nouvelle partie l'oublie.
-- **Acharnement, Palet, Otage et Enclume** cherchent l'ennemi à terre : celui qui est sélectionné, sinon le plus proche. Celui qui tombe est celui qui a attaqué, pas forcément celui qui est sélectionné.
+- **Acharnement, Palet, Otage, Harpon et Enclume** cherchent l'ennemi à terre : celui qui est sélectionné, sinon le plus proche. Celui qui tombe est celui qui a attaqué, pas forcément celui qui est sélectionné.
 - **Acharnement** : il ne part que sur un ennemi à terre. Un cercle rétrécit jusqu'au moment où l'ennemi se relève, et rougit à la fin. S'il se relève avant le saut, il rejette le joueur et le blesse d'un coup normal, et le coup final est perdu. On ne peut sauter qu'après le premier coup. Rien ne protège le joueur des autres ennemis, mais la Riposte peut l'interrompre.
 - **Palet** : l'ennemi reste à terre pendant qu'il glisse. À l'arrêt, il prend × 1, plus × 0,5 par ennemi percuté ou contre un mur. Un ennemi percuté est repoussé sans tomber ; s'il était déjà à terre, il glisse à son tour. Sur un ennemi debout ou sur un boss, trop lourd, il fait l'effet du Coup de bouclier. Les deux partagent la même recharge.
 - **Otage** : le joueur ne bouge plus et tourne l'ennemi avec la souris. L'ennemi protège une zone de 150° devant lui, montrée au sol, contre tous les coups, projectiles et attaques de boss compris. Les coups venus de derrière touchent le joueur.
@@ -181,10 +181,12 @@ Ces valeurs sont *(à régler)*. Le Rappel doit laisser sa place à Harpon : voi
 - **Pendant la prise** : ni marche, ni épée, ni autre compétence. Un clic attend la fin. Seule la Riposte part, et elle fait lâcher l'ennemi.
 - **Fin de la prise** : le cœur de la zone rétrécit avec le temps restant, puis devient rouge et l'ennemi tremble pendant la dernière seconde. Au bout des 4 s, il se libère debout, et la force gagnée est perdue. Changer de SP ou de version le libère aussi.
 - **Otage, ennemi debout ou boss** : comme Palet, il fait l'effet du Coup de bouclier, avec la même recharge partagée.
-- **Rappel** : le bouclier ne blesse personne tant qu'il attend. Il revient seul au bout de 5 s, ou si le joueur change de SP ou de version, et blesse alors de la même façon. L'ennemi visé peut être touché une deuxième fois au retour. La recharge commence au lancer. Au retour, il traverse les murs et pousse légèrement les ennemis vers le joueur. Changer de SP ou de version pendant l'aller lui fait faire demi-tour.
+- **Harpon** : le joueur reste libre pendant que l'ennemi est cloué au sol, et une corde les relie. En marchant, il choisit d'où il tire et qui se trouve sur le chemin. S'il attend trop, l'ennemi se relève et le bouclier revient seul.
+- **Ennemi tiré** : il s'arrête à 1,5 m du joueur et reste à terre 1,5 s, assez pour enchaîner Sentence ou Acharnement. Il prend × 0,5 de plus par ennemi percuté, ou s'il s'écrase contre un mur, qui l'arrête. Un ennemi percuté s'écarte sur le côté sans tomber ; s'il était déjà à terre, il glisse à son tour.
+- **Harpon, ennemi debout ou boss** : le bouclier touche, × 1, et revient en main. Il lâche aussi si l'ennemi est pris en Otage ou tué, ou si le joueur change de SP ou de version.
 - **Enclume** : un cercle au sol suit l'ennemi et se remplit jusqu'à l'impact ; il est vert si l'ennemi est à terre. Si un autre ennemi tombe pendant ce temps, le bouclier le suit. Il ne touche qu'un ennemi.
 - **Sans le bouclier en main**, les autres compétences restent utilisables.
-- **En réserve**, codées mais plus proposées : l'Exécution simple, le Lancer de bouclier à rebonds, [Onde de choc](superpowers/specs/2026-12-28-variantes-guerrier-design.md) et [Percée](superpowers/specs/2026-12-28-variantes-bouclier-design.md), prévue pour la SP 2.
+- **En réserve**, codées mais plus proposées : l'Exécution simple, le Lancer de bouclier à rebonds, [Rappel](superpowers/specs/2026-12-28-variantes-bouclier-design.md), [Onde de choc](superpowers/specs/2026-12-28-variantes-guerrier-design.md) et [Percée](superpowers/specs/2026-12-28-variantes-bouclier-design.md), prévue pour la SP 2.
 
 ## 6. Équipement et économie
 
