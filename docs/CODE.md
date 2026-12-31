@@ -99,7 +99,7 @@ Après un changement de valeur qui figure dans le GDD, mets-le à jour en même 
 - **Ressource qui se contient elle-même** : un script de ressource avec une liste de son propre type (`Array[SkillData]` dans `SkillData`) n'est jamais libéré. L'import finit par `resources still in use at exit`, et la vérification GitHub échoue.
 - **`uid` et `path`** : dans une scène, Godot suit l'`uid` avant le chemin. Après un remplacement de fichier à la main, l'ancien fichier peut continuer à se charger.
 - **Os oubliés par une animation** : `Running_A` et `Walking_A` n'indiquent pas l'os racine. Sans `deterministic` sur l'`AnimationPlayer`, il garde l'angle de l'animation d'avant, et le personnage court de travers après un geste qui tourne. Le réglage est actif sur le joueur, pas sur les ennemis.
-- **La vraie sauvegarde** : lancer le jeu ou un test utilise `%APPDATA%\Godot\app_userdata\JeuTest`. Pour tester, donne à Godot une variable `APPDATA` temporaire.
+- **La vraie sauvegarde** : lancer le jeu ou un test utilise `%APPDATA%\Godot\app_userdata\JeuTest`, l'ancien nom du jeu. `custom_user_dir_name` de `project.godot` le garde, pour ne pas perdre les parties. Pour tester, donne à Godot une variable `APPDATA` temporaire.
 - **Effacer une partie à la main** : supprime `savegame.save` et `savegame.save.bak`, sinon la copie de secours est reprise.
 - **Ctrl + Suppr** supprime la sauvegarde en jeu, sans confirmation.
 - **Anciennes quêtes** : `test_mannequin` et `quest_brutes` ne font plus partie des chaînes d'étage, mais restent chargées par `GameData` (`LEGACY_QUEST_PATHS`). Vérifie les sauvegardes avant de les retirer.

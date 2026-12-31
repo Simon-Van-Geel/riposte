@@ -2,9 +2,10 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
-## [Non publié]
+## [0.2] - 2026-12-31
 
 ### Modifié
+- Le jeu s'appelle maintenant Riposte. Les parties existantes se chargent toujours.
 - La liste des touches du menu pause est à jour, et le texte de la SP en bas à gauche ne passe plus sous les compétences.
 - Le mage squelette et le Seigneur Squelette tendent la main pour lancer un sort, avec une vraie animation de sort.
 - La potion passe de la touche 3 à la touche 4.

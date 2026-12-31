@@ -239,7 +239,7 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
 theme_override_font_sizes/font_size = 32
-text = "JEU DE FOU!!!"
+text = "RIPOSTE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -247,7 +247,7 @@ vertical_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.68, 0.8, 1)
 theme_override_font_sizes/font_size = 14
-text = "(nn c juste 1 test)"
+text = "Un petit action-RPG"
 horizontal_alignment = 1
 vertical_alignment = 1
 

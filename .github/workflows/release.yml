@@ -32,13 +32,13 @@ jobs:
         run: |
           mkdir -p builds/ci
           godot --headless --path . --import
-          godot --headless --path . --export-release "Windows Desktop" builds/ci/JeuTest.exe
-          test -s builds/ci/JeuTest.exe
-          cd builds/ci && zip JeuTest-windows.zip JeuTest.exe
+          godot --headless --path . --export-release "Windows Desktop" builds/ci/Riposte.exe
+          test -s builds/ci/Riposte.exe
+          cd builds/ci && zip Riposte-windows.zip Riposte.exe
       - uses: actions/upload-artifact@v7
         with:
-          name: JeuTest-windows
-          path: builds/ci/JeuTest-windows.zip
+          name: Riposte-windows
+          path: builds/ci/Riposte-windows.zip
           retention-days: 7
 
   publish:
@@ -50,8 +50,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: JeuTest-windows
+          name: Riposte-windows
       - name: Publier la release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" JeuTest-windows.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" Riposte-windows.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
