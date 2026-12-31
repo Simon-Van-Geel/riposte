@@ -32,6 +32,7 @@ func _run_tests() -> void:
 	_test_spend_and_reset()
 	_test_vitality_keeps_hp_ratio()
 	_test_save_round_trip()
+	_test_save_folder()
 	_test_old_save()
 	_test_broken_save()
 	_test_interrupted_save()
@@ -237,6 +238,11 @@ func _test_save_round_trip() -> void:
 	_check(_level() == 6 and _xp() == 185, "niveau et expérience rechargés")
 	_check(_points(&"vitality") == 4 and _points(&"spirit") == 3 and _unspent() == 8, "points rechargés")
 	_check(_state.get(&"max_hp") == 120 and _hp() == 60, "PV rechargés avec la Vitalité")
+
+
+## Le jeu s'appelait JeuTest : ses parties doivent se retrouver sous son nouveau nom.
+func _test_save_folder() -> void:
+	_check(OS.get_user_data_dir().ends_with("app_userdata/JeuTest"), "le dossier de sauvegarde n'a pas changé (%s)" % OS.get_user_data_dir())
 
 
 func _test_old_save() -> void:

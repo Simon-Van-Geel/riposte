@@ -1,4 +1,4 @@
-# JeuTest : règles du jeu (GDD)
+# Riposte : règles du jeu (GDD)
 
 **Ce document est la référence pour les règles du jeu.** En cas d'écart de chiffre, c'est le fichier du jeu qui a raison ; corrige alors ce document. La carte du code est dans [CODE.md](CODE.md).
 

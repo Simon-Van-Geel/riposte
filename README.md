@@ -1,4 +1,4 @@
-# JeuTest
+# Riposte
 
 Petit action-RPG 3D en vue du dessus, fait avec Godot 4.7 et GDScript. On part du village, on enchaîne les quêtes, on améliore son équipement chez le forgeron et on affronte le boss de chacun des deux étages du donjon.
 
@@ -27,7 +27,7 @@ Les modèles, musiques et sons sont créés par des humains : voir [CREDITS.md](
 
 ## Jouer
 
-Télécharge la dernière version Windows dans les [releases](https://github.com/Simon-Van-Geel/jeu-test/releases), décompresse l'archive et lance `JeuTest.exe`.
+Télécharge la dernière version Windows dans les [releases](https://github.com/Simon-Van-Geel/riposte/releases), décompresse l'archive et lance `Riposte.exe`. L'exécutable n'est pas signé : Windows peut afficher un avertissement au premier lancement.
 
 ## Commandes
 
@@ -82,7 +82,7 @@ La même vérification tourne sur chaque pull request et à chaque envoi sur `ma
 ## Publier une version
 
 1. Mets à jour `CHANGELOG.md`.
-2. Crée et pousse un tag : `git tag v0.2`, puis `git push origin v0.2`.
+2. Crée et pousse un tag : `git tag vX.Y`, puis `git push origin vX.Y`.
 3. GitHub Actions exporte le jeu et publie la release.
 
 ## Licence
